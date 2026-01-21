@@ -1,0 +1,51 @@
+Strategy "SovereignTitan"
+Timeframe: 15m, 1h
+// 🏛️ "العملاق السيادي" (Sovereign Titan) - V1.0
+// Revival of 'Golden Beast' with Liquidity & Trend Armor
+
+// 1. المؤشرات (The Weapons)
+ema_fast := ta.ema(9)
+ema_slow := ta.ema(21)
+rsi_val := ta.rsi(14)
+vol_ma := ta.vol_sma(20)
+
+// 2. بيانات السوق (The Battlefield)
+current_price := close[0]
+current_vol := volume[0]
+trend_gate := ta.ema(50)
+
+// 3. المنطق (The Tactics)
+// A. التقاطعات (Crosses)
+golden_cross := ema_fast > ema_slow
+death_cross := ema_fast < ema_slow
+
+// B. فلتر السيولة (Liquidity Filter) - أهم إضافة للحماية من السوق الميت
+is_liquid := current_vol > vol_ma
+
+// C. فلتر الاتجاه العام (Gatekeeper)
+is_uptrend := current_price > trend_gate
+is_downtrend := current_price < trend_gate
+
+// D. فلتر التشبع (RSI)
+rsi_safe_buy := rsi_val < 70
+rsi_safe_sell := rsi_val > 30
+
+symbol := "BTCUSDT"
+my_pos := market.get_position(symbol)
+
+// 4. التنفيذ (Execution)
+if my_pos.size == 0 then
+    // الدخول القوي (Titan Entry)
+    if golden_cross and is_uptrend and is_liquid and rsi_safe_buy then
+        intent({"action": "BUY", "symbol": symbol, "confidence": 0.95, "basis": "Titan: Golden Cross + High Liquid + Trend Aligned"})
+    elif death_cross and is_downtrend and is_liquid and rsi_safe_sell then
+        intent({"action": "SELL", "symbol": symbol, "confidence": 0.95, "basis": "Titan: Death Cross + High Liquid + Trend Aligned"})
+    else
+        intent({"action": "WAIT", "basis": "Titan: Awaiting Liquid Cross"})
+
+else
+    // الإدارة (Management)
+    if (my_pos.size > 0 and death_cross) or (my_pos.size < 0 and golden_cross) then
+        intent({"action": "EXIT", "symbol": symbol, "confidence": 1.0, "basis": "Titan: Reverse Signal"})
+    else
+        intent({"action": "HOLD", "basis": "Titan: Riding the Trend"})

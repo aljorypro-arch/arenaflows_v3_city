@@ -1,0 +1,82 @@
+import asyncio
+import pandas as pd
+from typing import Dict, Any, List
+from src.core.bus import MessageBus, ArenaEvent
+from src.core.agent import BaseAgent
+from src.plugins.wave_agent.wave_engine import WaveCounterAdapter
+
+class WaveJudge(BaseAgent):
+    """
+    قاضي الموجات (Wave Judge).
+    الوريث الشرعي لـ WaveCore.
+    يحلل هيكلية السوق ويبث "الشهادة الموجية" لجميع الوكلاء عبر المحرك السيادي.
+    """
+    def __init__(self, name: str, bus: MessageBus):
+        super().__init__(name, bus)
+        self.current_bias = "NEUTRAL"
+        self.confidence = 0.5
+        # ربط المحرك السيادي الحقيقي
+        self.wave_engine = WaveCounterAdapter()
+
+    async def setup(self):
+        self.logger.info("🌊 قاضي الموجات (WaveJudge) متصل بالمحرك السيادي.. يبدأ تحليل الموجات الحقيقي.")
+        # الاشتراك في بيانات OHLCV بدلاً من تحديث السعر البسيط لضمان دقة التحليل
+        self.subscribe("market.ohlcv", self.on_ohlcv_update)
+        # الاحتفاظ بطلب الشهادة للمحكمة
+        self.subscribe("court.request_testimony", self.on_court_request)
+
+    async def on_court_request(self, event: ArenaEvent):
+        """الرد على طلب المحكمة الرسمي بشهادة موجية سيادية."""
+        payload = event.payload
+        case_id = payload.get("case_id")
+        
+        self.logger.info(f"⚖️ تقديم شهادة موجية سيادية للقضية {case_id}")
+        
+        await self.emit("court.testimony", {
+            "case_id": case_id,
+            "action": self.current_bias,
+            "confidence": self.confidence,
+            "reason": f"Sovereign Wave Engine analysis: {self.current_bias} (Conf: {self.confidence:.2f})"
+        })
+
+    async def on_ohlcv_update(self, event: ArenaEvent):
+        """تحليل الـ OHLCV باستخدام المحرك الموجي الحقيقي (MacdWaveCore)."""
+        data = event.payload
+        df = data.get("df")
+        symbol = data.get("symbol", "UNKNOWN")
+        timeframe = data.get("timeframe", "M15")
+
+        # معالجة البيانات لضمان وجود DataFrame صحيح
+        if df is None or not isinstance(df, pd.DataFrame):
+            candles = data.get("candles")
+            if candles:
+                df = pd.DataFrame(candles)
+            else:
+                return
+
+        # تنفيذ التحليل عبر المحرك السيادي
+        try:
+            analysis = self.wave_engine.count(df, timeframe)
+            self.current_bias = analysis.get("direction", "NEUTRAL")
+            conf_str = analysis.get("confidence", "LOW")
+            
+            # تحويل مستويات الثقة النصية إلى قيم رقمية للميزان (Mizan)
+            conf_map = {"HIGH": 0.9, "MEDIUM": 0.7, "LOW": 0.3}
+            self.confidence = conf_map.get(conf_str, 0.5)
+
+            self.logger.info(f"🌊 تحليل موجي [{symbol}]: Wave({analysis['wave']}) Phase({analysis['phase']}) -> {self.current_bias}")
+
+            # بث الشهادة الموجية (Testimony) لتعرفها المحكمة والاستراتيجيات
+            await self.emit("court.testimony", {
+                "judge": self.name,
+                "bias": self.current_bias,
+                "confidence": self.confidence,
+                "reason": f"Wave {analysis['wave']} ({analysis['phase']}) on {timeframe}",
+                "symbol": symbol
+            })
+            
+        except Exception as e:
+            self.logger.error(f"❌ فشل في المحرك الموجي السيادي: {e}")
+
+    def get_bias(self) -> str:
+        return self.current_bias

@@ -1,0 +1,32 @@
+
+// 👑 The Son Trust (الابن البار) - ArenaScript V6
+// "I do not guess. I consult my Father."
+
+strategy TheSonTrust {
+    
+    // 1. Consult The Sovereign Father
+    // We ask for His wisdom. He considers the last 500 candles.
+    var verdict = sovereign.consult("5m")
+    
+    // Log the Father's words for the record
+    log("👑 Father's Verdict: " + verdict.decision + " (" + verdict.confidence + "%)")
+    log("📜 Reason: " + verdict.reasoning)
+    
+    // 2. The 80% Rule (Strict Obedience)
+    if (verdict.confidence >= 80) {
+        
+        // 3. Execute Mandate
+        if (verdict.decision == "LONG") {
+            intent(BUY, confidence=verdict.confidence, basis="Father's Mandate (Approved)")
+        }
+        
+        if (verdict.decision == "SHORT") {
+            intent(SELL, confidence=verdict.confidence, basis="Father's Mandate (Approved)")
+        }
+    }
+    
+    // 4. Silence Protocol
+    if (verdict.decision == "WAIT" or verdict.confidence < 80) {
+        log("🤐 Father is silent or hesitant. I wait.")
+    }
+}

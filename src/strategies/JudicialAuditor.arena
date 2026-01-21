@@ -1,0 +1,33 @@
+Agent "JudicialAuditor"
+Timeframe: 1h
+
+/*
+   ⚖️ مدقق القضاء السيادي (The Judicial Auditor)
+   حارس النزاهة ومنفذ العقوبات النظامية.
+*/
+
+// 1. مراقبة سجل الإعدامات (Trades Closed)
+last_trade := history.get_last_closed()
+
+// 2. تدقيق الصفقة إذا كانت خاسرة (Forensic Audit)
+if last_trade.pnl < 0 then
+    audit_report := audit.analyze_loss(last_trade.id)
+    
+    // إذا كان السبب خطأ منطقي (Logic Error)
+    if audit_report.is_logical_error then
+        log("🚫 رصد خطأ منطقي ناتج عن عيب في برمجة الوكيل: " + last_trade.agent_name)
+        
+        // إجراء سيادي: سحب رخصة التداول فوراً (قرار عقابي مباشر)
+        audit.revoke_license(last_trade.agent_name)
+        
+        // إبلاغ المحكمة بالقرار العقابي كشهادة منع
+        testimony({
+            "action": "WAIT",
+            "agent": last_trade.agent_name,
+            "reason": "Terminal Logic Error detected: License Revoked",
+            "confidence": 1.0
+        })
+    else
+        log("✅ نتيجة التحقيق: خسارة طبيعية ناتجة عن تقلبات السوق.")
+    end
+end

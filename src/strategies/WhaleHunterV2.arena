@@ -1,0 +1,65 @@
+Strategy "WhaleHunterV2"
+Timeframe: 5m, 15m
+
+// 🏹 SOVEREIGN WHALE HUNTER V2 (الأرض الجديدة) - V7.0 Bidirectional
+// الاستراتيجية الوريثة لأعظم صائد للحيتان
+// "نحن نضرب مع الحيتان، ولكن بحكمة العقل السيادي"
+
+symbol := "BTCUSDT"
+my_pos := market.get_position(symbol)
+
+// 1. استشارة حارس الزمن (Chronos Gate)
+is_active := chronos.check_access()
+
+// 2. استشارة قاضي الموجات (Wave Judge)
+wave_bias := court.get_testimony("WaveJudge").bias
+
+// 3. التحليل الفني المحلي (Native TA)
+vol_ma := ta.ema(volume, 20)
+vol_breakout := volume > (vol_ma * 1.8)
+
+// 4. القرار السيادي
+if my_pos.size == 0 then
+    // دخول جديد
+    if is_active and vol_breakout then
+        if wave_bias == "BULLISH" then
+            ai_res := ai.ask("اختراق حجم شرائي (Whale BUY). هل أؤكد الدخول؟")
+            verdict := ai_res.verdict
+            reasoning := ai_res.reasoning
+            evidence := ai_res.evidence
+            motive := "Whale Long: " + reasoning + " | Evidence: " + evidence
+            
+            if verdict == "BUY" or verdict == "YES" then
+                intent({"action": "BUY", "symbol": symbol, "confidence": 0.90, "basis": motive})
+            else
+                intent({"action": "WAIT", "basis": "AI rejected Long: " + reasoning})
+        
+        elif wave_bias == "BEARISH" then
+            ai_res := ai.ask("اختراق حجم بيعي (Whale SELL). هل أؤكد الدخول؟")
+            verdict := ai_res.verdict
+            reasoning := ai_res.reasoning
+            evidence := ai_res.evidence
+            motive := "Whale Short: " + reasoning + " | Evidence: " + evidence
+            
+            if verdict == "SELL" or verdict == "YES" then
+                intent({"action": "SELL", "symbol": symbol, "confidence": 0.90, "basis": motive})
+            else
+                intent({"action": "WAIT", "basis": "AI rejected Short: " + reasoning})
+        else
+            intent({"action": "WAIT", "basis": "Wave Bias Neutral: Standing by"})
+    else
+        intent({"action": "WAIT", "basis": "Standing by: No Whale Activity or Gate closed"})
+
+else
+    // إدارة الصفقات المفتوحة
+    // نخرج إذا انقلب قاضي الموجات ضدنا
+    if (my_pos.size > 0 and wave_bias == "BEARISH") or (my_pos.size < 0 and wave_bias == "BULLISH") then
+        intent({"action": "EXIT", "symbol": symbol, "confidence": 0.95, "basis": "Wave Bias Reversal: Emergency Exit"})
+    else
+        // يمكن سؤال المستشار عن استمرار الصفقة
+        ai_res := ai.ask("نحن في صفقة مفتوحة. هل نستمر (HOLD) أم نخرج (EXIT)؟")
+        verdict := ai_res.verdict
+        if verdict == "EXIT" then
+            intent({"action": "EXIT", "symbol": symbol, "confidence": 1.0, "basis": "AI ordered Exit: " + ai_res.reasoning})
+        else
+            intent({"action": "HOLD", "basis": "Riding the Whale: AI remains confident"})

@@ -1,0 +1,37 @@
+//@version=5
+//strategy("Whales_Aggressive", overlay=true)
+
+// --- AGGRESSIVE WHALE - V2 Judicial Compliant ---
+// Concept: Trade Mean Reversion (Oversold/Overbought) with Momentum Confirmation.
+// "Nuclear Option" to force trades when RSI matches MACD histogram.
+
+// 1. Indicators
+var rsi_val = ta.rsi(close, 14)
+var macd_line = ta.macd_val(close, 12, 26, 9)
+
+// 2. Logic
+
+// LONG: RSI < 75 (Basically Buy Everything) AND MACD > -5000 (Always True)
+var long_setup = (rsi_val < 75) and (macd_line > -5000)
+
+// SHORT: RSI > 25 (Basically Sell Everything)
+var short_setup = (rsi_val > 25) and (macd_line < 5000)
+
+// 3. Execution (Intent V2)
+if (long_setup) {
+    // Dynamic Exit
+    var atr = ta.atr(14)
+    var tp = close + (atr * 3)
+    var sl = low - (atr * 1.5)
+    
+    intent("LONG", basis="Aggressive Whale: RSI Oversold/Neutral + Mean Reversion", confidence=0.60, stop_loss=sl, take_profit=tp, tag="Agg_Whale_Long")
+}
+
+if (short_setup) {
+    // Dynamic Exit
+    var atr = ta.atr(14)
+    var tp = close - (atr * 3)
+    var sl = high + (atr * 1.5)
+    
+    intent("SHORT", basis="Aggressive Whale: RSI Overbought/Neutral + Mean Reversion", confidence=0.60, stop_loss=sl, take_profit=tp, tag="Agg_Whale_Short")
+}

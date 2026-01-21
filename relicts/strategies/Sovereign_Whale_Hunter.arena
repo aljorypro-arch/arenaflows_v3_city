@@ -1,0 +1,85 @@
+//@version=5
+//strategy("Sovereign_Whale_Hunter", overlay=true, initial_capital=10000)
+
+/**
+ * 🏹 SOVEREIGN WHALE HUNTER V1.0
+ * استراتيجية صيد الحيتان المطورة - إصدار سيادي متوافق مع ArenaFlows v6.0
+ * 
+ * المكونات:
+ * 1. الاتجاه السيادي (Large Timeframe Bias)
+ * 2. القوة الفنية (Triple EMA + MACD + RSI)
+ * 3. تحليل الزخم والشموع المرتبط بالحيتان
+ * 4. إدارة مخاطر ديناميكية (ATR-Based)
+ */
+
+// --- 1. THE SOVEREIGN BIAS (SMC Context) ---
+var h1_bias = ai.waves.bias("1h") 
+
+// --- 2. TECHNICAL FOUNDATIONS ---
+var ema20 = ta.ema(close, 20)
+var ema50 = ta.ema(close, 50)
+var ema100 = ta.ema(close, 100)
+
+var rsi_val = ta.rsi(close, 14)
+var macd_hist = ta.macd_hist(close, 12, 26, 9)
+var atr = ta.atr(14)
+
+// --- 3. WHALE SIGNATURES (Volume & Price Action) ---
+var vol_ma = ta.ema(volume, 20)
+var vol_breakout = volume > (vol_ma * 1.8) // اختراق حجم حاد يدل على دخول سيولة كبيرة
+var price_pump = close > open and (close - open) > (high - low) * 0.6 // شمعة ممتلئة تدل على سيطرة المشترين
+
+// Candle Patterns Detection (Sovereign Library Tags)
+var is_hammer = ta.hammer()
+var is_engulfing = ta.engulfing()
+
+// --- 4. EXECUTION LOGIC (The Hunting Rules) ---
+
+// LONG Rules:
+// - H1 Bias is BULLISH or NEUTRAL
+// - Price is above EMA 50 (Trend Filter)
+// - MACD Hist is growing OR RSI is above 50
+// - WHALE TRIGGER: Volume breakout + (Hammer OR Engulfing)
+var long_whale_setup = (h1_bias != "BEARISH") and 
+                       (close > ema50) and 
+                       (macd_hist > 0) and 
+                       (vol_breakout or is_hammer or is_engulfing)
+
+if (long_whale_setup) {
+    // Dynamic Risk Management
+    var sl = low - (atr * 2)
+    var tp = close + (atr * 4) // R:R 1:2
+    
+    intent("LONG", 
+           basis="Whale Strike: H1 Bias Alignment + Vol Breakout + Bullish PA", 
+           confidence=0.88, 
+           stop_loss=sl, 
+           take_profit=tp, 
+           tag="Whale_Hunter_Long")
+}
+
+// SHORT Rules:
+// - H1 Bias is BEARISH or NEUTRAL
+// - Price is below EMA 50
+// - RS is below 50
+// - WHALE TRIGGER: Volume breakout + Bearish signal
+var short_whale_setup = (h1_bias != "BULLISH") and 
+                        (close < ema50) and 
+                        (rsi_val < 50) and 
+                        (vol_breakout)
+
+if (short_whale_setup) {
+    var sl = high + (atr * 2)
+    var tp = close - (atr * 4)
+    
+    intent("SHORT", 
+           basis="Whale Flush: H1 Bias Alignment + Vol Burst + Distribution", 
+           confidence=0.82, 
+           stop_loss=sl, 
+           take_profit=tp, 
+           tag="Whale_Hunter_Short")
+}
+
+// Debugging (King Oversight)
+log("Current Bias: " + h1_bias)
+log("Whale Volume Detected: " + vol_breakout)

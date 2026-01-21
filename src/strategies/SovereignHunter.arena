@@ -1,0 +1,50 @@
+Strategy "SovereignHunter"
+Timeframe: 15m, 1h
+// 🏹 Sovereign Hunter (الصياد السيادي) - V1.0
+// "لا نبحث عن الخطوط.. نبحث عن السيولة والاتجاه والقرار السيادي"
+// هذا المنطق يتفوق على "Artist Indicator" بدمج ثلاثة أبعاد: السيولة (Volume)، الاتجاه (Trend)، والعقل (AI).
+
+// 1. تعريف ساحة المعركة (The Battlefield)
+trend_fast := ta.ema(50)
+trend_slow := ta.ema(200)
+vol_ma := ta.vol_sma(20)
+rsi_val := ta.rsi(14)
+
+current_price := close[0]
+current_vol := volume[0]
+
+// 2. تحليل القوة (Analysis)
+// الاتجاه الصاعد القوي (النهر الجاري)
+is_river_flowing := trend_fast > trend_slow and current_price > trend_fast
+// سيولة حقيقية (ليست وهمية)
+is_liquid := current_vol > (vol_ma * 1.5)
+// زخم نظيف (ليس ذروة شراء/بيع)
+is_momentum_clean := rsi_val > 40 and rsi_val < 70
+
+// 3. استشارة العقل السيادي (The King's Word)
+// نطلب رأي الذكاء الاصطناعي لتأكيد ما تراه العين
+ai_res := ai.ask("هل ترى فرصة دخول نظيفة مع الاتجاه وتوفر السيولة؟")
+verdict := ai_res.verdict
+
+symbol := "BTCUSDT"
+my_pos := market.get_position(symbol)
+
+// 4. منطق الاقتناص (The Kill)
+if my_pos.size == 0 then
+    // دخول: اتجاه صاعد + سيولة عالية + زخم + موافقة الملك
+    if is_river_flowing and is_liquid and is_momentum_clean and verdict == "BUY" then
+        intent({"action": "BUY", "symbol": symbol, "confidence": 0.98, "basis": "Hunter: Trend + Vol + AI Confirmation"})
+    
+    // دخول عكسي: انهيار الاتجاه + سيولة بيعية + موافقة الملك
+    elif current_price < trend_fast and current_price < trend_slow and is_liquid and verdict == "SELL" then
+        intent({"action": "SELL", "symbol": symbol, "confidence": 0.98, "basis": "Hunter: Trend Collapse + Vol + AI Confirmation"})
+    
+    else
+        intent({"action": "WAIT", "basis": "Hunter: Stalking the prey..."})
+
+else
+    // الخروج الذكي
+    if verdict == "EXIT" then
+        intent({"action": "EXIT", "symbol": symbol, "confidence": 1.0, "basis": "Hunter: King Ordered Retreat"})
+    else
+        intent({"action": "HOLD", "basis": "Hunter: Riding the wave"})

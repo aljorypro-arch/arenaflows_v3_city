@@ -1,0 +1,61 @@
+import asyncio
+from typing import Dict, Any, List
+from src.core.bus import MessageBus, ArenaEvent
+from src.core.agent import BaseAgent
+
+class WaveJudge(BaseAgent):
+    """
+    قاضي الموجات (Wave Judge).
+    الوريث الشرعي لـ WaveCore.
+    يحلل هيكلية السوق ويبث "الشهادة الموجية" لجميع الوكلاء.
+    """
+    def __init__(self, name: str, bus: MessageBus):
+        super().__init__(name, bus)
+        self.current_bias = "NEUTRAL"
+        self.confidence = 0.5
+
+    async def setup(self):
+        self.logger.info("قاضي الموجات أخذ مكانه في المحكمة.. يبدأ تحليل الأنماط.")
+        self.subscribe("market.price_update", self.on_market_update)
+        # الاشتراك في طلبات المحكمة الرسمية
+        self.subscribe("court.request_testimony", self.on_court_request)
+
+    async def on_court_request(self, event: ArenaEvent):
+        """الرد على طلب المحكمة الرسمي بشهادة موجية."""
+        payload = event.payload
+        case_id = payload.get("case_id")
+        
+        self.logger.info(f"⚖️ تلقيت طلباً للشهادة للقضية {case_id}")
+        
+        await self.emit("court.testimony", {
+            "case_id": case_id,
+            "action": self.current_bias,
+            "confidence": self.confidence,
+            "reason": f"System Wave Bias is {self.current_bias}"
+        })
+
+    async def on_market_update(self, event: ArenaEvent):
+        """تحليل السعر وتحديث الانحياز الموجي."""
+        price_data = event.payload
+        # هنا يتم تطبيق منطق WaveCore (تبسيط للعرض حالياً)
+        # في النظام الحقيقي، هنا نستدعي self.ta.analyze_waves()
+        
+        # محاكاة منطق الموجات:
+        price = price_data.get("price", 0)
+        if price > 42500: # مثال: كسر منطقة مقاومة
+            self.current_bias = "BULLISH"
+            self.confidence = 0.85
+        else:
+            self.current_bias = "BEARISH"
+            self.confidence = 0.65
+
+        # بث الشهادة الموجية (Testimony) لتعرفها المحكمة والاستراتيجيات
+        await self.emit("court.testimony", {
+            "judge": self.name,
+            "bias": self.current_bias,
+            "confidence": self.confidence,
+            "reason": f"Price {price} relative to Wave Corridors"
+        })
+
+    def get_bias(self) -> str:
+        return self.current_bias

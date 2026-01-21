@@ -1,0 +1,37 @@
+Strategy "TheSonTrustV2"
+Timeframe: 1m, 5m
+
+// 👑 THE SON TRUST V2 (الابن البار) - V7.0 Bidirectional
+// "لا أجتهد من تلقاء نفسي.. بل أسمع وأطيع العقل السيادي"
+
+symbol := "BTCUSDT"
+my_pos := market.get_position(symbol)
+
+// 1. الاستشارة المطلقة (الربط الفعلي بالعقل السيادي)
+ai_res := ai.ask("أنا وكيل الابن البار. ماهو قرارك السيادي (BUY/SELL/EXIT/WAIT) للعملة الآن؟")
+verdict := ai_res.verdict
+reasoning := ai_res.reasoning
+evidence := ai_res.evidence
+
+motive := "Verdict: " + verdict + " | Reasoning: " + reasoning + " | Evidence: " + evidence
+
+// 2. التنفيذ بناءً على اليقين (مع معالجة حالة عدم وجود مركز)
+has_position := my_pos != null and my_pos.size != 0
+
+if not has_position then
+    // لا يوجد مركز مفتوح
+    if verdict == "BUY" then
+        intent({"action": "BUY", "symbol": symbol, "confidence": 0.95, "basis": motive})
+    elif verdict == "SELL" then
+        intent({"action": "SELL", "symbol": symbol, "confidence": 0.95, "basis": motive})
+    else
+        intent({"action": "WAIT", "basis": motive})
+
+else
+    // إدارة المراكز (خروج إذا تغير الرأي أو جاء أمر خروج)
+    if verdict == "EXIT" then
+        intent({"action": "EXIT", "symbol": symbol, "confidence": 1.0, "basis": motive})
+    elif (my_pos.size > 0 and verdict == "SELL") or (my_pos.size < 0 and verdict == "BUY") then
+        intent({"action": "EXIT", "symbol": symbol, "confidence": 1.0, "basis": "Reverse/Exit: " + motive})
+    else
+        intent({"action": "HOLD", "basis": motive})

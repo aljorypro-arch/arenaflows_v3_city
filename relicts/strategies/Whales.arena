@@ -1,0 +1,35 @@
+//@version=5
+//strategy("Whales_Scalp", overlay=true, initial_capital=10000)
+
+// --- 1. THE BIG PICTURE (H1 Context) ---
+// We ask the King (H1) for the Bias
+var big_boss_bias = ai.waves.bias("1h") 
+
+// --- 2. THE MOMENTUM FORENSICS (15m Weakness) ---
+// We check if the current trend is dying (Divergence) on the intermediate timeframe
+var momentum_dying = ai.waves.detect_weakness() 
+
+// --- 3. THE WHALE'S STRIKE (Entry Logic) ---
+
+// CASE A: Bullish Reversal (Scalp Long)
+// Logic: H1 is Bearish + 15m Momentum is Dying (Bullish Divergence detected)
+// Debugging
+log("Tick Price: " + price)
+log("Bias: " + big_boss_bias)
+log("Momentum Weakness: " + momentum_dying)
+
+var long_setup = (big_boss_bias == "BEARISH" or big_boss_bias == "NEUTRAL") and momentum_dying == true
+log("Setup Valid? " + long_setup)
+
+if (long_setup) {
+    intent("LONG", basis="Whale Reversal: H1 Bearish/Neutral + 15m Momentum Decay (Divergence)", confidence=0.85, tag="Whale_Long_Rev")
+}
+
+// CASE B: Bearish Reversal (Scalp Short)
+// Logic: H1 is Bullish + 15m Momentum is Dying (Bearish Divergence detected)
+
+var short_setup = (big_boss_bias == "BULLISH") and momentum_dying == true
+
+if (short_setup) {
+    intent("SHORT", basis="Whale Reversal: H1 Bullish + 15m Momentum Decay (Divergence)", confidence=0.85, tag="Whale_Short_Rev")
+}

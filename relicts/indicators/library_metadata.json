@@ -1,0 +1,367 @@
+{
+    "indicators": [
+        {
+            "id": "SMA",
+            "name": "Simple Moving Average",
+            "category": "Moving Average",
+            "description": "Average price over a period",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 20,
+                    "min": 5,
+                    "max": 200
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.sma"
+        },
+        {
+            "id": "EMA",
+            "name": "Exponential Moving Average",
+            "category": "Moving Average",
+            "description": "Weighted average giving more weight to recent prices",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 20,
+                    "min": 5,
+                    "max": 200
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.ema"
+        },
+        {
+            "id": "WMA",
+            "name": "Weighted Moving Average",
+            "category": "Moving Average",
+            "description": "Linear weighted moving average",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 20,
+                    "min": 5,
+                    "max": 200
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.wma"
+        },
+        {
+            "id": "RSI",
+            "name": "Relative Strength Index",
+            "category": "Oscillator",
+            "description": "Momentum oscillator (0-100)",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 14,
+                    "min": 5,
+                    "max": 30
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.rsi"
+        },
+        {
+            "id": "Stochastic",
+            "name": "Stochastic Oscillator",
+            "category": "Oscillator",
+            "description": "Momentum indicator comparing close to high/low range",
+            "parameters": {
+                "k_period": {
+                    "type": "int",
+                    "default": 14,
+                    "min": 5,
+                    "max": 30
+                },
+                "d_period": {
+                    "type": "int",
+                    "default": 3,
+                    "min": 1,
+                    "max": 10
+                }
+            },
+            "output_type": "multiple_values",
+            "gravityscript_name": "ta.stoch"
+        },
+        {
+            "id": "CCI",
+            "name": "Commodity Channel Index",
+            "category": "Oscillator",
+            "description": "Measures deviation from average price",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 20,
+                    "min": 10,
+                    "max": 40
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.cci"
+        },
+        {
+            "id": "MACD",
+            "name": "Moving Average Convergence Divergence",
+            "category": "Trend",
+            "description": "Trend-following momentum indicator",
+            "parameters": {
+                "fast_period": {
+                    "type": "int",
+                    "default": 12,
+                    "min": 5,
+                    "max": 20
+                },
+                "slow_period": {
+                    "type": "int",
+                    "default": 26,
+                    "min": 15,
+                    "max": 40
+                },
+                "signal_period": {
+                    "type": "int",
+                    "default": 9,
+                    "min": 5,
+                    "max": 15
+                }
+            },
+            "output_type": "multiple_values",
+            "gravityscript_name": "ta.macd"
+        },
+        {
+            "id": "ATR",
+            "name": "Average True Range",
+            "category": "Volatility",
+            "description": "Measures market volatility",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 14,
+                    "min": 7,
+                    "max": 30
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.atr"
+        },
+        {
+            "id": "Bollinger_Bands",
+            "name": "Bollinger Bands",
+            "category": "Volatility",
+            "description": "Volatility bands around moving average",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 20,
+                    "min": 10,
+                    "max": 50
+                },
+                "std_dev": {
+                    "type": "float",
+                    "default": 2.0,
+                    "min": 1.5,
+                    "max": 3.0
+                }
+            },
+            "output_type": "multiple_values",
+            "gravityscript_name": "ta.bb"
+        },
+        {
+            "id": "VWAP",
+            "name": "Volume Weighted Average Price",
+            "category": "Volume",
+            "description": "Average price weighted by volume",
+            "parameters": {},
+            "output_type": "single_value",
+            "gravityscript_name": "ta.vwap"
+        },
+        {
+            "id": "OBV",
+            "name": "On Balance Volume",
+            "category": "Volume",
+            "description": "Cumulative volume indicator",
+            "parameters": {},
+            "output_type": "single_value",
+            "gravityscript_name": "ta.obv"
+        },
+        {
+            "id": "ADX",
+            "name": "Average Directional Index",
+            "category": "Trend",
+            "description": "Measures trend strength",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 14,
+                    "min": 7,
+                    "max": 30
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.adx"
+        },
+        {
+            "id": "Parabolic_SAR",
+            "name": "Parabolic SAR",
+            "category": "Trend",
+            "description": "Stop and reverse indicator",
+            "parameters": {
+                "af_start": {
+                    "type": "float",
+                    "default": 0.02,
+                    "min": 0.01,
+                    "max": 0.05
+                },
+                "af_max": {
+                    "type": "float",
+                    "default": 0.2,
+                    "min": 0.1,
+                    "max": 0.5
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.sar"
+        },
+        {
+            "id": "Ichimoku",
+            "name": "Ichimoku Cloud",
+            "category": "Trend",
+            "description": "Japanese cloud indicator system",
+            "parameters": {
+                "tenkan_period": {
+                    "type": "int",
+                    "default": 9,
+                    "min": 5,
+                    "max": 15
+                },
+                "kijun_period": {
+                    "type": "int",
+                    "default": 26,
+                    "min": 15,
+                    "max": 40
+                },
+                "senkou_b_period": {
+                    "type": "int",
+                    "default": 52,
+                    "min": 30,
+                    "max": 80
+                }
+            },
+            "output_type": "multiple_values",
+            "gravityscript_name": "ta.ichimoku"
+        },
+        {
+            "id": "Williams_R",
+            "name": "Williams %R",
+            "category": "Oscillator",
+            "description": "Momentum indicator (-100 to 0)",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 14,
+                    "min": 5,
+                    "max": 30
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.willr"
+        },
+        {
+            "id": "MFI",
+            "name": "Money Flow Index",
+            "category": "Volume",
+            "description": "Volume-weighted RSI",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 14,
+                    "min": 5,
+                    "max": 30
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.mfi"
+        },
+        {
+            "id": "ROC",
+            "name": "Rate of Change",
+            "category": "Momentum",
+            "description": "Percentage price change over period",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 12,
+                    "min": 5,
+                    "max": 30
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.roc"
+        },
+        {
+            "id": "Standard_Deviation",
+            "name": "Standard Deviation",
+            "category": "Volatility",
+            "description": "Statistical measure of price dispersion",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 20,
+                    "min": 10,
+                    "max": 50
+                }
+            },
+            "output_type": "single_value",
+            "gravityscript_name": "ta.stdev"
+        },
+        {
+            "id": "Keltner_Channels",
+            "name": "Keltner Channels",
+            "category": "Volatility",
+            "description": "ATR-based volatility bands",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 20,
+                    "min": 10,
+                    "max": 50
+                },
+                "atr_mult": {
+                    "type": "float",
+                    "default": 2.0,
+                    "min": 1.0,
+                    "max": 3.0
+                }
+            },
+            "output_type": "multiple_values",
+            "gravityscript_name": "ta.kc"
+        },
+        {
+            "id": "Donchian_Channels",
+            "name": "Donchian Channels",
+            "category": "Volatility",
+            "description": "High/Low based channels",
+            "parameters": {
+                "period": {
+                    "type": "int",
+                    "default": 20,
+                    "min": 10,
+                    "max": 50
+                }
+            },
+            "output_type": "multiple_values",
+            "gravityscript_name": "ta.dc"
+        }
+    ],
+    "total_indicators": 20,
+    "categories": [
+        "Moving Average",
+        "Oscillator",
+        "Trend",
+        "Volatility",
+        "Volume",
+        "Momentum"
+    ]
+}

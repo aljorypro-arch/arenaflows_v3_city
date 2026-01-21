@@ -1,0 +1,119 @@
+import asyncio
+import logging
+import json
+import httpx
+import pandas as pd
+from typing import Any, Optional, Dict
+
+logger = logging.getLogger("ArenaFlows.Core.AI")
+
+class AIBridge:
+    """
+    بوابة الذكاء السيادي (AI Bridge) - النسخة المربوطة بـ Ollama.
+    المسؤول عن توصيل الوكلاء بمحرك Ollama وتزويده بسياق السوق.
+    """
+    def __init__(self, provider: str = "OLLAMA", base_url: str = "http://localhost:11434"):
+        self.provider = provider
+        self.base_url = base_url
+        self.logger = logger
+        self.model = "deepseek-v3" # العقل المعتمد لبناء الاستنتاجات
+
+    async def ask(self, prompt: str, market_context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """
+        🗣️ استشارة العقل السيادي (Ollama)
+        توليد قرار تداول مدعوم بالحجة والدليل الفني.
+        """
+        self.logger.info(f"🧠 استشارة العقل السيادي ({self.model}) عبر {self.provider}...")
+        
+        # بروتوكول الحوار الصارم (Strict Dialogue Protocol)
+        system_prompt = (
+            "You are the Sovereign Court Advisor in ArenaFlows. "
+            "Your task is to analyze technical market data and provide a trade verdict. "
+            "You MUST respond ONLY in JSON format with exactly three fields: "
+            "1. 'verdict': (BUY, SELL, WAIT, or EXIT) "
+            "2. 'reasoning': A brief logical argument for your decision. "
+            "3. 'evidence': Specific technical data points supporting your claim. "
+            "Be objective, precise, and favor capital preservation over risky profits."
+        )
+        
+        # دمج السياق الفني إذا وجد
+        full_context = ""
+        if market_context:
+            full_context = f"Market Context: {json.dumps(market_context, indent=2)}\n"
+        
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.post(
+                    f"{self.base_url}/api/generate",
+                    json={
+                        "model": self.model,
+                        "prompt": f"{system_prompt}\n\n{full_context}\nQuery: {prompt}",
+                        "stream": False,
+                        "format": "json"
+                    }
+                )
+                
+                if response.status_code == 200:
+                    raw_data = response.json()
+                    response_text = raw_data.get("response", "{}")
+                    result = json.loads(response_text)
+                    
+                    self.logger.info(f"✅ تم الرد من العقل السيادي: {result.get('verdict')}")
+                    return {
+                        "verdict": result.get("verdict", "WAIT"),
+                        "reasoning": result.get("reasoning", "No logical chain provided"),
+                        "evidence": result.get("evidence", "No objective evidence cited")
+                    }
+                else:
+                    raise Exception(f"Ollama Error: Status {response.status_code}")
+
+        except Exception as e:
+            self.logger.error(f"❌ فشل الاتصال بالعقل السيادي: {e}")
+            return {
+                "verdict": "WAIT",
+                "reasoning": f"Sovereign Bridge Failure: {str(e)}",
+                "evidence": "Internal connection timeout or model unavailability."
+            }
+
+class TAInterface:
+    """
+    واجهة المؤشرات التقنية (self.ta) المعتمدة على pandas_ta.
+    توفر العمليات الحسابية الحقيقية للاستراتيجيات السيادية.
+    """
+    async def ema(self, df: pd.DataFrame, source: Any = None, length: int = 20) -> float:
+        if df.empty or len(df) < length: return 0.0
+        res = df.ta.ema(length=length)
+        return float(res.iloc[-1]) if not res.empty else 0.0
+
+    async def rsi(self, df: pd.DataFrame, source: Any = None, length: int = 14) -> float:
+        if df.empty or len(df) < length: return 50.0
+        res = df.ta.rsi(length=length)
+        return float(res.iloc[-1]) if not res.empty else 50.0
+
+    async def sma(self, df: pd.DataFrame, source: Any = None, length: int = 20) -> float:
+        if df.empty or len(df) < length: return 0.0
+        res = df.ta.sma(length=length)
+        return float(res.iloc[-1]) if not res.empty else 0.0
+
+    async def macd(self, df: pd.DataFrame, source: Any = None, fast: int = 12, slow: int = 26, signal: int = 9) -> dict:
+        if df.empty or len(df) < slow: return {"macd": 0, "signal": 0, "hist": 0}
+        res = df.ta.macd(fast=fast, slow=slow, signal=signal)
+        if res.empty: return {"macd": 0, "signal": 0, "hist": 0}
+        return {
+            "macd": float(res.iloc[-1, 0]),
+            "signal": float(res.iloc[-1, 2]),
+            "hist": float(res.iloc[-1, 1])
+        }
+
+    async def swing_macd(self, df: pd.DataFrame, fast: int = 12, slow: int = 26, signal: int = 9) -> str:
+        if df.empty or len(df) < slow: return "NEUTRAL"
+        macd_df = df.ta.macd(fast=fast, slow=slow, signal=signal)
+        if macd_df is None or macd_df.empty: return "NEUTRAL"
+        hist_col = [c for c in macd_df.columns if c.startswith("MACDh")][0]
+        current_hist = macd_df[hist_col].iloc[-1]
+        return "GREEN_ZONE" if current_hist >= 0 else "RED_ZONE"
+
+    async def vol_sma(self, df: pd.DataFrame, length: int = 20) -> float:
+        if df.empty or len(df) < length or 'volume' not in df.columns: return 0.0
+        res = df.ta.sma(close=df['volume'], length=length)
+        return float(res.iloc[-1]) if not res.empty else 0.0

@@ -1,0 +1,31 @@
+Agent "SentinelX"
+Timeframe: 1m
+
+// 🕵️ السنّاد الاقتصادي (SentinelX) - نسخة الفصل السيادي v1.0
+// حارس الحقيقة الاقتصادية ومعالجة "ثلاثية الحقيقة"
+
+// 1. مراقبة التقلبات الاقتصادية الحالية (US Economic Core)
+impact_score := economic.volatility_score()
+is_high_impact := economic.is_high_impact_news_coming(minutes=15)
+
+// 2. إنفاذ المسارات الدستورية الثلاثة
+if is_high_impact then
+    // المسار الأول: الفيتو السيادي (The Veto) - إغلاق المحكمة تماماً
+    veto({
+        "reason": "Sovereign News Curfew: US High Impact News Imminent (" + impact_score + ")",
+        "confidence": 0.99
+    })
+elif impact_score > 0.8 then
+    // المسار الثاني: الشهادة الخبيرة (The Testimony) - الانضمام للميزان كقاضٍ
+    testimony({
+        "action": "WAIT", 
+        "confidence": 0.85, 
+        "reason": "Post-News Turbulence: Market stabilization recommended."
+    })
+else
+    // المسار الثالث: الرصد الصامت (The Monitoring/Neutrality)
+    testimony({
+        "action": "NEUTRAL", 
+        "confidence": 0.5, 
+        "reason": "Clear Economic Skies: Technical logic prevails."
+    })

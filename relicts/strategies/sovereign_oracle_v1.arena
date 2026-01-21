@@ -1,0 +1,36 @@
+//@version=5
+strategy("SovereignOracle", overlay=true)
+
+// 🧠 ORACLE BRAIN ACCESS - V2 Judicial Compliant
+// We access the new exposed methods from ai.structure
+
+// 1. Get Levels
+bullish_ob = ai.structure.order_block("BULLISH", 0)
+bullish_sweep = ai.structure.sweep("BULLISH", 0)
+ote_levels = ai.structure.ote()
+ote_entry = ote_levels["0.62"]
+
+// 2. Logic: The Sovereign Setup
+long_condition = false
+reason = ""
+
+// A. Order Block Bounce
+if close < bullish_ob and close > (bullish_ob * 0.995)
+    long_condition := true
+    reason := "🧱 Order Block Retest"
+
+// B. Liquidity Sweep Claim
+if close > bullish_sweep and low < bullish_sweep
+    long_condition := true
+    reason := "🧛 Liquidity Sweep & Reclaim"
+
+// C. OTE Confluence (The King's Discount)
+mid_point = ote_levels["0.5"]
+if mid_point != 0 and close > mid_point
+    long_condition := false // Cancel trade, too expensive
+
+// 3. Execution (Intent V2)
+if long_condition
+    var target = ai.structure.mss() == "BULLISH" ? high * 1.01 : high * 1.005
+    
+    intent("LONG", basis="Sovereign Oracle: " + reason + " inside Discount Zone (OTE)", confidence=0.95, take_profit=target, tag="Oracle_Structure_Long")

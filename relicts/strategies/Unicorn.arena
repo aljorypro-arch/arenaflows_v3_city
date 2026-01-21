@@ -1,0 +1,45 @@
+// 🦄 Unicorn Strategy (Smart ICT) - V2 Judicial Compliant
+// A Jewel of ArenaScript V9
+// ------------------------------
+// Concept: MSS + FVG entries filtered by HTF Bias (The King's Approval).
+
+// 1. Context Analysis
+trend = ai.structure.mss()     // Gets confirmed MSS direction from OracleBrain
+bias = ai.waves.bias()         // Gets 1H Bias from Wave Assistant
+
+// 2. Buy Execution (Intent V2)
+if trend == "BULLISH" and bias == "BULLISH" {
+    // Locate the internal FVG (Fair Value Gap) entry level
+    entry_price = ai.structure.fvg("BULLISH")
+    
+    if entry_price > 0 {
+        // Defensive stop below recent low
+        sl = security(sym, "1m", low[-5]) 
+        risk = entry_price - sl
+        
+        // Target 2:1 Reward to Risk ratio
+        tp = entry_price + (risk * 2)
+        
+        if risk > 0 {
+            // JUDICIAL SUBMISSION - SINGLE LINE FOR PARSER SAFETY
+            intent("LONG", basis="Unicorn Setup: Bullish MSS + Bullish FVG confirmed by 1H Bias", confidence=0.90, price=entry_price, stop_loss=sl, take_profit=tp, tag="Unicorn_Long")
+        }
+    }
+}
+
+// 3. Sell Execution (Intent V2)
+if trend == "BEARISH" and bias == "BEARISH" {
+    // Locate the internal Bearish FVG entry level
+    entry_price = ai.structure.fvg("BEARISH")
+    
+    if entry_price > 0 {
+        sl = security(sym, "1m", high[-5])
+        risk = sl - entry_price
+        tp = entry_price - (risk * 2)
+        
+        if risk > 0 {
+            // JUDICIAL SUBMISSION - SINGLE LINE FOR PARSER SAFETY
+            intent("SHORT", basis="Unicorn Setup: Bearish MSS + Bearish FVG confirmed by 1H Bias", confidence=0.90, price=entry_price, stop_loss=sl, take_profit=tp, tag="Unicorn_Short")
+        }
+    }
+}

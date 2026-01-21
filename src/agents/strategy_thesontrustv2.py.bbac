@@ -1,0 +1,59 @@
+import asyncio
+from src.core.agent import BaseAgent
+
+class Strategy_TheSonTrustV2(BaseAgent):
+    async def setup(self):
+        # ... إعدادات سابقة ...
+        self.ai_health_check_interval = 60  # التحقق كل دقيقة
+        self.start_ai_health_monitor()
+        self.required_timeframes = ['1m', '5m']
+    
+    async def start_ai_health_monitor(self):
+        """بدء مراقبة صحة اتصال AI"""
+        async def monitor():
+            while True:
+                await asyncio.sleep(self.ai_health_check_interval)
+                is_healthy = await self.check_ai_health()
+                if not is_healthy:
+                    print("⚠️ [AI MONITOR] Health check failed")
+                    await self.restart_ai_connection()
+        
+        asyncio.create_task(monitor())
+    
+    async def get_ai_decision(self):
+        """الحصول على قرار AI مع كل آليات المرونة"""
+        start_time = asyncio.get_event_loop().time()
+        
+        try:
+            # المحاولة مع الـ circuit breaker
+            result = await self.ask_ai_with_circuit_breaker(
+                "أنا وكيل الابن البار. ماهو قرارك السيادي (BUY/SELL/EXIT/WAIT) للعملة الآن؟"
+            )
+            
+            response_time = asyncio.get_event_loop().time() - start_time
+            await self.log_ai_metrics(success=True, response_time=response_time)
+            
+            return result
+            
+        except Exception as e:
+            await self.log_ai_metrics(success=False)
+            
+            # عند فشل متكرر، استخدم استراتيجية fallback
+            if self.ai_failure_count > 10:
+                print("🚨 [AI] Critical failure - switching to fallback mode")
+                return await self.get_fallback_decision()
+            
+            raise
+    
+    async def get_fallback_decision(self):
+        """استراتيجية احتياطية عند فشل AI"""
+        # يمكنك استخدام:
+        # 1. قواعد بسيطة (technical indicators)
+        # 2. قرار HOLD
+        # 3. قرار بناءً على آخر قرار ناجح
+        
+        return SimpleNamespace(
+            verdict="WAIT",
+            reasoning="AI غير متاح - وضع انتظار",
+            evidence="Fallback strategy activated"
+        )

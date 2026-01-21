@@ -1,0 +1,72 @@
+name "GoldenBeastv2"
+version "9.1"
+author "Sovereign"
+
+// 1. التعريفات (Definitions)
+ema_fast := ta.ema(close, 9)
+ema_slow := ta.ema(close, 21)
+ema_trend := ta.ema(close, 200)
+
+rsi_val := ta.rsi(close, 14)
+
+vol_ma := ta.vol_sma(volume, 20)
+current_vol := volume[0]
+
+is_golden := ta.crossover(ema_fast, ema_slow)
+is_death := ta.crossunder(ema_fast, ema_slow)
+
+my_pos := market.get_position("BTCUSDT")
+current_price := close[0]
+
+// 2. منطق القناص (Sniper Logic)
+if my_pos.size == 0 then
+    // تقييم الشروط (Evaluation)
+    cond_trend_buy := current_price > ema_trend
+    cond_trend_sell := current_price < ema_trend
+    cond_vol := current_vol > vol_ma
+    cond_rsi_buy := rsi_val < 70
+    cond_rsi_sell := rsi_val > 30
+
+    // شروط الشراء الصارمة
+    if is_golden and cond_trend_buy and cond_vol and cond_rsi_buy then
+        intent({"action": "BUY", "confidence": 0.95, "basis": "Sniper Buy: All Systems Go"})
+    
+    // شروط البيع الصارمة
+    elif is_death and cond_trend_sell and cond_vol and cond_rsi_sell then
+        intent({"action": "SELL", "confidence": 0.95, "basis": "Sniper Sell: All Systems Go"})
+    
+    else
+        // بناء تقرير التشخيص (Diagnostic Report)
+        // بناء تقرير التشخيص (Diagnostic Report)
+        // نستخدم متغيرات منفصلة لتجنب مشاكل المترجم
+        r_cross := " | Cross:--"
+        if is_golden then
+            r_cross := " | Cross:GOLD"
+        if is_death then
+            r_cross := " | Cross:DEATH"
+        
+        r_trend := " | Trend:FLAT"
+        if cond_trend_buy then
+            r_trend := " | Trend:BULL"
+        elif cond_trend_sell then
+            r_trend := " | Trend:BEAR"
+        
+        r_vol := " | Vol:LOW"
+        if cond_vol then
+            r_vol := " | Vol:OK"
+        
+        final_report := "WAIT" + r_cross + r_trend + r_vol
+        intent({"action": "WAIT", "basis": final_report})
+
+elif my_pos.size > 0 then
+    // خروج سريع عند الانعكاس
+    if is_death then
+        intent({"action": "EXIT", "confidence": 1.0, "basis": "Trend Reversal (Exit Long)"})
+    else
+        intent({"action": "HOLD", "basis": "Riding the Bull"})
+
+elif my_pos.size < 0 then
+    if is_golden then
+        intent({"action": "EXIT", "confidence": 1.0, "basis": "Trend Reversal (Exit Short)"})
+    else
+        intent({"action": "HOLD", "basis": "Riding the Bear"})

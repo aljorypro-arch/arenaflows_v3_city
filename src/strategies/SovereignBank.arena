@@ -1,0 +1,25 @@
+Agent "SovereignBank"
+Timeframe: 1h
+
+// 🏦 المصرف المركزي السيادي (The Sovereign Bank)
+// المسؤول عن توزيع الثروة الرقمية وحماية الخزينة
+
+// 1. مراقبة أداء الوكلاء النشطين
+whale_status := bank.get_performance("WhaleHunter")
+light_status := bank.get_performance("SovereignLight")
+
+// 2. توزيع السيولة (Allocation)
+if whale_status.profit_pct > 5 then
+    bank.set_allocation("WhaleHunter", 0.50)
+    bank.set_allocation("SovereignLight", 0.20)
+    log("تمت زيادة حصة صائد الحيتان نظراً لأدائه الفائق.")
+elif light_status.drawdown > 10 then
+    bank.set_allocation("SovereignLight", 0.05)
+    log("تحذير: تقليل حصة وكيل النور بسبب الخسارة المتفاقمة.")
+
+// 3. إرسال شهادة بالوضعية المالية الكلية (بدلاً من نية تداول)
+testimony({
+    "action": "NEUTRAL",
+    "equity_report": bank.total_equity(),
+    "reason": "Sovereign Balance Health Check"
+})

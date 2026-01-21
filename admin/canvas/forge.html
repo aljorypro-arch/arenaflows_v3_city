@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArenaFlows | المصنع السيادي (The Forge)</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Fira+Code:wght@400;500&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            height: 100vh;
+            background: #050608;
+        }
+
+        #forge-sidebar {
+            width: 350px;
+            border-left: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        #forge-main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        /* محرر الأكواد */
+        #editor-container {
+            flex-grow: 1;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            font-family: 'Fira Code', monospace;
+            color: #d1d1d1;
+            overflow-y: auto;
+            white-space: pre;
+            outline: none;
+        }
+
+        /* نافذة الدردشة مع Ollama */
+        #chat-window {
+            height: 300px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        #chat-input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        #chat-input {
+            flex-grow: 1;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: white;
+            border-radius: 8px;
+            padding: 10px;
+            outline: none;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 85%;
+        }
+
+        .user-msg {
+            background: rgba(0, 242, 255, 0.1);
+            align-self: flex-start;
+            border-right: 3px solid var(--accent-neon);
+        }
+
+        .ai-msg {
+            background: rgba(255, 193, 7, 0.05);
+            align-self: flex-end;
+            border-left: 3px solid var(--accent-gold);
+        }
+
+        .forge-btn {
+            background: var(--accent-neon);
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .forge-btn:disabled {
+            opacity: 0.5;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .nav-home {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .nav-home:hover {
+            opacity: 1;
+            color: var(--accent-neon);
+        }
+    </style>
+</head>
+
+<body class="sovereign-theme">
+    <div id="forge-main">
+        <div class="header-actions">
+            <a href="/" class="nav-home">◀ العودة للساحة</a>
+            <h2 style="color:var(--accent-gold)">المصنع السيادي</h2>
+            <button class="forge-btn" id="btn-audit">🛡️ تدقيق الكود</button>
+        </div>
+
+        <div id="editor-container" contenteditable="true" spellcheck="false"># اكتب استراتيجيتك هنا أو اطلب من الـ Forge
+            Master مساعدتك...
+            class MyStrategy(BaseAgent):
+            async def on_tick(self, event):
+            pass</div>
+
+        <div id="chat-window" class="glass-effect">
+            <div id="chat-messages">
+                <div class="message ai-msg">أهلاً بك في المصنع السيادي. أنا Forge Master (Ollama). كيف أساعدك في صياغة
+                    استراتيجيتك اليوم؟</div>
+            </div>
+            <div id="chat-input-area" style="padding:10px;">
+                <input type="text" id="chat-input" placeholder="اطلب إنشاء استراتيجية أو تعديل الكود...">
+                <button class="forge-btn" id="btn-send">إرسال ⚡</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="forge-sidebar" class="glass-effect">
+        <div style="padding:20px;">
+            <h3 style="margin-bottom:15px; border-bottom:1px solid var(--glass-border); padding-bottom:5px;">هوية الوكيل
+                الجديد</h3>
+            <div style="margin-bottom:15px;">
+                <label style="display:block; font-size:0.8rem; opacity:0.6;">اسم الوكيل</label>
+                <input type="text" value="NewAgent_01"
+                    style="width:100%; background:none; border:1px solid var(--glass-border); color:white; padding:8px; border-radius:5px;">
+            </div>
+            <div id="agent-preview"
+                style="height:200px; background:rgba(255,255,255,0.02); border:1px dashed var(--glass-border); border-radius:12px; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+                <div class="status-indicator ripple" style="width:20px; height:20px; margin-bottom:10px;"></div>
+                <span style="font-size:0.8rem; opacity:0.5;">سيظهر تصوير الوكيل هنا</span>
+            </div>
+            <p style="font-size:0.75rem; margin-top:20px; color:var(--accent-gold);">⚠️ القواعد السيادية: يُحظر الوصول
+                للمناطق المقفلة (RULE-060).</p>
+        </div>
+    </div>
+
+    <script>
+        const editor = document.getElementById('editor-container');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const btnSend = document.getElementById('btn-send');
+        const btnAudit = document.getElementById('btn-audit');
+
+        // وظيفة إضافة رسالة للدردشة
+        function addMessage(text, isAi = true) {
+            const div = document.createElement('div');
+            div.className = `message ${isAi ? 'ai-msg' : 'user-msg'}`;
+            div.innerText = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // إرسال طلب لـ Ollama (Forge Master)
+        async function sendToForgeMaster() {
+            const prompt = chatInput.value.trim();
+            if (!prompt) return;
+
+            addMessage(prompt, false);
+            chatInput.value = '';
+
+            // إظهار حالة "جاري التفكير"
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-msg';
+            typingDiv.innerText = 'جاري صياغة الكود السيادي...';
+            chatMessages.appendChild(typingDiv);
+
+            try {
+                // سيتم ربط هذا بالمسار الحقيقي في web_server.py
+                const response = await fetch('/forge/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompt, current_code: editor.innerText })
+                });
+
+                const data = await response.json();
+                typingDiv.remove();
+                addMessage(data.reply);
+
+                if (data.suggested_code) {
+                    editor.innerText = data.suggested_code;
+                }
+            } catch (e) {
+                typingDiv.innerText = "❌ خطأ في الاتصال بالمصنع. تأكد من تشغيل Ollama.";
+            }
+        }
+
+        btnSend.onclick = sendToForgeMaster;
+        chatInput.onkeypress = (e) => { if (e.key === 'Enter') sendToForgeMaster(); };
+
+        // منطق التدقيق
+        btnAudit.onclick = async () => {
+            btnAudit.innerText = "🔍 جاري التدقيق...";
+            btnAudit.disabled = true;
+
+            try {
+                const response = await fetch('/forge/audit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: editor.innerText })
+                });
+                const data = await response.json();
+
+                if (data.safe) {
+                    const confirmSave = confirm("✅ التدقيق اكتمل بنجاح. هل أنت موافق على إنشاء هذا الوكيل/الاستراتيجية وتفعيله في النظام؟");
+                    if (confirmSave) {
+                        await fetch('/forge/save', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                code: editor.innerText,
+                                filename: document.querySelector('input[type="text"]').value
+                            })
+                        });
+                        alert("🚀 تم إنشاء الوكيل السيادي بنجاح!");
+                    }
+                } else {
+                    alert("🚫 الفشل في التدقيق: " + data.reason);
+                }
+            } catch (e) {
+                alert("❌ فشل عملية التدقيق.");
+            } finally {
+                btnAudit.innerText = "🛡️ تدقيق الكود";
+                btnAudit.disabled = false;
+            }
+        };
+    </script>
+</body>
+
+</html>

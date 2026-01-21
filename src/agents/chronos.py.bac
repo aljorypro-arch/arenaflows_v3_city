@@ -1,0 +1,86 @@
+import asyncio
+from datetime import datetime, time
+import pytz
+from typing import Dict
+from src.core.bus import MessageBus, ArenaEvent
+from src.core.agent import BaseAgent
+
+class ChronosGate(BaseAgent):
+    """
+    وكيل حارس الزمن (Chronos Gate).
+    المسؤول عن إنفاذ فترات التداول الذهبية (لندن ونيويورك).
+    """
+    def __init__(self, name: str, bus: MessageBus):
+        super().__init__(name, bus)
+        # تعريف فترات السيولة (بتوقيت UTC لضمان السيادة العالمية)
+        self.windows = [
+            {"name": "LONDON", "start": time(8, 0), "end": time(16, 0)},
+            {"name": "NEW_YORK", "start": time(13, 0), "end": time(21, 0)},
+        ]
+        self.is_gold_window = False
+        self.simulated_time = None # وقت محاكى للاختبار
+
+    async def setup(self):
+        self.logger.info("حارس الزمن مستيقظ الآن.. يراقب نوافذ الذهب.")
+        self.subscribe("chronos.set_sim_time", self.on_set_sim_time)
+        # الاشتراك في طلبات المحكمة لفرض قيود الزمن
+        self.subscribe("court.request_testimony", self.on_court_request)
+        self._task = asyncio.create_task(self.time_watcher())
+
+    async def on_court_request(self, event: ArenaEvent):
+        """الإدلاء بالشهادة الزمنية: هل نحن في نافذة الذهب؟"""
+        payload = event.payload
+        case_id = payload.get("case_id")
+        
+        action = "HOLD" if not self.is_gold_window else "BUY" # BUY هنا تعني موافقة مبدئية
+        conf = 1.0 if not self.is_gold_window else 0.5
+        
+        reason = "Trading forbidden outside Gold Windows" if not self.is_gold_window else "Within Gold Window"
+
+        await self.emit("court.testimony", {
+            "case_id": case_id,
+            "action": action,
+            "confidence": conf,
+            "reason": reason
+        })
+
+    async def on_set_sim_time(self, event: ArenaEvent):
+        """تحديد وقت وهمي لاختبار النوافذ."""
+        time_str = event.payload.get("time")
+        if time_str:
+            self.simulated_time = datetime.strptime(time_str, "%H:%M").time()
+            self.logger.warning(f"⏳ تم تفعيل وضع قفزة الزمن! الوقت المحاكى: {time_str}")
+        else:
+            self.simulated_time = None
+            self.logger.info("♻️ العودة للوقت الحقيقي.")
+
+    async def time_watcher(self):
+        """مراقبة الوقت وبث حالة النافذة."""
+        while True:
+            # استخدام الوقت المحاكى إذا وجد، وإلا الوقت الحقيقي
+            now_utc = self.simulated_time if self.simulated_time else datetime.now(pytz.UTC).time()
+            in_window = False
+            active_sessions = []
+
+            for window in self.windows:
+                # تعامل بسيط مع النوافذ التي لا تتجاوز منتصف الليل
+                if window["start"] <= now_utc <= window["end"]:
+                    in_window = True
+                    active_sessions.append(window["name"])
+
+            if in_window != self.is_gold_window:
+                self.is_gold_window = in_window
+                status = "OPEN" if in_window else "CLOSED"
+                await self.emit("chronos.window_status", {
+                    "status": status,
+                    "active_sessions": active_sessions,
+                    "timestamp": str(datetime.now())
+                }, priority=0) # أولوية عليا
+                
+                self.logger.warning(f"⏰ تغير حالة نافذة التداول: {status} ({', '.join(active_sessions)})")
+
+            await asyncio.sleep(60) # فحص كل دقيقة
+
+    def check_access(self) -> bool:
+        """فحص سريع للصلاحية الزمنية (يستخدم من قبل القضاة)."""
+        return self.is_gold_window

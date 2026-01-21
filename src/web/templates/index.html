@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Canvas | كانفاس السيادة</title>
+    <script src="https://cdn.jsdelivr.net/npm/klinecharts@latest/dist/klinecharts.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Kufi+Arabic:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --panel-bg: rgba(16, 18, 23, 0.98);
+            --accent-gold: #c5a059;
+            --text-main: #e6edf3;
+            --text-dim: #7d8590;
+            --border-color: rgba(197, 160, 89, 0.3);
+            --buy-green: #26a69a;
+            --sell-red: #ef5350;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Outfit', 'Noto Kufi Arabic', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: var(--panel-bg);
+            border-left: 1px solid var(--border-color);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--accent-gold);
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        select,
+        button {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        select option {
+            background-color: #101217;
+            color: white;
+        }
+
+        button {
+            background: var(--accent-gold);
+            color: black;
+            font-weight: 800;
+            border: none;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(197, 160, 89, 0.4);
+        }
+
+        button.active {
+            background: var(--buy-green);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #chart {
+            flex: 1;
+            background: #000;
+            position: relative;
+        }
+
+        #chart.selection-mode {
+            cursor: crosshair !important;
+        }
+
+        .decision-panel {
+            background: var(--panel-bg);
+            border-top: 2px solid var(--border-color);
+            padding: 20px;
+            height: 180px;
+            box-sizing: border-box;
+        }
+
+        .badge {
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .verdict-WAIT {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .verdict-BUY {
+            background: rgba(38, 166, 154, 0.2);
+            color: var(--buy-green);
+            border: 1px solid var(--buy-green);
+        }
+
+        .verdict-SELL {
+            background: rgba(239, 83, 80, 0.2);
+            color: var(--sell-red);
+            border: 1px solid var(--sell-red);
+        }
+
+        .verdict-EXIT {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .verdict-HOLD {
+            background: rgba(33, 150, 243, 0.2);
+            color: #2196f3;
+            border: 1px solid #2196f3;
+        }
+
+        .motive-box {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+            border-right: 4px solid var(--accent-gold);
+            height: 80px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">ARENAFLOWS</div>
+
+        <div class="control-group">
+            <label>العملة السيادية (Symbol)</label>
+            <select id="symbol-select">
+                {% for sym in symbols %}
+                <option value="{{ sym }}">{{ sym }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>الإطار الزمني (Timeframe)</label>
+            <select id="tf-select">
+                {% for tf in timeframes %}
+                <option value="{{ tf }}">{{ tf }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button id="draw-btn">رسم الشارت السيادي</button>
+
+        <hr style="opacity: 0.1; margin: 10px 0;">
+
+        <div class="control-group">
+            <label>اختبار الفارس (Strategy)</label>
+            <select id="strategy-select">
+                {% for strat in strategies %}
+                <option value="{{ strat }}">{{ strat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button id="scan-btn"
+            style="background: rgba(38, 166, 154, 0.2); border: 1px solid var(--buy-green); color: var(--buy-green);">كشف
+            الفرص (Scan)</button>
+        <button id="snapshot-btn">أخذ لقطة سناب شات</button>
+        <div id="selection-info" style="font-size: 12px; color: var(--text-dim); text-align: center; display: none;">
+            شمعة مختارة: <span id="selected-idx">-</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="chart"></div>
+        <div class="decision-panel">
+            <div style="display: flex; justify-content: space-between;">
+                <div style="font-weight: 800; font-size: 18px;">🛡️ قرار المحكمة اللحظي</div>
+                <div id="verdict-display" class="badge verdict-WAIT">WAIT</div>
+            </div>
+            <div id="motive-display" class="motive-box">قم بالرسم ثم اضغط "أخذ لقطة" لاستنطاق الفارس.</div>
+        </div>
+    </div>
+
+    <script>
+        let chart;
+        let cData = [];
+        let selectionMode = false;
+        let selectedCandleIdx = null;
+        let chartClickHandler = null;
+
+        window.onload = () => {
+            chart = klinecharts.init('chart');
+            chart.setStyles({
+                grid: { horizontal: { color: 'rgba(255,255,255,0.03)' }, vertical: { color: 'rgba(255,255,255,0.03)' } },
+                candle: { upColor: '#26a69a', downColor: '#ef5350' },
+                crosshair: {
+                    show: true,
+                    horizontal: { show: true, line: { color: '#c5a059', width: 1, style: 'dashed' } },
+                    vertical: { show: true, line: { color: '#c5a059', width: 1, style: 'dashed' } }
+                }
+            });
+        };
+
+        async function draw() {
+            const sym = document.getElementById('symbol-select').value;
+            const tf = document.getElementById('tf-select').value;
+            const btn = document.getElementById('draw-btn');
+
+            btn.innerText = "⏳ جاري التحميل...";
+            try {
+                const res = await fetch(`/api/data/${sym}/${tf}`);
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || "Data not found");
+                }
+                cData = await res.json();
+                chart.applyNewData(cData);
+                btn.innerText = "رسم الشارت السيادي";
+            } catch (e) {
+                alert("❌ خطأ: " + e.message);
+                btn.innerText = "إعادة المحاولة";
+            }
+        }
+
+        function enableSelectionMode() {
+            selectionMode = true;
+            selectedCandleIdx = null;
+            document.getElementById('chart').classList.add('selection-mode');
+            document.getElementById('snapshot-btn').classList.add('active');
+            document.getElementById('snapshot-btn').innerText = "اضغط على الشمعة المطلوبة...";
+            document.getElementById('selection-info').style.display = 'none';
+
+            // تفعيل الـ Crosshair بشكل أقوى
+            chart.setStyles({
+                crosshair: {
+                    show: true,
+                    horizontal: { show: true, line: { color: '#c5a059', width: 2, style: 'solid' } },
+                    vertical: { show: true, line: { color: '#c5a059', width: 2, style: 'solid' } }
+                }
+            });
+
+            // إضافة مستمع النقر على عنصر الشارت
+            const chartElement = document.getElementById('chart');
+            chartClickHandler = function (e) {
+                if (selectionMode) {
+                    // الحصول على آخر شمعة مرئية كحل بسيط
+                    const visibleData = chart.getDataList();
+                    if (visibleData && visibleData.length > 0) {
+                        // استخدام آخر شمعة مرئية
+                        selectedCandleIdx = cData.findIndex(d => d.timestamp === visibleData[visibleData.length - 1].timestamp);
+                        document.getElementById('selected-idx').innerText = selectedCandleIdx;
+                        document.getElementById('selection-info').style.display = 'block';
+                        console.log('✅ تم اختيار الشمعة:', selectedCandleIdx);
+                    }
+                }
+            };
+            chartElement.addEventListener('click', chartClickHandler);
+        }
+
+        async function executeSnapshot() {
+            if (selectedCandleIdx === null) {
+                alert("⚠️ يرجى النقر على الشارت لاختيار شمعة!");
+                return;
+            }
+
+            const sym = document.getElementById('symbol-select').value;
+            const tf = document.getElementById('tf-select').value;
+            const strat = document.getElementById('strategy-select').value;
+            const mEl = document.getElementById('motive-display');
+
+            // إزالة مستمع النقر
+            const chartElement = document.getElementById('chart');
+            if (chartClickHandler) {
+                chartElement.removeEventListener('click', chartClickHandler);
+                chartClickHandler = null;
+            }
+
+            // إلغاء وضع الاختيار
+            selectionMode = false;
+            document.getElementById('chart').classList.remove('selection-mode');
+            document.getElementById('snapshot-btn').classList.remove('active');
+            document.getElementById('snapshot-btn').innerText = "أخذ لقطة سناب شات";
+            document.getElementById('selection-info').style.display = 'none';
+
+            // إعادة الـ Crosshair للوضع العادي
+            chart.setStyles({
+                crosshair: {
+                    show: true,
+                    horizontal: { show: true, line: { color: '#c5a059', width: 1, style: 'dashed' } },
+                    vertical: { show: true, line: { color: '#c5a059', width: 1, style: 'dashed' } }
+                }
+            });
+
+            mEl.innerText = `🧠 العقل السيادي يفكر عن الشمعة #${selectedCandleIdx}...`;
+
+            try {
+                const res = await fetch('/api/inspect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbol: sym, timeframe: tf, strategy: strat, index: selectedCandleIdx })
+                });
+                const r = await res.json();
+                if (r.status === 'success') {
+                    const vEl = document.getElementById('verdict-display');
+                    vEl.innerText = r.decision.action;
+                    vEl.className = `badge verdict-${r.decision.action}`;
+                    mEl.innerText = r.decision.basis;
+                } else {
+                    mEl.innerHTML = `<span style="color:var(--sell-red)">خطأ: ${r.message}</span>`;
+                }
+            } catch (e) {
+                mEl.innerText = "فشل الاتصال بالحكمة السيادية.";
+            }
+
+            selectedCandleIdx = null;
+        }
+
+        async function scanSignals() {
+            const sym = document.getElementById('symbol-select').value;
+            const tf = document.getElementById('tf-select').value;
+            const strat = document.getElementById('strategy-select').value;
+            const btn = document.getElementById('scan-btn');
+
+            btn.innerText = "🔍 جاري البحث عن الفرص...";
+
+            try {
+                const res = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ symbol: sym, timeframe: tf, strategy: strat })
+                });
+                const r = await res.json();
+
+                if (r.status === 'success') {
+                    // مسح العلامات السابقة
+                    chart.removeOverlay({ name: 'simpleAnnotation' });
+
+                    // رسم العلامات الجديدة
+                    r.signals.forEach(sig => {
+                        let color, position, shape, text;
+                        if (sig.action === "BUY") { color = "#26a69a"; position = "belowBar"; shape = "arrowUp"; text = "BUY"; }
+                        else if (sig.action === "SELL") { color = "#ef5350"; position = "aboveBar"; shape = "arrowDown"; text = "SELL"; }
+                        else { color = "#ffc107"; position = "aboveBar"; shape = "circle"; text = "EXIT"; }
+
+                        chart.createOverlay({
+                            name: 'simpleAnnotation',
+                            extendData: true,
+                            points: [{
+                                timestamp: sig.timestamp,
+                                value: sig.price,
+                                text: text // Fix: Text must be in point object
+                            }],
+                            styles: {
+                                shape: {
+                                    type: shape,
+                                    position: position,
+                                    color: color,
+                                    size: 12
+                                },
+                                text: {
+                                    color: '#FFFFFF', // Fix: White text for contrast
+                                    size: 14, // Fix: Larger font
+                                    weight: 'bold',
+                                    backgroundColor: color, // Fix: Colored background
+                                    borderRadius: 6,
+                                    paddingLeft: 8,
+                                    paddingRight: 8,
+                                    paddingTop: 4,
+                                    paddingBottom: 4,
+                                    // bordercolor: '#FFFFFF',
+                                    // borderWidth: 1
+                                }
+                            }
+                        });
+                    });
+
+                    alert(`✅ تم رصد ${r.signals.length} إشارة وتم رسمها على الشارت!`);
+                    btn.innerText = "كشف الفرص (Scan)";
+                } else {
+                    alert("❌ خطأ المسح: " + r.message);
+                    btn.innerText = "كشف الفرص (Scan)";
+                }
+            } catch (e) {
+                alert("❌ فشل الاتصال: " + e.message);
+                btn.innerText = "كشف الفرص (Scan)";
+            }
+        }
+
+        document.getElementById('draw-btn').onclick = draw;
+
+        document.getElementById('snapshot-btn').onclick = () => {
+            if (!selectionMode) {
+                enableSelectionMode();
+            } else {
+                executeSnapshot();
+            }
+        };
+
+        document.getElementById('scan-btn').onclick = scanSignals;
+    </script>
+</body>
+
+</html>

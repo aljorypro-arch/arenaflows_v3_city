@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArenaFlows | الساحة السيادية (Live Canvas)</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="sovereign-theme">
+    <!-- حاوية الساحة الفائقة -->
+    <div id="canvas-container">
+        <!-- طبقة الشبكة المنقطة (n8n Style) -->
+        <div id="dot-grid"></div>
+
+        <canvas id="arena-canvas"></canvas>
+
+        <!-- طبقة البيانات العائمة (Premium HUD) -->
+        <div id="hud-overlay">
+            <div class="hud-item glass-effect" id="status-card">
+                <div class="status-indicator ripple"></div>
+                <div class="hud-label">الحالة السيادية</div>
+                <div class="hud-value" id="system-status">متصل 📡</div>
+            </div>
+
+            <div class="hud-item glass-effect" id="price-card">
+                <div class="hud-label">نبض السوق (BTC)</div>
+                <div class="hud-value color-gold" id="live-price">$...</div>
+            </div>
+
+            <div class="hud-item glass-effect" id="balance-card">
+                <div class="hud-label">الخزينة الجارية</div>
+                <div class="hud-value color-neon">
+                    <span id="system-balance">$...</span>
+                    <span id="position-count" class="pos-badge">0</span>
+                </div>
+            </div>
+
+            <div class="hud-item glass-effect" id="session-card">
+                <div class="hud-label">نافذة التداول</div>
+                <div class="hud-value" id="trading-session">---</div>
+            </div>
+
+            <a href="/weightandmizen.html" target="_blank" class="hud-item glass-effect" id="weights-link"
+                style="text-decoration: none; cursor: pointer; border: 1px solid var(--accent-color);">
+                <div class="hud-label">الميزان والنبض</div>
+                <div class="hud-value color-gold">⚖️💓 عرض</div>
+            </a>
+        </div>
+
+        <!-- لوحة التحكم الاحترافية -->
+        <div id="canvas-controls" class="glass-effect">
+            <button id="btn-zoom-in" title="تكبير">+</button>
+            <div class="control-divider"></div>
+            <button id="btn-zoom-out" title="تصغير">-</button>
+            <div class="control-divider"></div>
+            <button id="btn-reset" title="إعادة ضبط">🎯</button>
+        </div>
+
+        <!-- سجل الحقيقة (Event Log) -->
+        <div id="event-log" class="glass-effect">
+            <div class="log-header">
+                <span class="log-icon">📜</span>
+                <h3>سجل الحقيقة الحية</h3>
+            </div>
+            <ul id="log-list"></ul>
+        </div>
+    </div>
+
+    <!-- المصنع السيادي (Hidden by default) -->
+    <div id="forge-curtain"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

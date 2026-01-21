@@ -1,0 +1,54 @@
+Strategy "RiseAndShine"
+Timeframe: 5m
+
+// 👑 "رايز آند شاين" (RnS) - Rise & Shine Strategy
+// "استراتيجية الزخم الصباحي والفلترة السعرية"
+// + Gatekeeper: EMA 50 Trend Filter
+// + Golden Filter: SwingMACD v10
+
+atr_val := ta.atr(10)
+trend_ma := ta.ema(50)
+swing_status := ta.swing_macd(12, 26, 9)
+
+open_price := open[0]
+close_price := close[0]
+high_price := high[0]
+low_price := low[0]
+
+// 1. حساب نبض السوق (Momentum Score)
+ms := (close_price - open_price) / atr_val
+
+is_bullish := ms > 0.5
+is_bearish := ms < -0.5
+
+// 2. فلترة الحركة السعرية (Price Action Filtering)
+pa_bullish := (close_price > open_price) and ((high_price - close_price) < (0.2 * (close_price - open_price)))
+pa_bearish := (close_price < open_price) and ((close_price - low_price) < (0.2 * (open_price - close_price)))
+
+// 3. الحارس (The Gatekeeper) - فلترة الاتجاه
+is_uptrend := close_price > trend_ma
+is_downtrend := close_price < trend_ma
+
+// 4. الفلتر الذهبي (SwingMACD)
+swing_bullish := swing_status == "GREEN_ZONE"
+swing_bearish := swing_status == "RED_ZONE"
+
+symbol := "BTCUSDT"
+my_pos := market.get_position(symbol)
+
+// 5. اتخاذ القرار
+if my_pos.size == 0 then
+    if is_bullish and pa_bullish and is_uptrend and swing_bullish then
+        intent({"action": "BUY", "symbol": symbol, "confidence": 0.95, "basis": "RnS + Gatekeeper + SwingMACD (GREEN)"})
+    elif is_bearish and pa_bearish and is_downtrend and swing_bearish then
+        intent({"action": "SELL", "symbol": symbol, "confidence": 0.95, "basis": "RnS + Gatekeeper + SwingMACD (RED)"})
+    else
+        intent({"action": "WAIT", "basis": "RnS: Waiting for Golden Setup"})
+
+else
+    // إدارة الصفقة المفتوحة
+    // خروج بسيط عند انعكاس الإشارة
+    if (my_pos.size > 0 and is_bearish) or (my_pos.size < 0 and is_bullish) then
+        intent({"action": "EXIT", "symbol": symbol, "confidence": 0.9, "basis": "RnS: Trend Reversal"})
+    else
+        intent({"action": "HOLD", "basis": "RnS: Holding Trend"})

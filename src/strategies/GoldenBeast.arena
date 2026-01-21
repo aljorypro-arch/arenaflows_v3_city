@@ -1,0 +1,54 @@
+Strategy "GoldenBeast"
+Timeframe: 5m, 1h
+// استراتيجية الوحش الذهبي - V9.0 Sniper Mode (Trend + Vol + Cross)
+
+// 1. تعريف المؤشرات
+rsi_val := ta.rsi(14)
+is_golden := ta.crossover(9, 21)
+is_death := ta.crossunder(9, 21)
+
+// فلتر الاتجاه (Trend Filter)
+ema_trend := ta.ema(200)
+
+// فلتر السيولة (Volume Filter)
+vol_ma := ta.vol_sma(20)
+current_vol := volume[0]
+
+symbol := "BTCUSDT"
+my_pos := market.get_position(symbol)
+current_price := close[0]
+
+// 2. منطق القناص (Sniper Logic)
+// 2. منطق القناص (Sniper Logic)
+if my_pos.size == 0 then
+    // تقييم الشروط (Evaluation)
+    cond_trend_buy := current_price > ema_trend
+    cond_trend_sell := current_price < ema_trend
+    cond_vol := current_vol > vol_ma
+    cond_rsi_buy := rsi_val < 70
+    cond_rsi_sell := rsi_val > 30
+
+    // شروط الشراء الصارمة
+    if is_golden and cond_trend_buy and cond_vol and cond_rsi_buy then
+        intent({"action": "BUY", "confidence": 0.95, "basis": "Sniper Buy: All Systems Go"})
+    
+    // شروط البيع الصارمة
+    elif is_death and cond_trend_sell and cond_vol and cond_rsi_sell then
+        intent({"action": "SELL", "confidence": 0.95, "basis": "Sniper Sell: All Systems Go"})
+    
+    else
+        intent({"action": "WAIT", "basis": "Scanning for High prob setup..."})
+
+elif my_pos.size > 0 then
+    // خروج سريع عند الانعكاس
+    if is_death then
+        intent({"action": "EXIT", "confidence": 1.0, "basis": "Trend Reversal (Exit Long)"})
+    else
+        intent({"action": "HOLD", "basis": "Riding the Bull"})
+
+elif my_pos.size < 0 then
+    // خروج سريع عند الانعكاس
+    if is_golden then
+        intent({"action": "EXIT", "confidence": 1.0, "basis": "Trend Reversal (Exit Short)"})
+    else
+        intent({"action": "HOLD", "basis": "Riding the Bear"})

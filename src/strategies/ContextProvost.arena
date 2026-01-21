@@ -1,0 +1,26 @@
+Agent "ContextProvost"
+Timeframe: 15m
+
+// 🧠 بروفيسور السياق (The Context Provost)
+// المحلل الاستراتيجي الذي يربط بين الحقائق والواقع
+
+// 1. جمع البيانات العابرة للفريمات
+trend_1h := ta.trend(timeframe="1h")
+volatility := ta.vix_equivalent()
+liquidity := market.liquidity_depth()
+
+// 2. صياغة التقرير الشامل (The Briefing)
+briefing := ai.synthesize({
+    "trend": trend_1h,
+    "volatility": volatility,
+    "liquidity": liquidity,
+    "news": economic.current_state()
+})
+
+// 3. تزويد المحكمة بالواقع الحالي (تقديم شهادة سياقية)
+testimony({
+    "action": "NEUTRAL",
+    "market_state": briefing,
+    "is_safe": (volatility < 0.7),
+    "reason": "Comprehensive Context Synthesis"
+})

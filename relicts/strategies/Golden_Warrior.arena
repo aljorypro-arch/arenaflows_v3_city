@@ -1,0 +1,56 @@
+// 🏆 The Golden Warrior (V2.0 - Judicial Compliant)
+// A Hybrid Trend-Momentum Strategy designed for the Arena.
+
+// --- 1. Define Indicators ---
+// Fast scalping EMAs
+ema_fast = ta.ema_series(close, 9)
+ema_slow = ta.ema_series(close, 21)
+
+// Trend Baseline (The Castle Wall)
+baseline = ta.sma_series(close, 50)
+
+// Momentum Force
+my_rsi = ta.rsi(close, 14)
+
+// --- 2. Logic Calculation ---
+// Bullish Trend?
+trend_up = ta.crossover(ema_fast, ema_slow)
+
+// Filter: Are we above the baseline? (Safe Zone)
+is_safe = close > baseline
+
+// Filter: Is RSI healthy? (Not overbought yet)
+rsi_ok = my_rsi < 70
+
+// --- 3. Execution ---
+
+// ENTRY: Log wait status for debugging
+if trend_up {
+    console.log("⚔️ Cross Detected! RSI:", my_rsi)
+}
+
+// 🚀 LONG SIGNAL (Judicial Intent)
+if trend_up and is_safe and rsi_ok {
+    intent("LONG", {
+        basis: "Golden Cross above SMA50", 
+        confidence: 0.85, 
+        notes: "RSI is healthy at " + my_rsi
+    })
+}
+
+// 🛡️ EXIT SIGNALS (Optional Request to Sovereign)
+// A. Taking Profit (RSI Overheated)
+if my_rsi > 75 {
+    intent("EXIT", {
+        basis: "RSI Overheated > 75",
+        confidence: 0.90
+    })
+}
+
+// B. Stop Loss (Trend Reversal)
+if ta.crossunder(ema_fast, ema_slow) {
+    intent("EXIT", {
+         basis: "Trend Reversal (Fast Cross Under Slow)",
+         confidence: 1.0
+    })
+}

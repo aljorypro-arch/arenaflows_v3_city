@@ -1,0 +1,43 @@
+Strategy "SovereignLight"
+Timeframe: 15m, 1h
+
+// استراتيجية النور السيادي (The Sovereign Light) - V7.0 Bidirectional
+// تدعم الشراء والبيع والخروج الذكي
+// "النور يأتي من المتوسط، والحكمة تأتي من المستشار"
+
+symbol := "BTCUSDT"
+trend_ema := ta.ema(close, 20)
+current_price := close[0]
+my_pos := market.get_position(symbol)
+
+// استشارة الذكاء الاصطناعي (العقل السيادي)
+prompt := "Price: " + current_price + ", EMA 20: " + trend_ema + ". Analysis required."
+ai_res := ai.ask(prompt)
+verdict := ai_res.verdict
+reasoning := ai_res.reasoning
+evidence := ai_res.evidence
+
+motive := "Verdict: " + verdict + " | Logic: " + reasoning + " | Proof: " + evidence
+
+if my_pos.size == 0 then
+    // نحن خارج السوق - نبحث عن دخول
+    if current_price > trend_ema and verdict == "BUY" then 
+        intent({"action": "BUY", "symbol": symbol, "confidence": 0.85, "basis": motive})
+    elif current_price < trend_ema and verdict == "SELL" then
+        intent({"action": "SELL", "symbol": symbol, "confidence": 0.85, "basis": motive})
+    else
+        intent({"action": "WAIT", "symbol": symbol, "basis": "Standing by: " + motive})
+    
+elif my_pos.size > 0 then
+    // نحن في صفقة شراء (Long) - نبحث عن خروج
+    if current_price < trend_ema or verdict == "EXIT" or verdict == "SELL" then
+        intent({"action": "EXIT", "symbol": symbol, "confidence": 1.0, "basis": "Closing Long: " + motive})
+    else
+        intent({"action": "HOLD", "symbol": symbol, "basis": "Holding Long: Trend still favors " + verdict})
+
+elif my_pos.size < 0 then
+    // نحن في صفقة بيع (Short) - نبحث عن خروج
+    if current_price > trend_ema or verdict == "EXIT" or verdict == "BUY" then
+        intent({"action": "EXIT", "symbol": symbol, "confidence": 1.0, "basis": "Closing Short: " + motive})
+    else
+        intent({"action": "HOLD", "symbol": symbol, "basis": "Holding Short: Trend still favors " + verdict})

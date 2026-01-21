@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Weightandmizen - نبض القضاء السيادي</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --text-color: #c9d1d9;
+            --accent-color: #58a6ff;
+            --buy-color: #238636;
+            --sell-color: #da3633;
+            --wait-color: #8b949e;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--accent-color);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #f0f6fc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 400px !important;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: #21262d;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #8b949e;
+        }
+
+        .back-btn {
+            background-color: #21262d;
+            color: #c9d1d9;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: 1px solid #30363d;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background-color: #30363d;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>⚖️ Weightandmizen</h1>
+                <p>الجدول الزمني لأوزان ونبض القضاء السيادي</p>
+            </div>
+            <a href="/" class="back-btn">العودة للساحة</a>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-title">💓 نبض القضاة (Heartbeat)</div>
+                <p style="font-size: 0.9rem; color: #8b949e; margin-bottom: 10px;">
+                    القمم تمثل تدافع القضاة نحو قرارات معينة (BUY/SELL) والقاع يمثل السكون (WAIT).
+                </p>
+                <canvas id="heartbeatChart"></canvas>
+            </div>
+
+            <div class="card">
+                <div class="card-title">⚖️ توزيع الأوزان (Weight Distribution)</div>
+                <canvas id="weightChart"></canvas>
+            </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <!-- سيتم ملؤها برمجياً -->
+        </div>
+    </div>
+
+    <script>
+        async function loadData() {
+            try {
+                const response = await fetch('/api/weightandmizen');
+                const data = await response.json();
+
+                renderCharts(data);
+                updateStats(data);
+            } catch (error) {
+                console.error('Error loading weight data:', error);
+            }
+        }
+
+        function renderCharts(data) {
+            if (!data.cases || data.cases.length === 0) return;
+
+            const labels = data.cases.map(c => new Date(c.timestamp).toLocaleTimeString());
+            const judgeNames = [...new Set(data.cases.flatMap(c => c.testimonies.map(t => t.judge_name)))];
+
+            // 1. Heartbeat Chart ( فیصلے وتوقيتات)
+            const heartbeatCtx = document.getElementById('heartbeatChart').getContext('2d');
+
+            const datasets = judgeNames.map((judge, idx) => {
+                const color = `hsl(${(idx * 360 / judgeNames.length)}, 70%, 50%)`;
+                return {
+                    label: judge,
+                    data: data.cases.map(c => {
+                        const testimony = c.testimonies.find(t => t.judge_name === judge);
+                        if (!testimony) return 0;
+                        if (testimony.action === 'BUY') return 1;
+                        if (testimony.action === 'SELL') return -1;
+                        return 0.05 * (idx - 2);
+                    }),
+                    borderColor: color,
+                    backgroundColor: color + '22',
+                    borderWidth: 2,
+                    stepped: true,
+                    pointRadius: 3
+                };
+            });
+
+            new Chart(heartbeatCtx, {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function (value) {
+                                    if (value === 1) return 'BUY';
+                                    if (value === -1) return 'SELL';
+                                    if (Math.abs(value) < 0.5) return 'WAIT';
+                                    return '';
+                                }
+                            },
+                            grid: { color: '#30363d' }
+                        },
+                        x: { grid: { color: '#30363d' } }
+                    },
+                    plugins: {
+                        legend: { position: 'top', labels: { color: '#c9d1d9' } }
+                    }
+                }
+            });
+
+            // 2. Weight Chart (تطور الأوزان)
+            if (data.weights && data.weights.length > 0) {
+                const weightCtx = document.getElementById('weightChart').getContext('2d');
+                const weightLabels = data.weights.map(w => new Date(w.timestamp).toLocaleTimeString());
+                const weightJudges = Object.keys(data.weights[0]?.weights || {});
+
+                const weightDatasets = weightJudges.map((judge, idx) => {
+                    const color = `hsl(${(idx * 137.5) % 360}, 70%, 60%)`;
+                    return {
+                        label: judge,
+                        data: data.weights.map(w => w.weights[judge] || 0),
+                        borderColor: color,
+                        fill: true,
+                        backgroundColor: color + '11',
+                        tension: 0.1
+                    };
+                });
+
+                new Chart(weightCtx, {
+                    type: 'line',
+                    data: { labels: weightLabels, datasets: weightDatasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { stacked: true, beginAtZero: true, max: 1, grid: { color: '#30363d' } },
+                            x: { grid: { color: '#30363d' } }
+                        },
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#c9d1d9' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateStats(data) {
+            const statsGrid = document.getElementById('statsGrid');
+            const totalCases = data.cases ? data.cases.length : 0;
+            const avgQuorum = totalCases > 0 ? (data.cases.reduce((acc, c) => acc + (c.verdict?.quorum_ratio || 0), 0) / totalCases) : 0;
+
+            statsGrid.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value">${totalCases}</div>
+                    <div class="stat-label">إجمالي القضايا</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${(avgQuorum * 100).toFixed(1)}%</div>
+                    <div class="stat-label">متوسط النصاب</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${data.weights ? data.weights.length : 0}</div>
+                    <div class="stat-label">تعديلات الأوزان</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${data.cases ? new Set(data.cases.map(c => c.hunter)).size : 0}</div>
+                    <div class="stat-label">الوكلاء النشطون</div>
+                </div>
+            `;
+        }
+
+        loadData();
+        setInterval(loadData, 30000);
+    </script>
+</body>
+
+</html>
