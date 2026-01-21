@@ -1,10 +1,14 @@
 import logging
 import asyncio
+from src.core.config import COURT_LENIENCY
 from typing import Dict, List, Deque
 from collections import deque
 from datetime import datetime
+from datetime import datetime
 from src.core.bus import MessageBus, ArenaEvent
 from src.core.agent import BaseAgent
+from src.core.config import COURT_LENIENCY
+
 
 logger = logging.getLogger("ArenaFlows.Intelligence.TrustEngine")
 
@@ -32,6 +36,16 @@ class TrustEngine(BaseAgent):
         verdict = payload.get("verdict")
         testimonies = payload.get("testimonies")
         
+        # Sovereign Update: Shadow Execution Tracking
+        # إذا تم تفعيل التساهل، نعتبر القضايا المرفوضة (VETOED) كأنها دخلت "ظلياً"
+        is_shadow = False
+        if verdict["action"] == "WAIT" and (payload.get("status") == "VETOED" or payload.get("status") == "WAIT"):
+            if COURT_LENIENCY.ENABLED and COURT_LENIENCY.SHADOW_EXECUTION:
+                is_shadow = True
+                self.logger.info(f"👻 تتبع ظلي للقضية المرفوضة {case_id} لغايات التعلم.")
+            else:
+                return # تجاهل المرفوض في الوضع الصارم
+
         # تخزين القضية في الذاكرة لانتظار التحقق
         self.history.append({
             "case_id": case_id,
@@ -43,8 +57,10 @@ class TrustEngine(BaseAgent):
             "testimonies": testimonies,
             "timestamp": payload.get("timestamp", datetime.now()),
             "checked": False,
-            "candles_waited": 0
+            "candles_waited": 0,
+            "is_shadow": is_shadow # Flag for shadow execution
         })
+
 
     async def on_market_follow_through(self, event: ArenaEvent):
         """التحقق من انسجام قرارات القضاة مع حركة السعر اللاحقة."""
@@ -128,6 +144,26 @@ class TrustEngine(BaseAgent):
             # 4. التفاؤل/التشاؤم الخاطئ مع سوق مستقر (تنبيه دون عقوبة قاسية)
             elif actual_trend == "HOLD":
                 self.logger.info(f"⚠️ تنبيه: القاضي [{judge}] كان مندفعاً بقرار {judge_action} بينما السوق مستقر.")
+
+            # 5. منطق "المنع الذكي" أو "الفرصة الضائعة" (Shadow Learning)
+            # يطبق فقط إذا كان القاضي اختار WAIT (الوضع الافتراضي للمنع)
+            elif judge_action in ["WAIT", "NEUTRAL"]:
+                if not case.get("is_shadow", False) and not COURT_LENIENCY.ENABLED:
+                    continue # في الوضع القديم لا نحاسب على الانتظار
+
+                # Opportunity Cost Analysis
+                if actual_trend == "BUY" or actual_trend == "SELL":
+                    # القاضي منع صفقة كانت ستتحرك بقوة -> فرصة ضائعة (Bad Block)
+                    # عقوبة خفيفة لأن الحفاظ على رأس المال أهم من الربح الفائت
+                    self._update_trust(judge, -0.05)
+                    self.logger.warning(f"📉 فرصة ضائعة! القاضي [{judge}] منع حركة {actual_trend} قوية.")
+                
+                # Good Block (Protection) - Logic harder to prove without explicit counter-factual, 
+                # but generally if Market is CHOPPY/HOLD, WAIT is good. 
+                # If Market Goes OPPOSITE to hunter intent (saved us), that's HUGE.
+                # Assuming Hunter intent was implied by the case context (usually BUY for now).
+                # For now, we stick to "Missing Out" penalty.
+
 
     def _update_trust(self, judge: str, change: float):
         """تحديث رصيد الثقة وبثه للنظام."""

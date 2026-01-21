@@ -16,7 +16,7 @@ class Strategy_TheSonTrustV2(BaseAgent):
         self.vars["reasoning"] = self.vars["ai_res"].reasoning
         self.vars["evidence"] = self.vars["ai_res"].evidence
         self.vars["motive"] = "Verdict: " + str(self.vars["verdict"]) + " | Reasoning: " + str(self.vars["reasoning"]) + " | Evidence: " + str(self.vars["evidence"])
-        self.vars["has_position"] = self.vars["my_pos"] != null and self.vars["my_pos"].size != 0
+        self.vars["has_position"] = self.vars["my_pos"] is not None and self.vars["my_pos"].size != 0
         if not self.vars["has_position"]:
             if self.vars["verdict"] == "BUY":
                 await self.emit_intent({"action": "BUY", "symbol": self.vars["symbol"], "confidence": 0.95, "basis": self.vars["motive"]})
@@ -34,7 +34,12 @@ class Strategy_TheSonTrustV2(BaseAgent):
 
     async def emit_intent(self, details):
         if 'timestamp' not in details:
-            details['timestamp'] = self.ohlcv_data.get('timestamp', ['NOW'])[0]
+            timestamps = self.ohlcv_data.get('timestamp', [])
+            if timestamps and len(timestamps) > 0:
+                details['timestamp'] = timestamps[0]
+            else:
+                from datetime import datetime
+                details['timestamp'] = datetime.now().isoformat()
         await self.emit('court.intent', details)
 
     async def emit_veto(self, details):

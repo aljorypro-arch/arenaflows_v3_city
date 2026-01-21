@@ -48,13 +48,18 @@ class Strategy_WhaleHunterV2(BaseAgent):
                 self.vars["ai_res"] = await self.ai.ask("نحن في صفقة مفتوحة. هل نستمر (HOLD) أم نخرج (EXIT)؟")
                 self.vars["verdict"] = self.vars["ai_res"].verdict
                 if self.vars["verdict"] == "EXIT":
-                    await self.emit_intent({"action": "EXIT", "symbol": self.vars["symbol"], "confidence": 1.0, "basis": "AI ordered Exit: " + str(self.vars["ai_res"]).self.vars["reasoning"]})
+                    await self.emit_intent({"action": "EXIT", "symbol": self.vars["symbol"], "confidence": 1.0, "basis": "AI ordered Exit: " + str(self.vars.get("reasoning", "No reason"))})
                 else:
                     await self.emit_intent({"action": "HOLD", "basis": "Riding the Whale: AI remains confident"})
 
     async def emit_intent(self, details):
         if 'timestamp' not in details:
-            details['timestamp'] = self.ohlcv_data.get('timestamp', ['NOW'])[0]
+            timestamps = self.ohlcv_data.get('timestamp', [])
+            if timestamps and len(timestamps) > 0:
+                details['timestamp'] = timestamps[0]
+            else:
+                from datetime import datetime
+                details['timestamp'] = datetime.now().isoformat()
         await self.emit('court.intent', details)
 
     async def emit_veto(self, details):

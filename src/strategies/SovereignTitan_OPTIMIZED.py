@@ -23,15 +23,27 @@ class Strategy_SovereignTitan_OPTIMIZED(BaseAgent):
         self.vars["is_downtrend"] = self.vars["current_price"] < self.vars["trend_gate"]
         self.vars["rsi_safe_buy"] = self.vars["rsi_val"] < 59
         self.vars["rsi_safe_sell"] = self.vars["rsi_val"] > 29
+        # Heiken Ashi Calculation (Manual)
+        df_ha = self.get_df().copy()
+        df_ha['ha_close'] = (df_ha['open'] + df_ha['high'] + df_ha['low'] + df_ha['close']) / 4
+        df_ha['ha_open'] = (df_ha['open'].shift(1) + df_ha['close'].shift(1)) / 2 
+        
+        ha_close = df_ha['ha_close'].iloc[-1]
+        ha_open = df_ha['ha_open'].iloc[-1]
+        
+        self.vars["ha_green"] = ha_close > ha_open
+        self.vars["ha_red"] = ha_close < ha_open
+
         self.vars["symbol"] = "BTCUSDT"
         self.vars["my_pos"] = await self.market.get_position(self.vars["symbol"])
         if self.vars["my_pos"].size == 0:
-            if self.vars["golden_cross"] and self.vars["is_uptrend"] and self.vars["is_liquid"] and self.vars["rsi_safe_buy"]:
-                await self.emit_intent({"action": "BUY", "symbol": self.vars["symbol"], "confidence": 0.98, "basis": "Titan Optimized: Genetic Fit Entry"})
-            elif self.vars["death_cross"] and self.vars["is_downtrend"] and self.vars["is_liquid"] and self.vars["rsi_safe_sell"]:
-                await self.emit_intent({"action": "SELL", "symbol": self.vars["symbol"], "confidence": 0.98, "basis": "Titan Optimized: Genetic Fit Entry"})
+            # Removed Golden/Death Cross requirement for speed
+            if self.vars["rsi_safe_buy"] and self.vars["ha_green"]:
+                await self.emit_intent({"action": "BUY", "symbol": self.vars["symbol"], "confidence": 0.95, "basis": "Titan Fast: HA Green + RSI Safe (No Cross Lag)"})
+            elif self.vars["rsi_safe_sell"] and self.vars["ha_red"]:
+                await self.emit_intent({"action": "SELL", "symbol": self.vars["symbol"], "confidence": 0.95, "basis": "Titan Fast: HA Red + RSI Safe (No Cross Lag)"})
             else:
-                await self.emit_intent({"action": "WAIT", "basis": "Titan: Awaiting Liquid Cross"})
+                await self.emit_intent({"action": "WAIT", "basis": "Titan: Awaiting HA Trend"})
         else:
             if (self.vars["my_pos"].size > 0 and self.vars["death_cross"]) or (self.vars["my_pos"].size < 0 and self.vars["golden_cross"]):
                 await self.emit_intent({"action": "EXIT", "symbol": self.vars["symbol"], "confidence": 1.0, "basis": "Titan: Reverse Signal"})
@@ -40,7 +52,12 @@ class Strategy_SovereignTitan_OPTIMIZED(BaseAgent):
 
     async def emit_intent(self, details):
         if 'timestamp' not in details:
-            details['timestamp'] = self.ohlcv_data.get('timestamp', ['NOW'])[0]
+            timestamps = self.ohlcv_data.get('timestamp', [])
+            if timestamps and len(timestamps) > 0:
+                details['timestamp'] = timestamps[0]
+            else:
+                from datetime import datetime
+                details['timestamp'] = datetime.now().isoformat()
         await self.emit('court.intent', details)
 
     async def emit_veto(self, details):

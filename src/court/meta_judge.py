@@ -2,6 +2,7 @@ import logging
 import asyncio
 from typing import Dict, List, Any, Optional
 from src.core.bus import MessageBus, ArenaEvent
+from src.core.config import COURT_LENIENCY
 from src.core.agent import BaseAgent
 
 logger = logging.getLogger("ArenaFlows.Court.MetaJudge")
@@ -47,12 +48,30 @@ class MetaJudge(BaseAgent):
         rejection_reason = await self._check_constitution(verdict, testimonies)
         
         if rejection_reason:
-            self.logger.warning(f"🚫 فيتو سيادي! تم رفض الحكم للقضية {case_id}. السبب: {rejection_reason}")
-            await self.emit("court.veto", {
-                "case_id": case_id,
-                "reason": rejection_reason,
-                "original_verdict": verdict
-            })
+            # Controlled Leakage Check (The Leniency Protocol)
+            leakage_activated = False
+            if COURT_LENIENCY.ENABLED and COURT_LENIENCY.CONTROLLED_LEAKAGE_RATE > 0:
+                 # شرط التسرب: يجب أن يكون هناك سبب للرفض (Veto) لكن النتيجة ليست كارثية (WAIT)
+                 # ويجب أن يكون هناك سكور ولو بسيط (لا نقبل تسرب الصفر المطلق)
+                 current_score = verdict.get("score", 0)
+                 if 0.35 <= abs(current_score) <= 0.65: # تسرب في المنطقة الرمادية فقط
+                     import random
+                     if random.random() < COURT_LENIENCY.CONTROLLED_LEAKAGE_RATE:
+                         self.logger.warning(f"🔓 تسرب محكوم (Controlled Leakage)! تم تجاوز الفيتو للقضية {case_id} لاختبار الواقع.")
+                         rejection_reason = None # إلغاء الرفض
+                         leakage_activated = True
+                         verdict["metadata"] = verdict.get("metadata", {})
+                         verdict["metadata"]["leakage"] = True
+
+            if not leakage_activated:
+                self.logger.warning(f"🚫 فيتو سيادي! تم رفض الحكم للقضية {case_id}. السبب: {rejection_reason}")
+                await self.emit("court.veto", {
+                    "case_id": case_id,
+                    "reason": rejection_reason,
+                    "original_verdict": verdict
+                })
+                return # إنهاء إذا لم يتم التفعيل
+
         else:
             self.logger.info(f"✅ القاضي الأعلى يصدق على الحكم للقضية {case_id}.")
             await self.emit("court.approve_mandate", {

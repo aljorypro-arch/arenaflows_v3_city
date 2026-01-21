@@ -4,6 +4,9 @@ from src.core.bus import MessageBus, ArenaEvent
 from src.core.agent import BaseAgent
 from .mizan import FaultTolerantMizan, Testimony
 
+from datetime import datetime, timedelta
+from src.core.config import COURT_LENIENCY
+
 class CourtKernel(BaseAgent):
     """
     النواة القضائية (Court Kernel).
@@ -14,6 +17,7 @@ class CourtKernel(BaseAgent):
         self.mizan = FaultTolerantMizan()
         self.pending_intents: Dict[str, List[Testimony]] = {}
         self.case_counter = 0
+        self.last_strategy_execution = {} # dict[strategy_name] -> datetime
 
     async def setup(self) -> None:
         """الاشتراك في أحداث التقاضي."""
@@ -32,21 +36,9 @@ class CourtKernel(BaseAgent):
         case_id = f"CASE-{timestamp}-{event.sender}-{self.case_counter}"
         payload = event.payload
         
-        # 🛡️ الخطوة 0: فحص حراس البوابة (The First Gatekeeper check)
-        # نسأل Chronos مباشرة عن حالة البوابة قبل فتح القضية
-        is_gate_open = await self.ask_agent("chronos", "is_gold_window")
-        if not is_gate_open:
-            self.logger.warning(f"🚫 البوابة موصدة! فيتو زمني للقضية {case_id} من {event.sender}.")
-            await self.emit("court.veto", {
-                "case_id": case_id,
-                "source": "Chronos",
-                "reason": "Outside Trading Window (Gate Restricted)"
-            })
-            return
-
         self.logger.info(f"🏛️ قضية جديدة [{case_id}] من [{event.sender}]: {payload.get('action')}")
         
-        # تهيئة حالة القضية
+        # تهيئة حالة القضية (نحفظها فوراً لضمان وجود البيانات عند الرفض)
         self.pending_intents[case_id] = {
             "hunter": event.sender,
             "motive": payload.get("basis", "No explicit motive provided"),
@@ -58,6 +50,41 @@ class CourtKernel(BaseAgent):
             "timestamp": timestamp,
             "symbol": payload.get("symbol", "BTCUSDT")
         }
+
+        # 🛡️ الخطوة 0: فحص حراس البوابة (The First Gatekeeper check)
+        # نسأل Chronos مباشرة عن حالة البوابة قبل فتح القضية
+        is_gate_open = await self.ask_agent("chronos", "is_gold_window")
+        
+        # Shadow Bypass Logic (Leniency Protocol)
+        bypass_active = False
+        if not is_gate_open:
+            if COURT_LENIENCY.ENABLED and COURT_LENIENCY.SHADOW_EXECUTION:
+                self.logger.warning(f"👻 وضع الظل نشط: تجاهل إغلاق البوابة للقضية {case_id} لغايات التعلم.")
+                bypass_active = True
+            else:
+                self.logger.warning(f"🚫 البوابة موصدة! فيتو زمني للقضية {case_id} من {event.sender}.")
+                await self.emit("court.veto", {
+                    "case_id": case_id,
+                    "source": "Chronos",
+                    "reason": "Outside Trading Window (Gate Restricted)"
+                })
+                return
+
+        # 🛡️ الخطوة 0.5: تبريد الاستراتيجيات (Strategy Cooldown)
+        # إذا تم تفعيل التساهل (أو حتى بدونه إذا أردنا)، نمنع الاستراتيجية من الإغراق
+        if COURT_LENIENCY.ENABLED:
+            strategy = event.sender
+            last_time = self.last_strategy_execution.get(strategy)
+            if last_time:
+                 elapsed = (datetime.now() - last_time).total_seconds() / 60
+                 if elapsed < COURT_LENIENCY.STRATEGY_COOLDOWN_MINUTES:
+                     self.logger.warning(f"🧊 تبريد إجباري لاستراتيجية [{strategy}]. متبقي {COURT_LENIENCY.STRATEGY_COOLDOWN_MINUTES - elapsed:.1f} دقيقة.")
+                     await self.emit("court.veto", {
+                        "case_id": case_id,
+                        "source": "CourtKernel",
+                        "reason": f"Strategy Cooldown (elapsed {elapsed:.1f}m)"
+                     })
+                     return
         
         # طلب الأوزان السيادية لهذه القضية
         await self.emit("court.request_weights", {"case_id": case_id})
@@ -137,7 +164,13 @@ class CourtKernel(BaseAgent):
             "testimonies": [vars(t) if not isinstance(t, dict) else t for t in testimonies],
             "status": "APPROVED"
         })
+
+        # تحديث توقيت آخر تنفيذ للاستراتيجية (لتفعيل التبريد)
+        if COURT_LENIENCY.ENABLED:
+            self.last_strategy_execution[case_data.get("hunter")] = datetime.now()
+
         # تنظيف الذاكرة بعد الموافقة النهائية
+
         if case_id in self.pending_intents:
             del self.pending_intents[case_id]
 
