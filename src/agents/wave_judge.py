@@ -40,19 +40,16 @@ class WaveJudge(BaseAgent):
         })
 
     async def on_ohlcv_update(self, event: ArenaEvent):
-        """تحليل الـ OHLCV باستخدام المحرك الموجي الحقيقي (MacdWaveCore)."""
+        # تحليل الـ OHLCV باستخدام المحرك الموجي الحقيقي (MacdWaveCore).
+        await self.on_market_ohlcv_sync(event) # Sync with BaseAgent history
+        
         data = event.payload
-        df = data.get("df")
+        df = self.get_df() # Get accumulated history
         symbol = data.get("symbol", "UNKNOWN")
         timeframe = data.get("timeframe", "M15")
 
-        # معالجة البيانات لضمان وجود DataFrame صحيح
-        if df is None or not isinstance(df, pd.DataFrame):
-            candles = data.get("candles")
-            if candles:
-                df = pd.DataFrame(candles)
-            else:
-                return
+        if df is None or len(df) < 50:
+            return # Need history for WaveTrend
 
         # تنفيذ التحليل عبر المحرك السيادي
         try:

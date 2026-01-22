@@ -104,29 +104,36 @@ class SovereignDataDownloader:
         logger.info(f"💾 تم حفظ البيانات في: {filepath}")
         logger.info(f"📊 حجم الملف: {file_size:.2f} MB")
     
-    def download_and_save(self, symbol: str, days_back: int = 7):
+    def download_and_save(self, symbol: str, interval: str = "1m", days_back: int = 7):
         """تحميل وحفظ بيانات رمز معين"""
-        df = self.download_symbol_data(symbol, interval="1m", days_back=days_back)
-        self.save_to_parquet(df, symbol, interval="1m")
+        df = self.download_symbol_data(symbol, interval=interval, days_back=days_back)
+        self.save_to_parquet(df, symbol, interval=interval)
         return df
 
 
 def main():
     """الدالة الرئيسية"""
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="Sovereign Data Downloader")
+    parser.add_argument("--symbol", type=str, default="BTCUSDT,ETHUSDT", help="Comma separated symbols")
+    parser.add_argument("--interval", type=str, default="1m", help="Candle interval (e.g. 1m, 5m, 1h)")
+    parser.add_argument("--days", type=int, default=7, help="Days back to download")
+    
+    args = parser.parse_args()
+    
     logger.info("=" * 60)
     logger.info("🏛️ محمل البيانات التاريخية السيادي")
     logger.info("=" * 60)
     
     downloader = SovereignDataDownloader(output_dir="data/parquet_db")
     
-    # قائمة العملات للتحميل
-    symbols = ["BTCUSDT", "ETHUSDT"]
-    days_back = 7  # أسبوع واحد
+    symbols = [s.strip().upper() for s in args.symbol.split(",")]
     
     for symbol in symbols:
         try:
-            downloader.download_and_save(symbol, days_back=days_back)
-            logger.info(f"✅ اكتمل تحميل {symbol}")
+            downloader.download_and_save(symbol, interval=args.interval, days_back=args.days)
+            logger.info(f"✅ اكتمل تحميل {symbol} ({args.interval})")
             logger.info("-" * 60)
         except Exception as e:
             logger.error(f"❌ فشل تحميل {symbol}: {e}")

@@ -17,7 +17,7 @@ class CourtLeniencyConfig:
     """
     # المفتاح الرئيسي: هل النظام في وضع "التساهل"؟
     # Default: False (Strict Mode)
-    ENABLED = True
+    ENABLED = False
 
 
     # هل نقوم بتتبع الصفقات المرفوضة (VETOED) كأنها نُفذت وهمياً؟

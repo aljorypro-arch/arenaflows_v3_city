@@ -26,11 +26,10 @@ from src.court.judicial_vault import JudicialVault
 from src.intelligence.trust_engine import TrustEngine
 from src.simulator.exchange import SovereignExchange
 from src.agents.judicial_recorder import JudicialRecorder
-from src.agents.strategy_goldenbeast import Strategy_GoldenBeast
-from src.agents.strategy_sovereigntitan import Strategy_SovereignTitan
-from src.agents.strategy_sovereigntitan_optimized import Strategy_SovereignTitan_OPTIMIZED
-from src.agents.strategy_judicialauditor import Strategy_JudicialAuditor
-from src.agents.strategy_sovereignbank import Strategy_SovereignBank
+from src.strategies.SovereignHunterAccumulator import Strategy_SovereignHunterAccumulator
+from src.strategies.SovereignHunterAI import Strategy_SovereignHunterAI
+from src.strategies.JudicialAuditor import Strategy_JudicialAuditor
+from src.strategies.SovereignBank import Strategy_SovereignBank
 from src.agents.conan import ConanAgent
 from src.intelligence.weight_coordinator import WeightCoordinator
 from src.intelligence.anomaly_detector import AnomalyDetector
@@ -57,7 +56,6 @@ async def run_live_mission(args):
     logger.info("🔴" * 30)
     
     # تحويل سلسلة الرموز النصية إلى قائمة
-    # مثال: "BTCUSDT,ETHUSDT" -> ["BTCUSDT", "ETHUSDT"]
     target_symbols = [s.strip().upper() for s in args.symbols.split(",")]
     logger.info(f"🎯 الأهداف المحددة: {target_symbols}")
 
@@ -71,7 +69,7 @@ async def run_live_mission(args):
     from src.core.web_server import start_server_async
     
     # 3. إيقاظ الجيش السيادي
-    logger.info("\n⚔️ تجهيز الجيش السيادي...")
+    logger.info("\n⚔️ تجهيز الجيش السيادي (Exiled Judge Protocol)...")
     
     # محرك الويب (كمهمة داخل نفس الحلقة لتجنب تضارب الأنابيب)
     asyncio.create_task(start_server_async())
@@ -79,7 +77,7 @@ async def run_live_mission(args):
     exchange = SovereignExchange("SovereignEx", bus, initial_balance=3000.0)
     
     chronos = ChronosGate("Chronos", bus)
-    oracle = OracleAgent("Oracle", bus)
+    # oracle = OracleAgent("Oracle", bus) # EXILED
     wave = WaveJudge("WaveJudge", bus)
     court = CourtKernel("SovereignCourt", bus)
     vault_judicial = JudicialVault("JudicialVault", bus)
@@ -89,10 +87,19 @@ async def run_live_mission(args):
     recorder = JudicialRecorder("ArchivistLive", bus, log_dir)
     bridge = CanvasBridgeAgent("CanvasBridge", bus)
     
-    # الاستراتيجيات (نخبة الجيش السيادي - المتصدرين في البطولة)
-    beast = Strategy_GoldenBeast("GoldenBeast", bus)
-    titan = Strategy_SovereignTitan("SovereignTitan", bus)
-    titan_opt = Strategy_SovereignTitan_OPTIMIZED("Titan_OPTIMIZED", bus)
+    # === EXILED JUDGE PROTOCOL: OVERRIDE WEIGHTS ===
+    # Force WaveJudge to be the Supreme Authority
+    governor.default_weights = {
+        "WaveJudge": 1.0, 
+        "Oracle": 0.0,
+        "ContextProvost": 0.0
+    }
+    governor.current_weights = governor.default_weights.copy()
+    logger.info("⚖️ تم فرض بروتوكول القاضي المنفي: WaveJudge يملك السلطة المطلقة (1.0).")
+
+    # الاستراتيجيات (الجيش الجديد: Hunters)
+    hunter_accum = Strategy_SovereignHunterAccumulator("HunterAccum", bus)
+    hunter_ai = Strategy_SovereignHunterAI("HunterAI", bus)
     
     # وكلاء المراقبة والتحليل
     auditor = Strategy_JudicialAuditor("JudicialAuditor", bus)
@@ -104,9 +111,6 @@ async def run_live_mission(args):
     anomaly = AnomalyDetector("AnomalyDetector", bus)
     
     # ** تجميع الفريمات المطلوبة من الجيش السيادي **
-    # إذا حدد المستخدم فريمات يدوياً، نستخدمها.
-    # وإلا، نسأل الوكلاء عن احتياجاتهم.
-    
     if args.intervals:
         target_intervals = [i.strip() for i in args.intervals.split(",")]
         logger.info(f"⚙️ استخدام الفريمات اليدوية: {target_intervals}")
@@ -114,15 +118,13 @@ async def run_live_mission(args):
         logger.info("🤖 جاري الكشف التلقائي عن الفريمات المطلوبة من الاستراتيجيات...")
         collected_intervals = set()
         # نتحقق من كل وكيل استراتيجية
-        strategy_agents = [beast, titan, titan_opt, auditor, bank]
+        strategy_agents = [hunter_accum, hunter_ai, auditor, bank]
         for strat in strategy_agents:
-            # نتأكد أن الوكيل لديه الخاصية (وهي موجودة في BaseAgent الآن)
             reqs = getattr(strat, "required_timeframes", ["1m"])
             for r in reqs:
                 collected_intervals.add(r)
         
         target_intervals = list(collected_intervals)
-        # إذا لم نجد شيئاً، نستخدم الافتراضي
         if not target_intervals:
             target_intervals = ["1m"]
             
@@ -135,16 +137,9 @@ async def run_live_mission(args):
         intervals=target_intervals # قائمة الفريمات
     )
     
-    # agents = [
-    #     exchange, chronos, oracle, wave, court, meta_judge, governor, 
-    #     vault_judicial, trust, whale, sontrust, light, recorder, 
-    #     live_agent, bridge, sentinel, auditor, bank, conan, #  provost,
-    #     coordinator, anomaly
-    # ]
-
     agents = [
-        exchange, chronos, oracle, wave, court, meta_judge, governor, 
-        vault_judicial, trust, beast, titan, titan_opt, recorder, 
+        exchange, chronos, wave, court, meta_judge, governor, # Removed oracle
+        vault_judicial, trust, hunter_accum, hunter_ai, recorder, 
         live_agent, bridge, auditor, bank, conan,
         coordinator, anomaly
     ]

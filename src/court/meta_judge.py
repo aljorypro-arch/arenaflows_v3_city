@@ -97,9 +97,9 @@ class MetaJudge(BaseAgent):
             if verdict["action"] != "WAIT":
                 return "Constitutional Disagreement: Buy and Sell signals clash. High risk of trap."
 
-        # 3. قاعدة الصمت السيادي (Article 11)
-        if verdict.get("score", 0) < 0.25 and verdict["action"] not in ["WAIT", "HOLD"]:
-            return "Insufficient Evidence: Sovereign Silence (WAIT) enforced due to low conviction."
+        # 3. قاعدة الصمت السيادي (Article 11) - Modified by Sovereign Decree
+        if verdict.get("score", 0) < 0.40 and verdict["action"] not in ["WAIT", "HOLD"]:
+            return "Insufficient Evidence: Sovereign Silence (WAIT) enforced due to score < 0.40."
 
         # 4. فحص السوابق (Deep Memory Layer)
         if self.vault:

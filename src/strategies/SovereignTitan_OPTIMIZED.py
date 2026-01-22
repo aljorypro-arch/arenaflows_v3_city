@@ -9,6 +9,11 @@ class Strategy_SovereignTitan_OPTIMIZED(BaseAgent):
         self.subscribe('market.ohlcv', self.on_tick)
 
     async def on_tick(self, event):
+        # MANUAL SYNC FIX
+        await self.on_market_ohlcv_sync(event)
+        
+        if len(self.get_df()) < 35: return
+
         self.vars["ema_fast"] = await self.ta.ema(self.get_df(), 16)
         self.vars["ema_slow"] = await self.ta.ema(self.get_df(), 33)
         self.vars["rsi_val"] = await self.ta.rsi(self.get_df(), 14)

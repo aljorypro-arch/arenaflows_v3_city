@@ -27,10 +27,10 @@ from src.agents.oracle_agent import OracleAgent
 from src.agents.replay_agent_v2 import SovereignReplay
 
 # Strategies (The Population)
-from src.strategies.GoldenBeast import Strategy_GoldenBeast
-from src.strategies.SovereignHunterPure import Strategy_SovereignHunterPure
-from src.strategies.TheSonTrustV2 import Strategy_TheSonTrustV2
-from src.strategies.WhaleHunterV2 import Strategy_WhaleHunterV2
+from src.strategies.SovereignTitan_OPTIMIZED import Strategy_SovereignTitan_OPTIMIZED
+from src.strategies.SovereignHunterZen import Strategy_SovereignHunterZen
+from src.strategies.SovereignHunterAccumulator import Strategy_SovereignHunterAccumulator
+from src.strategies.SovereignHunterAI import Strategy_SovereignHunterAI
 
 # Logging Setup
 logging.basicConfig(level=logging.INFO, format='%(asctime)s | %(name)s | %(message)s')
@@ -45,9 +45,9 @@ async def activate_time_capsule():
     print("="*60 + "\n")
 
     # 1. Force Leniency Mode (Critical for Shadow Bypass)
-    COURT_LENIENCY.ENABLED = True
-    COURT_LENIENCY.SHADOW_EXECUTION = True
-    print("🔧 System Configuration: Court Leniency [ENABLED] | Shadow Execution [ENABLED]")
+    COURT_LENIENCY.ENABLED = False
+    COURT_LENIENCY.SHADOW_EXECUTION = False
+    print("🔧 System Configuration: Court Leniency [DISABLED] | Real Execution Mode")
 
     # 2. Initialize Bus
     bus = MessageBus()
@@ -65,14 +65,23 @@ async def activate_time_capsule():
     # 5. Deploy The Judges
     chronos = ChronosGate("Chronos", bus)
     wave = WaveJudge("WaveJudge", bus)
-    oracle = OracleAgent("Oracle", bus)
+    # Oracle is IMPEACHED by Sovereign Decree
+    # oracle = OracleAgent("Oracle", bus) 
+    
+    # ⚖️ SOVEREIGN DECREE: Promote WaveJudge to Supreme Authority
+    # Override Mizan Registry manually to ensure Quorum
+    kernel.mizan.judge_registry = {"WaveJudge": 1.0, "Chronos": 0.0} 
+    kernel.mizan.judge_registry.pop("OracleAgent", None) # Ensure he is gone
+    kernel.mizan.scores = {"WaveJudge": 100.0}
+
+    # ... (skipping unchanged lines)
 
     # 6. Deploy The Strategies
     strategies = [
-        Strategy_SovereignHunterPure("SovereignHunter", bus),
-        Strategy_GoldenBeast("GoldenBeast", bus),
-        Strategy_TheSonTrustV2("TheSonTrust", bus),
-        Strategy_WhaleHunterV2("WhaleHunter", bus)
+        # Strategy_SovereignTitan_OPTIMIZED("TitanFast", bus),
+        # Strategy_SovereignHunterZen("HunterZen", bus),
+        Strategy_SovereignHunterAccumulator("HunterAccum", bus),
+        Strategy_SovereignHunterAI("HunterAI", bus)
     ]
 
     # 7. Deploy The Time Lord (Replay Agent)
@@ -81,7 +90,7 @@ async def activate_time_capsule():
     replay = SovereignReplay("ReplayEngine", bus, symbol="BTCUSDT", timeframe="1m")
     
     # 8. Setup All Agents
-    agents = [kernel, meta_judge, trust, coordinator, governor, chronos, wave, oracle, replay] + strategies
+    agents = [kernel, meta_judge, trust, coordinator, governor, chronos, wave, replay] + strategies
     
     print("🏗️  Bootstrapping Agents...")
     for agent in agents:
@@ -123,7 +132,8 @@ async def activate_time_capsule():
     
     # We want to run fast but not too fast for the async loop to handle logic
     # Speed 100x means 100 minutes per second processing
-    await replay.start_warp(start_date=start_date, speed=50)
+    # Limit to 6 hours (6 * 60 = 360 candles) for rapid testing
+    await replay.start_warp(start_date=start_date, speed=50, max_candles=360)
 
     print("\n✅ FLASHBACK COMPLETE.")
 
@@ -175,17 +185,20 @@ async def activate_time_capsule():
             elif actual != "HOLD": # Only count loss if market moved against us
                 stats["real_losses"] += 1
     
-    print(f"{'STRATEGY':<20} | {'REQs':<6} | {'VETO %':<8} | {'SHADOW WIN':<12} | {'STATUS':<10}")
-    print("-" * 70)
+    print(f"{'STRATEGY':<20} | {'REQs':<6} | {'EXEC':<6} | {'REAL WIN':<10} | {'SHADOW WIN':<12} | {'STATUS':<10}")
+    print("-" * 90)
     for strat, stats in strategy_stats.items():
         veto_rate = (stats['vetoed'] / stats['requests']) * 100 if stats['requests'] > 0 else 0
         shadow_acc = (stats['shadow_wins'] / stats['vetoed']) * 100 if stats['vetoed'] > 0 else 0
+        
+        executed = stats['approved']
+        real_win_rate = (stats['real_wins'] / executed) * 100 if executed > 0 else 0
         
         status_icon = "⭐ ACTIVE"
         if veto_rate > 90: status_icon = "💀 WASTEFUL"
         elif shadow_acc > 70: status_icon = "🛡️ PROTECTED"
         
-        print(f"{strat:<20} | {stats['requests']:<6} | {veto_rate:>6.1f}% | {shadow_acc:>10.1f}% | {status_icon}")
+        print(f"{strat:<20} | {stats['requests']:<6} | {executed:<6} | {real_win_rate:>8.1f}% | {shadow_acc:>10.1f}% | {status_icon}")
 
     print("="*60 + "\n")
     

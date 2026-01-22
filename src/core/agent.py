@@ -110,11 +110,12 @@ class BaseAgent(ABC):
             return self.ohlcv_data
 
         # نحتاج لترتيب البيانات زمنياً (الأقدم للأحدث) للتحليل التقني
-        data = {k: list(reversed(self.ohlcv_data[k])) for k in self.ohlcv_data if k != "timestamp"}
+        data = {k: list(reversed(self.ohlcv_data[k])) for k in self.ohlcv_data}
         df = pd.DataFrame(data)
-        # التأكد من أنواع البيانات
+        # التأكد من أنواع البيانات (ما عدا التوقيت)
         for col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors='coerce')
+            if col != "timestamp":
+                df[col] = pd.to_numeric(df[col], errors='coerce')
         return df
 
     def get_ohlcv(self, type: str, index: int) -> Any:

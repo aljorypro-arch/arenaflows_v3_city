@@ -81,7 +81,7 @@ class SovereignExchange(BaseAgent):
             """)
             conn.commit()
             
-    def _load_state(self):
+    async def _load_state(self):
         """تحميل الحالة من قاعدة البيانات."""
         with sqlite3.connect(self.db_path) as conn:
             # 1. تحميل الأرصدة
@@ -90,7 +90,7 @@ class SovereignExchange(BaseAgent):
             if rows:
                 self.balances = {row[0]: row[1] for row in rows}
                 self.logger.info(f"💾 تم استعادة الأرصدة: {self.balances}")
-                self.emit("exchange.balance_update", {
+                await self.emit("exchange.balance_update", {
                     "balance": self.balances,
                     "position_count": len(self.positions),
                     "timestamp": datetime.now().isoformat()
@@ -153,7 +153,7 @@ class SovereignExchange(BaseAgent):
 
     async def setup(self) -> None:
         """تهيئة الاشتراكات الخاصة بالمحاكي وتحميل الحالة."""
-        self._load_state() # تحميل الذاكرة القديمة
+        await self._load_state() # تحميل الذاكرة القديمة
         
         self.subscribe("market.price_update", self.on_price_update)
         self.subscribe("trade.execute_order", self.on_execute_order)
