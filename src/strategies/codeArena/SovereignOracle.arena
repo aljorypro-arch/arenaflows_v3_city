@@ -1,0 +1,14 @@
+Strategy "SovereignOracle"
+Timeframe: 1m, 5m, 1h
+
+// 🔮 SOVEREIGN ORACLE (City Edition)
+ob_bull := wave.order_block("BULLISH")
+ob_bear := wave.order_block("BEARISH")
+tr := wave.mss()
+
+if tr == "BULLISH" and close < ob_bull and close > (ob_bull * 0.998) then
+    verdict({"action": "BUY", "confidence": 0.95, "basis": "Oracle: OB Retest"})
+elif tr == "BEARISH" and close > ob_bear and close < (ob_bear * 1.002) then
+    verdict({"action": "SELL", "confidence": 0.95, "basis": "Oracle: OB Retest"})
+else
+    verdict({"action": "WAIT", "basis": "Observing..."})

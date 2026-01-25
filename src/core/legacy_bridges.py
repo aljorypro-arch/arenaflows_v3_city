@@ -49,3 +49,44 @@ class AuditorInterface:
 
     async def get_last_closed(self):
         return SimpleNamespace(pnl=100.0, id="trade_1", agent_name="MockAgent")
+
+class WaveInterface:
+    """واجهة التواصل مع قاضي الموجات."""
+    # ذاكرة مشتركة بسيطة (Blackboard) لتخزين آخر شهادة
+    _shared_state = {
+        "bias": "NEUTRAL",
+        "confidence": 0.5,
+        "wave": "Unknown"
+    }
+    
+    @classmethod
+    def update_state(cls, bias, confidence, wave):
+        cls._shared_state["bias"] = bias
+        cls._shared_state["confidence"] = confidence
+        cls._shared_state["wave"] = wave
+        
+    async def get_bias(self) -> str:
+        return self._shared_state["bias"]
+        
+    async def get_confidence(self) -> float:
+        return self._shared_state["confidence"]
+        
+    async def get_wave_count(self) -> str:
+        return self._shared_state["wave"]
+
+    # --- Methods required by Unicorn / ArenaScript ---
+    async def mss(self) -> str:
+        """Market Structure Shift check."""
+        return self._shared_state.get("mss", "NEUTRAL")
+
+    async def bias(self, timeframe: str = "1h") -> str:
+        """Get directional bias for a timeframe."""
+        # For prototype, ignore timeframe or map to shared bias
+        return self._shared_state.get("bias", "NEUTRAL")
+
+    async def fvg(self, direction: str) -> int:
+        """Check for Fair Value Gaps."""
+        # Return count of active FVGs?
+        # Default to 0 (no gap)
+        key = f"fvg_{direction.lower()}"
+        return self._shared_state.get(key, 0)

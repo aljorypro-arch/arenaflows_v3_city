@@ -7,7 +7,7 @@ from typing import Any, Optional, Dict, List
 from .bus import MessageBus, ArenaEvent
 from .ai_bridge import AIBridge, TAInterface
 from .economic_bridge import EconomicInterface
-from .legacy_bridges import BankInterface, ContextInterface, AuditorInterface
+from .legacy_bridges import BankInterface, ContextInterface, AuditorInterface, WaveInterface
 from types import SimpleNamespace
 
 from dataclasses import dataclass,field
@@ -37,6 +37,7 @@ class BaseAgent(ABC):
         self.bank: BankInterface = BankInterface()
         self.context: ContextInterface = ContextInterface()
         self.audit: AuditorInterface = AuditorInterface()
+        self.wave: WaveInterface = WaveInterface()
         
         # كائنات مساعدة إضافية لدعم V6
         self.market = self.context # افتراض أن السوق جزء من السياق

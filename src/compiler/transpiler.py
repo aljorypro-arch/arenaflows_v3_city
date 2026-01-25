@@ -32,6 +32,9 @@ class ArenascriptTranspiler:
             # bank.method(...) -> await self.bank.method(...)
             (r'bank\.(\w+)\((.*)\)', r'await self.bank.\1(\2)'),
 
+            # wave.method(...) -> await self.wave.method(...)
+            (r'wave\.(\w+)\((.*)\)', r'await self.wave.\1(\2)'),
+
             # 3. الذكاء الاصطناعي (Relaxed Regex for multi-line)
             (r'ai\.ask\(', r'await self.ai.ask('),
             (r'ai\.synthesize\(', r'await self.ai.synthesize('),
@@ -46,9 +49,13 @@ class ArenascriptTranspiler:
             (r'\b(open|high|low|close|volume)\b(?!(\[|"))', r'self.get_ohlcv("\1", 0)'),
 
             # 7. بروتوكول التقاضي السيادي (Veto & Testimony & Intent)
-            (r'intent\(', r'await self.emit_intent('),
-            (r'veto\(', r'await self.emit_veto('),
-            (r'testimony\(', r'await self.emit_testimony('),
+            # 7. بروتوكول التقاضي السيادي (V3 Council)
+            (r'verdict\(', r'return self._format_verdict('),
+            
+            # Legacy Intent (Flagged)
+            (r'intent\(', r'# LEGACY: '),
+            (r'veto\(', r'# LEGACY VETO: '),
+            (r'testimony\(', r'# LEGACY TESTIMONY: '),
             
             # 8. السجلات
             (r'log\((.*)\)', r'self.logger.info(\1)'),
@@ -82,10 +89,11 @@ class ArenascriptTranspiler:
             tfs = [t.strip() for t in tf_str.split(",")]
             python_lines.append(f'{self.indent}{self.indent}self.required_timeframes = {tfs}')
         
-        python_lines.append(f"{self.indent}{self.indent}self.logger.info(f'[{strategy_name}] تم التحميل والاشتراك في نبض السوق.')")
-        python_lines.append(f"{self.indent}{self.indent}self.subscribe('market.ohlcv', self.on_tick)")
+        python_lines.append(f"{self.indent}{self.indent}self.logger.info(f'[{strategy_name}] جاهز للمحاكمة (V3 Judge).')")
+        python_lines.append(f"{self.indent}{self.indent}# self.subscribe('market.ohlcv', self.on_tick) # V3: Logic moved to get_verdict")
         python_lines.append("")
-        python_lines.append(f"{self.indent}async def on_tick(self, event):")
+        python_lines.append(f"{self.indent}async def get_verdict(self, symbol=None):")
+        python_lines.append(f"{self.indent}{self.indent}\"\"\"V3 Council Entry Point\"\"\"")
         
         # رصد المتغيرات المعرفة بـ :=
         defined_vars = re.findall(r'(\w+)\s*:=', code)
@@ -150,20 +158,15 @@ class ArenascriptTranspiler:
 
         # الدوال المساعدة للمحكمة السيادية
         python_lines.append("")
-        python_lines.append(f"{self.indent}async def emit_intent(self, details):")
-        python_lines.append(f"{self.indent}{self.indent}if 'timestamp' not in details:")
-        python_lines.append(f"{self.indent}{self.indent}{self.indent}details['timestamp'] = self.ohlcv_data.get('timestamp', ['NOW'])[0]")
-        python_lines.append(f"{self.indent}{self.indent}await self.emit('court.intent', details)")
 
+        
         python_lines.append("")
-        python_lines.append(f"{self.indent}async def emit_veto(self, details):")
-        python_lines.append(f"{self.indent}{self.indent}details['source'] = self.name")
-        python_lines.append(f"{self.indent}{self.indent}await self.emit('court.veto', details)")
-
-        python_lines.append("")
-        python_lines.append(f"{self.indent}async def emit_testimony(self, details):")
-        python_lines.append(f"{self.indent}{self.indent}# يمكن استدعاؤها رداً على طلب أو استباقياً")
-        python_lines.append(f"{self.indent}{self.indent}details['judge_name'] = self.name")
-        python_lines.append(f"{self.indent}{self.indent}await self.emit('court.testimony', details)")
+        python_lines.append(f"{self.indent}def _format_verdict(self, details):")
+        python_lines.append(f"{self.indent}{self.indent}# Helper to normalize verdict")
+        python_lines.append(f"{self.indent}{self.indent}return {{")
+        python_lines.append(f"{self.indent}{self.indent}{self.indent}'direction': details.get('action', 'WAIT'),")
+        python_lines.append(f"{self.indent}{self.indent}{self.indent}'confidence': details.get('confidence', 0),")
+        python_lines.append(f"{self.indent}{self.indent}{self.indent}'comment': details.get('basis', '')")
+        python_lines.append(f"{self.indent}{self.indent}}}")
 
         return '\n'.join(python_lines)

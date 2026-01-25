@@ -3,6 +3,7 @@ import pandas as pd
 from typing import Dict, Any, List
 from src.core.bus import MessageBus, ArenaEvent
 from src.core.agent import BaseAgent
+from src.core.legacy_bridges import WaveInterface
 from src.plugins.wave_agent.wave_engine import WaveCounterAdapter
 
 class WaveJudge(BaseAgent):
@@ -17,6 +18,7 @@ class WaveJudge(BaseAgent):
         self.confidence = 0.5
         # ربط المحرك السيادي الحقيقي
         self.wave_engine = WaveCounterAdapter()
+        self.last_wave_state = {} # لتتبع التغيرات لكل زوج عملات (Dict[Symbol, State])
 
     async def setup(self):
         self.logger.info("🌊 قاضي الموجات (WaveJudge) متصل بالمحرك السيادي.. يبدأ تحليل الموجات الحقيقي.")
@@ -51,6 +53,12 @@ class WaveJudge(BaseAgent):
         if df is None or len(df) < 50:
             return # Need history for WaveTrend
 
+        # 🛑 قفل الضوضاء (Noise Lock):
+        # لا نحلل إلا عند إغلاق الشمعة لتجنب التذبذب اللحظي
+        is_closed = data.get("is_closed", False)
+        if not is_closed:
+            return
+
         # تنفيذ التحليل عبر المحرك السيادي
         try:
             analysis = self.wave_engine.count(df, timeframe)
@@ -61,7 +69,22 @@ class WaveJudge(BaseAgent):
             conf_map = {"HIGH": 0.9, "MEDIUM": 0.7, "LOW": 0.3}
             self.confidence = conf_map.get(conf_str, 0.5)
 
-            self.logger.info(f"🌊 تحليل موجي [{symbol}]: Wave({analysis['wave']}) Phase({analysis['phase']}) -> {self.current_bias}")
+            # التحقق من تغير الحالة (State Change Detection)
+            current_state = f"Wave({analysis['wave']}) Phase({analysis['phase']})"
+            
+            # منع التكرار لكل رمز على حدة
+            previous_state = self.last_wave_state.get(symbol)
+            
+            if previous_state != current_state:
+                # التحقق هل البيانات تاريخية أم حية؟
+                is_history = data.get("is_history", False)
+                if not is_history:
+                    self.logger.info(f"🌊 تحليل موجي [{symbol}]: {current_state} -> {self.current_bias}")
+                
+                self.last_wave_state[symbol] = current_state
+
+            # تحديث الذاكرة المشتركة (Blackboard) دائماً ليكون السعر محدثاً
+            WaveInterface.update_state(self.current_bias, self.confidence, f"Wave {analysis['wave']}")
 
             # بث الشهادة الموجية (Testimony) لتعرفها المحكمة والاستراتيجيات
             await self.emit("court.testimony", {

@@ -1,0 +1,24 @@
+Strategy "SovereignHunterPure"
+Timeframe: 15m
+// 🏹 "الصياد السيادي النقي" (Sovereign Hunter Pure) - V3.0
+// Zen Mode: Simplicity. Riding the HA Flip.
+
+// 1. حساب الهايكن آشي (Heiken Ashi)
+ha_c := ta.ha_close()
+ha_o := ta.ha_open()
+
+// 2. تحديد اللون الحالي
+is_green := ha_c > ha_o
+is_red := ha_c < ha_o
+
+current_color := "GREEN"
+if is_red then
+    current_color := "RED"
+
+// 3. الحكم (The Verdict)
+if is_green then
+    verdict({"action": "BUY", "confidence": 85, "basis": "Zen Hunter: HA Green"})
+elif is_red then
+    verdict({"action": "SELL", "confidence": 85, "basis": "Zen Hunter: HA Red"})
+else
+    verdict({"action": "WAIT", "basis": "Zen Hunter: Neutral/Doji"})

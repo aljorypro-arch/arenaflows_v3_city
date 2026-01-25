@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign V3 System Manual - الدستور السيادي</title>
+    <style>
+        :root {
+            --bg-primary: #1e1e1e;
+            --bg-secondary: #252526;
+            --text-primary: #d4d4d4;
+            --accent-color: #569cd6;
+            --keyword-color: #c586c0;
+            --string-color: #ce9178;
+            --border-color: #3e3e42;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 40px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--bg-secondary);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        h1, h2, h3 {
+            color: var(--accent-color);
+            margin-top: 25px;
+        }
+
+        h1 {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            font-size: 2.2em;
+            text-align: center;
+        }
+
+        h2 {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            font-size: 1.6em;
+            margin-top: 40px;
+        }
+
+        code {
+            background-color: #111;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            color: var(--keyword-color);
+            direction: ltr;
+            display: inline-block;
+        }
+
+        pre {
+            background-color: #111;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            direction: ltr; /* Code blocks should be LTR even in RTL page */
+            text-align: left;
+        }
+
+        strong {
+            color: #4ec9b0;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-right: 20px;
+        }
+
+        li::before {
+            content: "🔹";
+            margin-left: 10px;
+            color: var(--accent-color);
+        }
+
+        .note {
+            background-color: #2d2d30;
+            border-right: 4px solid #dcdcaa;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 0.9em;
+            color: #666;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>👑 الدستور السيادي: دليل النظام الثالث <br><span style="font-size: 0.6em; color: #888;">(Sovereign V3 Manual)</span></h1>
+
+        <p>هذا المستند يشرح بالتفصيل الممل كيف يعمل نظام الحكم الذاتي الجديد (<code>reign_sovereign_v3.py</code>).</p>
+
+        <hr style="border-color: #333">
+
+        <h2>🏛️ 1. الفلسفة العامة (The Philosophy)</h2>
+        <p>انتقل النظام من <strong>"الفوضى الخلاقة" (V2 Intent-Based)</strong> إلى <strong>"النظام البرلماني المنضبط" (V3 Council-Based)</strong>.</p>
+        <ul>
+            <li><strong>قديماً:</strong> الكائنات تصرخ "شراء/بيع" عشوائياً، والمحكمة تحاول اللحاق بها.</li>
+            <li><strong>حديثاً:</strong> الكائنات (القضاة) صامتة تماماً، ولا تتكلم إلا عندما يطلب منها المجلس ذلك في وقت محدد (مثلاً الساعة 17:00).</li>
+        </ul>
+
+        <h2>⚙️ 2. الهيكلية العظمى (The Architecture)</h2>
+        <p>النظام عبارة عن حلقة لانهائية (<code>Event Loop</code>) تديرها 6 مكونات رئيسية تعمل في تناغم تام:</p>
+
+        <h3>1. العين (BinanceLiveAgent)</h3>
+        <ul>
+            <li><strong>المهمة:</strong> الاتصال بـ Binance WebSocket.</li>
+            <li><strong>العمليات:</strong>
+                <br>- تستمع لتدفق الأسعار (Ticks) لحظة بلحظة.
+                <br>- تقوم بتخزين آخر سعر إغلاق لكل رمز في ذاكرة مؤقتة (<code>_current_prices</code>).
+                <br>- لا تتخذ أي قرار، هي فقط تنقل الواقع.
+            </li>
+        </ul>
+
+        <h3>2. الساعة (SovereignScheduler)</h3>
+        <ul>
+            <li><strong>المهمة:</strong> ضبط إيقاع النظام.</li>
+            <li><strong>العمليات:</strong>
+                <br>- تنتظر بصبر حتى تحين "الدقة" التالية (مثلاً كل 5 دقائق: 00, 05, 10...).
+                <br>- عندما تحين اللحظة، ترسل إشارة "انعقاد المجلس" (<code>council_job</code>).
+            </li>
+        </ul>
+
+        <h3>3. المحقق الآلي (Karma Auditor)</h3>
+        <ul>
+            <li><strong>المهمة:</strong> مراجعة الماضي وتصحيح المسار [جديد].</li>
+            <li><strong>العمليات:</strong>
+                <br>- قبل بدء الجلسة الجديدة، ينظر في سجل <code>pending</code> (القرارات المعلقة).
+                <br>- هل مرت 30 دقيقة على هذا القرار؟
+                <br>&nbsp;&nbsp;&nbsp;&nbsp;--> <strong>نعم:</strong> قارن سعر الدخول بالسعر الحالي.
+                <br>&nbsp;&nbsp;&nbsp;&nbsp;--> <strong>ربح:</strong> زد وزن القاضي (+0.1).
+                <br>&nbsp;&nbsp;&nbsp;&nbsp;--> <strong>خسارة:</strong> عاقب القاضي (-0.1).
+                <br>- بهذا، يدخل القضاة الجلسة الجديدة بأوزان محدثة تعكس دقتهم الحقيقية.
+            </li>
+        </ul>
+
+        <h3>4. المجلس (CouncilSession)</h3>
+        <ul>
+            <li><strong>المهمة:</strong> اتخاذ القرار الجماعي.</li>
+            <li><strong>العمليات:</strong>
+                <br>- يستدعي القضاة (<code>Titan</code>, <code>Hunter</code>, <code>WaveListener</code>) بالاسم.
+                <br>- يطلب من كل واحد: <em>"ما رأيك في BTCUSDT الآن؟"</em>
+                <br>- يضرب رأي كل قاضٍ في وزنه الحالي (<code>Vote * Weight</code>).
+                <br>- يجمع النتائج. إذا تجاوز "الإجماع" 50%، يصدر مرسوماً (Mandate).
+            </li>
+        </ul>
+
+        <h3>5. السيف (BinanceExecutorV3)</h3>
+        <ul>
+            <li><strong>المهمة:</strong> التنفيذ الأعمى.</li>
+            <li><strong>العمليات:</strong>
+                <br>- يستلم "المرسوم" من المجلس.
+                <br>- إذا كان الوضع <code>DRY RUN</code>: يطبع التنفيذ وهمياً.
+                <br>- إذا كان الوضع <code>LIVE</code>: يرسل طلب API حقيقي لـ Binance.
+            </li>
+        </ul>
+
+        <h3>6. الأرشيف (JudicialRecorderDB)</h3>
+        <ul>
+            <li><strong>المهمة:</strong> التاريخ والتوثيق.</li>
+            <li><strong>العمليات:</strong>
+                <br>- يحفظ تفاصيل "القضية" كاملة في قاعدة بيانات SQLite.
+                <br>- يسجل: رقم الجلسة، الحكم النهائي، وأصوات كل قاضٍ بالتفصيل.
+            </li>
+        </ul>
+
+        <h2>🔄 3. دورة حياة القرار (Life Cycle of a Tick)</h2>
+        <div class="note">
+            إليك ما يحدث بالتفصيل في كل دورة (كل 5 دقائق):
+        </div>
+        <ol>
+            <li><strong>00:00</strong> -> المجدول يطلق صفارة البدء.</li>
+            <li><strong>00:01</strong> -> يتم سحب أحدث الأسعار من "العين".</li>
+            <li><strong>00:02</strong> -> <strong>المحقق (Auditor)</strong> يراجع قرارات ما قبل 30 دقيقة ويعدل أوزان القضاة (Flash Audit).</li>
+            <li><strong>00:03</strong> -> <strong>المجلس (Council)</strong> يجلس على الطاولة.
+                <ul>
+                    <li>يسأل <code>SovereignTitan</code>: فيرد "شراء (98%)".</li>
+                    <li>يسأل <code>SovereignHunter</code>: فيرد "بيع (85%)".</li>
+                    <li>يسأل <code>WaveListener</code>: فيرد "شراء (60%)".</li>
+                </ul>
+            </li>
+            <li><strong>00:04</strong> -> <strong>الفرز (Consensus):</strong>
+                <ul>
+                    <li>وزن Titan (مثلاً 1.5) * شراء.</li>
+                    <li>وزن Hunter (مثلاً 1.2) * بيع.</li>
+                    <li>النتيجة: الكفة تميل للشراء.</li>
+                </ul>
+            </li>
+            <li><strong>00:05</strong> -> <strong>التنفيذ (Execution):</strong> السيف ينفذ أمر الشراء.</li>
+            <li><strong>00:06</strong> -> <strong>الكتابة (Persistence):</strong>
+                <ul>
+                    <li>يتم حفظ القضية في <code>sovereign_court.db</code>.</li>
+                    <li>يتم تعليق القرار في <code>karma_ledger.json</code> ليتم تدقيقه بعد 30 دقيقة.</li>
+                </ul>
+            </li>
+            <li><strong>النوم:</strong> ينام النظام حتى الدقة القادمة (05:00).</li>
+        </ol>
+
+        <h2>📂 4. ملفات النظام (File Structure)</h2>
+
+        <h3>الكود (Scripts & Logic)</h3>
+        <ul>
+            <li><code>scripts/reign_sovereign_v3.py</code>: القائد العام (الذي يربط كل شيء).</li>
+            <li><code>src/court/council.py</code>: منطق المجلس والاحتساب.</li>
+            <li><code>src/court/karma_ledger.py</code>: سجل الأعمال والمحقق الآلي.</li>
+            <li><code>src/court/judicial_db.py</code>: مدير قاعدة البيانات.</li>
+            <li><code>src/agents/binance_executor_v3.py</code>: مدير المحفظة والتنفيذ.</li>
+        </ul>
+
+        <h3>البيانات (Data & Logs)</h3>
+        <ul>
+            <li><code>logs/reign_v3.log</code>: الشريط الإخباري (ماذا يحدث الآن؟).</li>
+            <li><code>data/karma_ledger.json</code>: "العقل الباطن" للنظام (الأوزان والقرارات المعلقة).</li>
+            <li><code>data/court_live/sovereign_court.db</code>: المكتبة التاريخية (أرشيف القضايا والجلسات).</li>
+        </ul>
+
+        <h3>الأدوات (Tools)</h3>
+        <ul>
+            <li><code>scripts/tabula_rasa_v3.py</code>: زر التدمير الذاتي (لتصفير البيانات والبدء من جديد).</li>
+        </ul>
+
+        <h2>⚠️ ملاحظات هامة</h2>
+        <div class="note">
+            <p>1. <strong>الهدوء:</strong> هذا النظام صامت جداً مقارنة بالقديم. لا تقلق إذا لم ترَ سيلًا من السجلات. هو يتكلم فقط عند العمل.</p>
+            <p>2. <strong>Live vs Dry Run:</strong> تأكد دائماً من إعداد <code>dry_run=True</code> أو <code>False</code> في ملف <code>reign_sovereign_v3.py</code> السطر 55 تقريباً.</p>
+            <p>3. <strong>إيقاف التشغيل:</strong> اضغط <code>Ctrl+C</code> مرة واحدة وأعطه ثانية ليغلق الاتصالات بأمان. القتل المباشر قد يفسد ملف الـ JSON.</p>
+        </div>
+
+        <div class="footer">
+            تمت كتابة هذا الدليل بواسطة Antigravity في 22 يناير 2026 للأرشيف السيادي.
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+Strategy "WhalesAggressive"
+Timeframe: 1m, 5m
+
+// ☢️ AGGRESSIVE WHALE (City Edition)
+r_v := ta.rsi(14)
+m_l := ta.macd_line(12, 26, 9)
+
+if r_v < 30 and m_l > -500 then
+    verdict({"action": "BUY", "confidence": 0.65, "basis": "Aggressive Mean Reversion"})
+elif r_v > 70 and m_l < 500 then
+    verdict({"action": "SELL", "confidence": 0.65, "basis": "Aggressive Mean Reversion"})
+else
+    verdict({"action": "WAIT", "basis": "Waiting..."})

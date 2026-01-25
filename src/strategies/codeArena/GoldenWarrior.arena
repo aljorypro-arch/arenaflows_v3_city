@@ -1,0 +1,21 @@
+Strategy "GoldenWarrior"
+Timeframe: 1m, 5m
+
+// ⚔️ The Golden Warrior (V10 - City Edition)
+ema_f := ta.ema(close, 9)
+ema_s := ta.ema(close, 21)
+bsline := ta.sma(close, 50)
+rsi_v := ta.rsi(close, 14)
+
+c_over := ta.crossover(9, 21) // Note: TaBridge uses (fast, slow)
+is_safe := close > bsline
+rsi_ok := rsi_v < 70
+
+if c_over and is_safe and rsi_ok then
+    verdict({"action": "BUY", "confidence": 0.85, "basis": "Golden Cross above SMA50"})
+elif rsi_v > 75 then
+    verdict({"action": "EXIT", "confidence": 0.90, "basis": "RSI Overheated"})
+elif ta.crossunder(9, 21) then
+    verdict({"action": "EXIT", "confidence": 1.0, "basis": "Trend Reversal"})
+else
+    verdict({"action": "WAIT", "basis": "Scanning..."})

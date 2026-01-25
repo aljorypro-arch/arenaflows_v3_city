@@ -38,15 +38,15 @@ my_pos := market.get_position(symbol)
 if my_pos.size == 0 then
     // الدخول القوي (Titan Entry)
     if golden_cross and is_uptrend and is_liquid and rsi_safe_buy then
-        intent({"action": "BUY", "symbol": symbol, "confidence": 0.98, "basis": "Titan Optimized: Genetic Fit Entry"})
+        verdict({"action": "BUY", "symbol": symbol, "confidence": 0.98, "basis": "Titan Optimized: Genetic Fit Entry"})
     elif death_cross and is_downtrend and is_liquid and rsi_safe_sell then
-        intent({"action": "SELL", "symbol": symbol, "confidence": 0.98, "basis": "Titan Optimized: Genetic Fit Entry"})
+        verdict({"action": "SELL", "symbol": symbol, "confidence": 0.98, "basis": "Titan Optimized: Genetic Fit Entry"})
     else
-        intent({"action": "WAIT", "basis": "Titan: Awaiting Liquid Cross"})
+        verdict({"action": "WAIT", "basis": "Titan: Awaiting Liquid Cross"})
 
 else
     // الإدارة (Management)
     if (my_pos.size > 0 and death_cross) or (my_pos.size < 0 and golden_cross) then
-        intent({"action": "EXIT", "symbol": symbol, "confidence": 1.0, "basis": "Titan: Reverse Signal"})
+        verdict({"action": "EXIT", "symbol": symbol, "confidence": 1.0, "basis": "Titan: Reverse Signal"})
     else
-        intent({"action": "HOLD", "basis": "Titan: Riding the Trend"})
+        verdict({"action": "HOLD", "basis": "Titan: Riding the Trend"})

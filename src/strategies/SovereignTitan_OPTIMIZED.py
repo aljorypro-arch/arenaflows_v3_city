@@ -5,15 +5,11 @@ class Strategy_SovereignTitan_OPTIMIZED(BaseAgent):
     async def setup(self):
         self.vars = {}
         self.required_timeframes = ['15m', '1h']
-        self.logger.info(f'[SovereignTitan_OPTIMIZED] تم التحميل والاشتراك في نبض السوق.')
-        self.subscribe('market.ohlcv', self.on_tick)
+        self.logger.info(f'[SovereignTitan_OPTIMIZED] جاهز للمحاكمة (V3 Judge).')
+        # self.subscribe('market.ohlcv', self.on_tick) # V3: Logic moved to get_verdict
 
-    async def on_tick(self, event):
-        # MANUAL SYNC FIX
-        await self.on_market_ohlcv_sync(event)
-        
-        if len(self.get_df()) < 35: return
-
+    async def get_verdict(self, symbol=None):
+        """V3 Council Entry Point"""
         self.vars["ema_fast"] = await self.ta.ema(self.get_df(), 16)
         self.vars["ema_slow"] = await self.ta.ema(self.get_df(), 33)
         self.vars["rsi_val"] = await self.ta.rsi(self.get_df(), 14)
@@ -28,48 +24,26 @@ class Strategy_SovereignTitan_OPTIMIZED(BaseAgent):
         self.vars["is_downtrend"] = self.vars["current_price"] < self.vars["trend_gate"]
         self.vars["rsi_safe_buy"] = self.vars["rsi_val"] < 59
         self.vars["rsi_safe_sell"] = self.vars["rsi_val"] > 29
-        # Heiken Ashi Calculation (Manual)
-        df_ha = self.get_df().copy()
-        df_ha['ha_close'] = (df_ha['open'] + df_ha['high'] + df_ha['low'] + df_ha['close']) / 4
-        df_ha['ha_open'] = (df_ha['open'].shift(1) + df_ha['close'].shift(1)) / 2 
-        
-        ha_close = df_ha['ha_close'].iloc[-1]
-        ha_open = df_ha['ha_open'].iloc[-1]
-        
-        self.vars["ha_green"] = ha_close > ha_open
-        self.vars["ha_red"] = ha_close < ha_open
-
         self.vars["symbol"] = "BTCUSDT"
         self.vars["my_pos"] = await self.market.get_position(self.vars["symbol"])
         if self.vars["my_pos"].size == 0:
-            # Removed Golden/Death Cross requirement for speed
-            if self.vars["rsi_safe_buy"] and self.vars["ha_green"]:
-                await self.emit_intent({"action": "BUY", "symbol": self.vars["symbol"], "confidence": 0.95, "basis": "Titan Fast: HA Green + RSI Safe (No Cross Lag)"})
-            elif self.vars["rsi_safe_sell"] and self.vars["ha_red"]:
-                await self.emit_intent({"action": "SELL", "symbol": self.vars["symbol"], "confidence": 0.95, "basis": "Titan Fast: HA Red + RSI Safe (No Cross Lag)"})
+            if self.vars["golden_cross"] and self.vars["is_uptrend"] and self.vars["is_liquid"] and self.vars["rsi_safe_buy"]:
+                return self._format_verdict({"action": "BUY", "symbol": self.vars["symbol"], "confidence": 0.98, "basis": "Titan Optimized: Genetic Fit Entry"})
+            elif self.vars["death_cross"] and self.vars["is_downtrend"] and self.vars["is_liquid"] and self.vars["rsi_safe_sell"]:
+                return self._format_verdict({"action": "SELL", "symbol": self.vars["symbol"], "confidence": 0.98, "basis": "Titan Optimized: Genetic Fit Entry"})
             else:
-                await self.emit_intent({"action": "WAIT", "basis": "Titan: Awaiting HA Trend"})
+                return self._format_verdict({"action": "WAIT", "basis": "Titan: Awaiting Liquid Cross"})
         else:
             if (self.vars["my_pos"].size > 0 and self.vars["death_cross"]) or (self.vars["my_pos"].size < 0 and self.vars["golden_cross"]):
-                await self.emit_intent({"action": "EXIT", "symbol": self.vars["symbol"], "confidence": 1.0, "basis": "Titan: Reverse Signal"})
+                return self._format_verdict({"action": "EXIT", "symbol": self.vars["symbol"], "confidence": 1.0, "basis": "Titan: Reverse Signal"})
             else:
-                await self.emit_intent({"action": "HOLD", "basis": "Titan: Riding the Trend"})
+                return self._format_verdict({"action": "HOLD", "basis": "Titan: Riding the Trend"})
 
-    async def emit_intent(self, details):
-        if 'timestamp' not in details:
-            timestamps = self.ohlcv_data.get('timestamp', [])
-            if timestamps and len(timestamps) > 0:
-                details['timestamp'] = timestamps[0]
-            else:
-                from datetime import datetime
-                details['timestamp'] = datetime.now().isoformat()
-        await self.emit('court.intent', details)
 
-    async def emit_veto(self, details):
-        details['source'] = self.name
-        await self.emit('court.veto', details)
-
-    async def emit_testimony(self, details):
-        # يمكن استدعاؤها رداً على طلب أو استباقياً
-        details['judge_name'] = self.name
-        await self.emit('court.testimony', details)
+    def _format_verdict(self, details):
+        # Helper to normalize verdict
+        return {
+            'direction': details.get('action', 'WAIT'),
+            'confidence': details.get('confidence', 0),
+            'comment': details.get('basis', '')
+        }

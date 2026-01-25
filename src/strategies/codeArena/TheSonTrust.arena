@@ -1,0 +1,15 @@
+Strategy "TheSonTrust"
+Timeframe: 5m
+
+// 👑 THE SON TRUST (City Edition)
+res := ai.ask("Analyze market and provide a verdict.")
+
+if res.confidence >= 80 then
+    if res.verdict == "BUY" then
+        verdict({"action": "BUY", "confidence": res.confidence, "basis": "Father's Mandate: " + res.reasoning})
+    elif res.verdict == "SELL" then
+        verdict({"action": "SELL", "confidence": res.confidence, "basis": "Father's Mandate: " + res.reasoning})
+    else
+        verdict({"action": "WAIT", "basis": "Father commands patience"})
+else
+    verdict({"action": "WAIT", "basis": "Low confidence"})

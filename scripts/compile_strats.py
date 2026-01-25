@@ -15,8 +15,9 @@ from src.compiler.transpiler import ArenascriptTranspiler
 from src.compiler.validator import ArenaScriptValidator
 
 # المسارات
-SOURCE_DIR = "src/strategies"  # أين تضع ملفات .arena
-OUTPUT_DIR = "src/agents"      # أين تخرج ملفات .py
+# المسارات
+SOURCE_DIR = "src/strategies/codeArena"  # أين تضع ملفات .arena
+OUTPUT_DIR = "src/strategies"            # أين تخرج ملفات .py
 
 def main():
     print("🏭 بدء مصنع ArenaScript...")
@@ -62,7 +63,12 @@ def main():
             python_code = transpiler.transpile(strategy_name, code)
             
             # الحفظ
-            output_path = os.path.join(OUTPUT_DIR, f"strategy_{strategy_name.lower()}.py")
+            # الحفظ
+            # نستخدم نفس الاسم الأصلي للملف للحفاظ على التوافق إذا أمكن، أو strategy_name
+            # لكن المعيار هو strategy_lowercase.py في المجلد الجديد
+            output_filename = filename.replace(".arena", ".py") 
+            # output_path = os.path.join(OUTPUT_DIR, f"strategy_{strategy_name.lower()}.py")
+            output_path = os.path.join(OUTPUT_DIR, output_filename)
             with open(output_path, "w", encoding="utf-8") as f:
                 f.write(python_code)
                 

@@ -7,7 +7,9 @@ import pandas_ta as ta
 import re
 from typing import Any, Optional, Dict
 from types import SimpleNamespace
+from types import SimpleNamespace
 from src.court.stare_decisis import StareDecisis
+from src.plugins.wave_agent.wave_engine import WaveCounterAdapter
 
 logger = logging.getLogger("ArenaFlows.Core.AI")
 
@@ -143,6 +145,21 @@ class TAInterface:
             return float(res)
         except Exception:
             return default
+
+    async def wave_analysis(self, df: pd.DataFrame, timeframe: str = "15m") -> dict:
+        """
+        🌊 التحليل الموجي السيادي (On-Demand).
+        يعيد هيكل الموجة (Wave Count) والمرحلة (Phase).
+        """
+        if df.empty or len(df) < 50:
+            return {"wave": "Unknown", "phase": "WAITING", "direction": "NEUTRAL", "confidence": "LOW"}
+        
+        # استخدام المحول (Adapter) لتحليل البيانات
+        adapter = WaveCounterAdapter()
+        # ملاحظة: count() متزامن (Synchronous) لذا نستدعيه مباشرة
+        # في بيئة إنتاجية عالية الوتيرة قد نحتاج تشغيله في ThreadExecutor
+        result = adapter.count(df, timeframe)
+        return result
 
     async def ema(self, df: pd.DataFrame, length: Any = 20, source: Any = None) -> float:
         if df.empty: return 0.0
@@ -288,3 +305,59 @@ class TAInterface:
         score = (atr.iloc[-1] / df['close'].iloc[-1]) * 1000
         return float(score)
 
+    async def ha_close(self, df: pd.DataFrame, source: Any = None) -> float:
+        """Sovereign Heiken Ashi Close"""
+        if df.empty: return 0.0
+        if 'HA_close' not in df.columns:
+            df.ta.ha(append=True)
+        return self._get_scalar(df.get('HA_close'), 0.0)
+
+
+    async def ha_open(self, df: pd.DataFrame, source: Any = None) -> float:
+        """Sovereign Heiken Ashi Open"""
+        if df.empty: return 0.0
+        if 'HA_open' not in df.columns:
+            df.ta.ha(append=True)
+        return self._get_scalar(df.get('HA_open'), 0.0)
+
+    async def highest(self, df: pd.DataFrame, source: Any = None, length: Any = 20) -> float:
+        """Rolling Highest High"""
+        if df.empty: return 0.0
+        # Argument swap handling
+        real_length = length
+        if not isinstance(length, (int, float)) or length > 1000:
+            if isinstance(source, (int, float)): real_length = source
+            else: real_length = 20
+        
+        if len(df) < real_length: return 0.0
+        # Use pandas rolling
+        val = df['high'].rolling(int(real_length)).max().iloc[-1]
+        return float(val)
+
+    async def lowest(self, df: pd.DataFrame, source: Any = None, length: Any = 20) -> float:
+        """Rolling Lowest Low"""
+        if df.empty: return 0.0
+        # Argument swap handling
+        real_length = length
+        if not isinstance(length, (int, float)) or length > 1000:
+            if isinstance(source, (int, float)): real_length = source
+            else: real_length = 20
+        
+        if len(df) < real_length: return 0.0
+        # Use pandas rolling
+        val = df['low'].rolling(int(real_length)).min().iloc[-1]
+        return float(val)
+
+    async def stdev(self, df: pd.DataFrame, source: Any = None, length: Any = 20) -> float:
+        """Rolling Standard Deviation"""
+        if df.empty: return 0.0
+        # Argument swap handling
+        real_length = length
+        if not isinstance(length, (int, float)) or length > 1000:
+            if isinstance(source, (int, float)): real_length = source
+            else: real_length = 20
+        
+        if len(df) < real_length: return 0.0
+        # Use pandas rolling
+        val = df['close'].rolling(int(real_length)).std().iloc[-1]
+        return float(val)

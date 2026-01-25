@@ -1,0 +1,16 @@
+Strategy "Whales"
+Timeframe: 1m, 15m, 1h
+
+// 🐋 WHALE DIVERGENCE (City Edition)
+bs := wave.bias("1h")
+wk := wave.detect_weakness()
+
+if wk == True then
+    if bs == "BEARISH" or bs == "NEUTRAL" then
+        verdict({"action": "BUY", "confidence": 0.85, "basis": "Whale Reversal: H1 Bearish + 15m Weakness"})
+    elif bs == "BULLISH" then
+        verdict({"action": "SELL", "confidence": 0.85, "basis": "Whale Reversal: H1 Bullish + 15m Weakness"})
+    else
+        verdict({"action": "WAIT", "basis": "Bias unclear"})
+else
+    verdict({"action": "WAIT", "basis": "Strong trend"})

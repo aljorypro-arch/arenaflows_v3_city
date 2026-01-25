@@ -7,6 +7,7 @@ import json
 import logging
 import websockets
 import ssl
+import httpx
 from datetime import datetime
 from typing import Dict, List, Optional
 from src.core.bus import MessageBus, ArenaEvent
@@ -29,8 +30,12 @@ class BinanceLiveAgent(BaseAgent):
         self._ws = None
         self._reconnect_delay = 5
         
-        # مخزن مؤقت لآخر شمعة لكل رمز لتجنب تكرار البيانات غير الضرورية
         self._latest_candles: Dict[str, dict] = {}
+        self._current_prices: Dict[str, float] = {}
+
+    def get_current_prices(self) -> Dict[str, float]:
+        """إرجاع أحدث الأسعار (للاستخدام المتزامن)."""
+        return self._current_prices.copy()
 
     async def setup(self):
         self.logger.info(f"🔌 وكيل Binance الحي جاهز. الرموز: {self.symbols} | الفريمات: {self.intervals}")
@@ -40,7 +45,6 @@ class BinanceLiveAgent(BaseAgent):
         streams = []
         for s in self.symbols:
             for i in self.intervals:
-                # نشترك في كل رمز مع كل فريم مطلوب
                 streams.append(f"{s.lower()}@kline_{i}")
         
         stream_str = "/".join(streams)
@@ -49,6 +53,11 @@ class BinanceLiveAgent(BaseAgent):
     async def run(self):
         """بدء حلقة الاتصال الرئيسية"""
         await self.setup()
+        
+        # 1. تحميل التاريخ (Backfill) لتفادي مشكلة البداية الباردة
+        self.logger.info("⏳ جاري تحميل البيانات التاريخية لملء ذاكرة القضاة...")
+        await self._fetch_and_broadcast_history()
+        
         self._running = True
         
         while self._running:
@@ -76,27 +85,53 @@ class BinanceLiveAgent(BaseAgent):
                 self.logger.info(f"🔄 إعادة المحاولة خلال {self._reconnect_delay} ثوانٍ...")
                 await asyncio.sleep(self._reconnect_delay)
 
+    async def _fetch_and_broadcast_history(self):
+        """جلب آخر 500 شمعة من REST API وبثها للنظام."""
+        try:
+            async with httpx.AsyncClient() as client:
+                for symbol in self.symbols:
+                    for interval in self.intervals:
+                        limit = 500 # يكفي لبناء المؤشرات
+                        url = f"https://api.binance.com/api/v3/klines?symbol={symbol.upper()}&interval={interval}&limit={limit}"
+                        
+                        resp = await client.get(url)
+                        if resp.status_code == 200:
+                            klines = resp.json()
+                            self.logger.info(f"📥 تم جلب {len(klines)} شمعة تاريخية لـ {symbol} {interval}")
+                            
+                            for k in klines:
+                                ts = datetime.fromtimestamp(k[0] / 1000.0)
+                                candle_data = {
+                                    "symbol": symbol.upper(),
+                                    "timeframe": interval,
+                                    "timestamp": ts.isoformat(),
+                                    "open": float(k[1]), "high": float(k[2]), "low": float(k[3]), "close": float(k[4]), "volume": float(k[5]),
+                                    "is_closed": True,
+                                    "is_history": True
+                                }
+                                self._current_prices[symbol.upper()] = candle_data['close']
+                                await self.bus.publish(topic="market.ohlcv", payload=candle_data, sender=self.name, priority=1)
+                        else:
+                            self.logger.error(f"❌ فشل جلب التاريخ لـ {symbol}: {resp.status_code}")
+                            
+        except Exception as e:
+            self.logger.error(f"⚠️ خطأ في تحميل البيانات التاريخية: {e}")
+
     async def _handle_message(self, message: str):
         """معالجة الرسالة الواردة من WebSocket"""
         try:
             data = json.loads(message)
-            
-            # التحقق من نوع الرسالة
             if "data" not in data:
                 return
 
             payload = data["data"]
             k = payload.get("k", {})
-            
-            # نتأكد أن لدينا بيانات شمعة
             if not k:
                 return
 
-            symbol = k.get("s")  # Symbol eg BTCUSDT
-            interval = k.get("i") # Interval eg 1m
-            is_closed = k.get("x") # Is candle closed?
-            
-            # استخراج البيانات
+            symbol = k.get("s")
+            interval = k.get("i")
+            is_closed = k.get("x")
             ts_ms = k.get("t")
             timestamp = datetime.fromtimestamp(ts_ms / 1000.0)
             
@@ -111,22 +146,18 @@ class BinanceLiveAgent(BaseAgent):
                 "volume": float(k.get("v")),
                 "is_closed": is_closed
             }
+            
+            self._current_prices[symbol] = candle_data['close']
 
-            # 1. بث توقيت النظام (مزامنة مع السوق)
-            # نقوم بذلك مع كل تحديث، أو يمكن تقليله ليكون مرة في الثانية إذا لزم الأمر
-            # هنا سنبثه مع كل شمعة مغلقة أو تحديث سعري
+            # 1. بث توقيت النظام
             await self.bus.publish(
                 topic="chronos.set_sim_time",
-                payload={
-                    "timestamp": timestamp.isoformat(),
-                    "full_date": timestamp.strftime("%Y-%m-%d %H:%M:%S")
-                },
+                payload={"timestamp": timestamp.isoformat(), "full_date": timestamp.strftime("%Y-%m-%d %H:%M:%S")},
                 sender=self.name,
                 priority=10
             )
 
-            # 2. بث بيانات السوق (OHLCV)
-            # نبث البيانات دائماً (لتحديث السعر الحالي)
+            # 2. بث بيانات السوق
             await self.bus.publish(
                 topic="market.ohlcv",
                 payload=candle_data,
@@ -134,7 +165,6 @@ class BinanceLiveAgent(BaseAgent):
                 priority=5
             )
 
-            # للتنقيح: طباعة شمعة مغلقة فقط
             if is_closed:
                 self.logger.info(f"🕯️ إغلاق شمعة {symbol} {interval}: {candle_data['close']}")
             

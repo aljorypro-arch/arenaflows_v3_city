@@ -1,0 +1,97 @@
+Strategy "SovereignRubberBand"
+Timeframe: 5m, 15m
+// 🪢 The Rubber Band (Mean Reversion Physicist)
+// "Action = Reaction. What stretches must snap back."
+
+// USE_CASE: Choppy / Ranging Markets (Anti-Trend)
+// TARGET: 5M (Tactical Reversion)
+
+// ==========================================
+// 1. DATA INGESTION
+// ==========================================
+c0 := close[0]
+h0 := high[0]
+l0 := low[0]
+
+// ==========================================
+// 2. THE ELASTICITY (Bollinger Bands)
+// ==========================================
+// Mean (Basis)
+basis := ta.sma(close, 20)
+// Standard Deviation
+dev := ta.stdev(close, 20)
+// Bands
+upper := basis + (2 * dev)
+lower := basis - (2 * dev)
+
+// Extension % (How stretched is the band?)
+extension := (c0 - basis) / basis
+
+// ==========================================
+// 3. THE TENSION (RSI)
+// ==========================================
+rsi_val := ta.rsi(close, 14)
+
+// Oversold/Overbought Zones
+is_oversold := rsi_val < 30
+is_overbought := rsi_val > 70
+
+// ==========================================
+// 4. JUDGEMENT (The Snap)
+// ==========================================
+symbol := "BTCUSDT"
+my_pos := market.get_position(symbol)
+
+// ENTRY LOGIC
+if my_pos.size == 0 then
+    // BUY: Price touches Lower Band AND RSI is Oversold
+    // Logic: The rubber band is stretched down max, must snap up.
+    if l0 <= lower and is_oversold then
+        verdict({
+            "action": "BUY",
+            "symbol": symbol,
+            "confidence": 0.85,
+            "basis": "Elasticity: Lower Band Touch + RSI Oversold"
+        })
+    
+    // SELL: Price touches Upper Band AND RSI is Overbought
+    // Logic: The rubber band is stretched up max, must snap down.
+    elif h0 >= upper and is_overbought then
+        verdict({
+            "action": "SELL",
+            "symbol": symbol,
+            "confidence": 0.85,
+            "basis": "Elasticity: Upper Band Touch + RSI Overbought"
+        })
+    
+    else
+        verdict({
+            "action": "WAIT",
+            "basis": "Elasticity: Neutral Tension"
+        })
+
+// EXIT LOGIC
+else
+    // CLOSE BUY: Price touches the Mean (Basis)
+    if my_pos.amount > 0 and h0 >= basis then
+        verdict({
+            "action": "EXIT",
+            "symbol": symbol,
+            "confidence": 1.0,
+            "basis": "Elasticity: Mean Reversion Accomplished"
+        })
+    
+    // CLOSE SELL: Price touches the Mean (Basis)
+    elif my_pos.amount < 0 and l0 <= basis then
+        verdict({
+            "action": "EXIT",
+            "symbol": symbol,
+            "confidence": 1.0,
+            "basis": "Elasticity: Mean Reversion Accomplished"
+        })
+    
+    else
+        verdict({
+            "action": "HOLD",
+            "basis": "Elasticity: Returning to Mean"
+        })

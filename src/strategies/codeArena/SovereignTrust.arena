@@ -1,0 +1,29 @@
+Strategy "SovereignTrust"
+Timeframe: 1m, 5m
+
+// 👑 SOVEREIGN TRUST (The Son V2)
+// "The Direct Pipe to the Sovereign Mind"
+
+// 1. Ask the AI (The Sovereign Mind)
+// We provide minimal prompt because the AI Bridge already injects market context
+ai_res := ai.ask("Analyze market structure and provide a verdict.")
+
+// 2. Parse Response
+verdict := ai_res.verdict
+confidence := ai_res.confidence
+reasoning := ai_res.reasoning
+
+// 3. Formulate Intent
+// We trust the AI blindly here (The Son obeys the Father)
+
+if verdict == "BUY" then
+    intent({"action": "BUY", "confidence": confidence, "basis": reasoning})
+
+else if verdict == "SELL" then
+    intent({"action": "SELL", "confidence": confidence, "basis": reasoning})
+
+else if verdict == "EXIT" then
+    intent({"action": "EXIT", "confidence": 1.0, "basis": "Sovereign Exit Order: " + reasoning})
+
+else
+    intent({"action": "WAIT", "basis": "Sovereign Silence"})

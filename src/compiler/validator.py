@@ -12,11 +12,12 @@ class ArenaScriptValidator:
         
         # الكلمات المحجوزة والدوال المعروفة
         self.known_functions = {
-            "ta": ["rsi", "ema", "sma", "atr", "macd", "bollinger"],
+            "ta": ["rsi", "ema", "sma", "atr", "macd", "bollinger", "crossover", "crossunder", "vol_sma", "highest", "lowest", "stdev", "ha_close", "ha_open", "trend", "macd_line"],
             "chronos": ["is_active", "is_gold_window"],
             "court": ["get_testimony"],
-            "ai": ["ask"],
-            "global": ["intent"]
+            "ai": ["ask", "synthesize"],
+            "wave": ["bias", "mss", "fvg", "order_block", "ote", "detect_weakness", "get_bias", "get_confidence", "get_wave_count"],
+            "global": ["intent", "verdict"]
         }
         
     def validate(self, code: str) -> Tuple[bool, List[str]]:
@@ -42,7 +43,7 @@ class ArenaScriptValidator:
             # 1. التحقق من تعريف الاستراتيجية
             if content.startswith("Strategy"):
                 has_strategy_def = True
-                continue
+                # No continue, check other patterns if any
                 
             # 2. التحقق من الفريمات
             if content.startswith("Timeframe:"):
@@ -65,7 +66,7 @@ class ArenaScriptValidator:
             # نبحث عن أي كلمة ليست محجوزة وليست دالة
             words = re.findall(r'\b[a-zA-Z_]\w*\b', content)
             for w in words:
-                if w in ["if", "then", "else", "elif", "and", "or", "not", "intent", "close", "open", "high", "low", "volume"]:
+                if w in ["if", "then", "else", "elif", "and", "or", "not", "intent", "verdict", "close", "open", "high", "low", "volume", "wave"]:
                     continue
                 if w in self.known_functions: # ta, chronos, etc
                     continue

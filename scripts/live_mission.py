@@ -15,24 +15,22 @@ import sys
 if sys.platform == 'win32':
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-from src.agents.binance_live import BinanceLiveAgent
-from src.agents.chronos import ChronosGate
-from src.agents.oracle_agent import OracleAgent
-from src.agents.wave_judge import WaveJudge
-from src.court.kernel import CourtKernel
-from src.court.meta_judge import MetaJudge
-from src.court.governor import SovereignGovernor
-from src.court.judicial_vault import JudicialVault
-from src.intelligence.trust_engine import TrustEngine
-from src.simulator.exchange import SovereignExchange
-from src.agents.judicial_recorder import JudicialRecorder
-from src.strategies.SovereignHunterAccumulator import Strategy_SovereignHunterAccumulator
-from src.strategies.SovereignHunterAI import Strategy_SovereignHunterAI
-from src.strategies.JudicialAuditor import Strategy_JudicialAuditor
-from src.strategies.SovereignBank import Strategy_SovereignBank
+from src.court.judge_loader import JudgeLoader
 from src.agents.conan import ConanAgent
 from src.intelligence.weight_coordinator import WeightCoordinator
 from src.intelligence.anomaly_detector import AnomalyDetector
+from src.simulator.exchange import SovereignExchange
+from src.agents.chronos import ChronosGate
+from src.agents.wave_judge import WaveJudge
+from src.court.kernel import CourtKernel
+from src.court.judicial_vault import JudicialVault
+from src.court.meta_judge import MetaJudge
+from src.court.governor import SovereignGovernor
+from src.intelligence.trust_engine import TrustEngine
+from src.agents.judicial_recorder import JudicialRecorder
+from src.agents.strategy_judicialauditor import Strategy_JudicialAuditor
+from src.agents.strategy_sovereignbank import Strategy_SovereignBank
+from src.agents.binance_live import BinanceLiveAgent
 
 # إعداد نظام السجلات السيادي
 log_format = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
@@ -68,16 +66,16 @@ async def run_live_mission(args):
     from src.agents.canvas_bridge import CanvasBridgeAgent
     from src.core.web_server import start_server_async
     
-    # 3. إيقاظ الجيش السيادي
-    logger.info("\n⚔️ تجهيز الجيش السيادي (Exiled Judge Protocol)...")
+    # 3. إيقاظ الجيش السيادي (Council of Wisdom)
+    logger.info("\n⚔️ تجهيز الجيش السيادي (Council of Wisdom Protocol)...")
     
     # محرك الويب (كمهمة داخل نفس الحلقة لتجنب تضارب الأنابيب)
     asyncio.create_task(start_server_async())
     
     exchange = SovereignExchange("SovereignEx", bus, initial_balance=3000.0)
     
+    # المكونات الأساسية للنظام
     chronos = ChronosGate("Chronos", bus)
-    # oracle = OracleAgent("Oracle", bus) # EXILED
     wave = WaveJudge("WaveJudge", bus)
     court = CourtKernel("SovereignCourt", bus)
     vault_judicial = JudicialVault("JudicialVault", bus)
@@ -86,20 +84,22 @@ async def run_live_mission(args):
     trust = TrustEngine("TrustEngine", bus)
     recorder = JudicialRecorder("ArchivistLive", bus, log_dir)
     bridge = CanvasBridgeAgent("CanvasBridge", bus)
-    
-    # === EXILED JUDGE PROTOCOL: OVERRIDE WEIGHTS ===
-    # Force WaveJudge to be the Supreme Authority
-    governor.default_weights = {
-        "WaveJudge": 1.0, 
-        "Oracle": 0.0,
-        "ContextProvost": 0.0
-    }
-    governor.current_weights = governor.default_weights.copy()
-    logger.info("⚖️ تم فرض بروتوكول القاضي المنفي: WaveJudge يملك السلطة المطلقة (1.0).")
 
-    # الاستراتيجيات (الجيش الجديد: Hunters)
-    hunter_accum = Strategy_SovereignHunterAccumulator("HunterAccum", bus)
-    hunter_ai = Strategy_SovereignHunterAI("HunterAI", bus)
+    # تحميل القضاة ديناميكياً (الاستراتيجيات)
+    strategies_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../src/strategies"))
+    dynamic_judges = JudgeLoader.load_judges_from_folder(strategies_dir, bus)
+    
+    # تصفية القضاة المستهدفين (الجيش المعتمد)
+    target_judge_names = [
+        "Strategy_SovereignDerivatives",
+        "Strategy_SovereignRubberBand",
+        "Strategy_SovereignMagnet",
+        "Strategy_SovereignTrust",
+        "Strategy_SovereignKeltner",    # The Warden (New Recruit)
+        "Strategy_SovereignStructure"   # The Architect (New Recruit)
+    ]
+    selected_judges = [j for j in dynamic_judges if j.name in target_judge_names]
+    logger.info(f"✨ تم تجنيد {len(selected_judges)} قضاة استراتيجيين للمجلس.")
     
     # وكلاء المراقبة والتحليل
     auditor = Strategy_JudicialAuditor("JudicialAuditor", bus)
@@ -118,7 +118,7 @@ async def run_live_mission(args):
         logger.info("🤖 جاري الكشف التلقائي عن الفريمات المطلوبة من الاستراتيجيات...")
         collected_intervals = set()
         # نتحقق من كل وكيل استراتيجية
-        strategy_agents = [hunter_accum, hunter_ai, auditor, bank]
+        strategy_agents = selected_judges + [auditor, bank]
         for strat in strategy_agents:
             reqs = getattr(strat, "required_timeframes", ["1m"])
             for r in reqs:
@@ -138,11 +138,11 @@ async def run_live_mission(args):
     )
     
     agents = [
-        exchange, chronos, wave, court, meta_judge, governor, # Removed oracle
-        vault_judicial, trust, hunter_accum, hunter_ai, recorder, 
-        live_agent, bridge, auditor, bank, conan,
+        exchange, chronos, wave, court, meta_judge, governor,
+        vault_judicial, trust, recorder, 
+        live_agent, bridge, conan,
         coordinator, anomaly
-    ]
+    ] + selected_judges
     
     # تشغيل كافة الوكلاء
     logger.info("🚀 تشغيل الوكلاء...")

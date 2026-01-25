@@ -1,0 +1,63 @@
+import importlib
+import inspect
+import os
+import sys
+import logging
+from typing import List, Any
+from src.core.agent import BaseAgent
+
+logger = logging.getLogger("ArenaFlows.Court.Loader")
+
+class JudgeLoader:
+    """
+    🧩 محمل القضاة الديناميكي (Plug-and-Play Judge Loader).
+    يقوم بمسح المجلدات وتحميل أي استراتيجية مؤهلة لتكون قاضياً (Implements 'get_verdict').
+    """
+    
+    @staticmethod
+    def load_judges_from_folder(folder_path: str, bus: Any) -> List[Any]:
+        judges = []
+        
+        # التأكد من المسار
+        abs_path = os.path.abspath(folder_path)
+        if not os.path.exists(abs_path):
+            logger.error(f"❌ المجلد غير موجود: {abs_path}")
+            return []
+
+        logger.info(f"🔎 جاري مسح المجلد بحثاً عن قضاة: {abs_path}")
+        
+        # إضافة المسار للنظام لاستيراد الوحدات
+        if abs_path not in sys.path:
+            sys.path.append(abs_path)
+
+        for filename in os.listdir(abs_path):
+            if filename.endswith(".py") and not filename.startswith("__"):
+                module_name = filename[:-3]
+                full_module_path = f"src.strategies.{module_name}" # افتراض الهيكل القياسي
+                
+                try:
+                    # محاولة الاستيراد الديناميكي
+                    # ملاحظة: نستخدم المسار النسبي للحزمة إذا كنا داخل الباقة، أو المسار المباشر
+                    # هنا نفترض نمط src.strategies.NAME
+                    module = importlib.import_module(full_module_path)
+                    
+                    # البحث عن الكلاسات داخل الملف
+                    for name, obj in inspect.getmembers(module, inspect.isclass):
+                        # الشرط 1: يرث من BaseAgent (ليكون لديه القدرة على الاتصال بالسوق)
+                        if issubclass(obj, BaseAgent) and obj is not BaseAgent:
+                            # الشرط 2: لديه دالة get_verdict (مؤهل ليكون قاضياً)
+                            if hasattr(obj, 'get_verdict') and inspect.iscoroutinefunction(obj.get_verdict):
+                                
+                                # تم العثور على قاضٍ! لنقم بتعيينه
+                                judge_instance = obj(name, bus)
+                                judges.append(judge_instance)
+                                logger.info(f"✅ تم تجنيد القاضي: {name} من {filename}")
+                            else:
+                                # استراتيجية قديمة لا تصلح للمجلس V3
+                                logger.debug(f"⚠️ تجاهل {name}: لا يملك get_verdict")
+
+                except Exception as e:
+                    logger.warning(f"⚠️ فشل تحميل الملف {filename}: {e}")
+
+        logger.info(f"🎉 تم تحميل {len(judges)} قاضٍ بنجاح.")
+        return judges

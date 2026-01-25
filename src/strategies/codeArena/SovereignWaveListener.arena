@@ -1,0 +1,32 @@
+Strategy "SovereignWaveListener"
+Timeframe: 5m
+// 🌊 "مستمع الأمواج السيادي" (Sovereign Wave Listener) - V3.1
+// Proxy Judge: Translates WaveJudge signals into Council Verdicts.
+
+// 1. طلب التحليل الموجي المباشر (Direct On-Demand Analysis)
+analysis := ta.wave_analysis("15m")
+
+// استخراج البيانات من القاموس
+bias := analysis.get('direction')
+wave_count := analysis.get('wave')
+confidence := analysis.get('confidence')
+
+// 2. تحويل الإشارة إلى حكم (Verdict)
+// القواعد: 
+// الموجة 3 و 5 صاعدة بقوة -> شراء
+// الموجة C أو 3 هابطة -> بيع
+
+if bias == "BULLISH" then
+    if wave_count == "3" or wave_count == "5" then
+        verdict({"action": "BUY", "confidence": 90, "basis": "WaveJudge: Impulse Wave " + wave_count})
+    else
+        verdict({"action": "BUY", "confidence": 60, "basis": "WaveJudge: Correction Up " + wave_count})
+
+elif bias == "BEARISH" then
+     if wave_count == "3" or wave_count == "C" then
+        verdict({"action": "SELL", "confidence": 90, "basis": "WaveJudge: Impulse Down " + wave_count})
+    else
+        verdict({"action": "SELL", "confidence": 60, "basis": "WaveJudge: Correction Down " + wave_count})
+
+else
+    verdict({"action": "WAIT", "basis": "WaveJudge: Neutral Structure (" + wave_count + ")"})

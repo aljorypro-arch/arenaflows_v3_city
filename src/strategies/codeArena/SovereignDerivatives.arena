@@ -1,0 +1,148 @@
+Strategy "SovereignDerivatives"
+Timeframe: 1m, 5m
+// 📜 The Council of Physics (Sovereign Derivatives)
+// "Mathematics is the language in which God has written the universe." - Galileo
+
+// USE_CASE: Market Physics & Anomaly Detection
+// TARGET: 1M, 5M (High Precision)
+
+// ==========================================
+// 1. DATA INGESTION (The Raw Material)
+// ==========================================
+c0 := close[0]
+c1 := close[1]
+c2 := close[2]
+c3 := close[3]
+
+o0 := open[0]
+h0 := high[0]
+l0 := low[0]
+v0 := volume[0]
+
+// ==========================================
+// 2. THE PHYSICIST (Newtonian Mechanics)
+// ==========================================
+// Velocity (v) = dP/dt (Change in Price)
+velocity := c0 - c1
+
+// Acceleration (a) = dv/dt (Change in Velocity)
+// If price went up +10, then +5, acceleration is negative (-5). Losing momentum.
+prev_velocity := c1 - c2
+acceleration := velocity - prev_velocity
+
+// Jerk (j) = da/dt (Change in Acceleration - The jolt)
+prev_acceleration := (c1 - c2) - (c2 - c3)
+jerk := acceleration - prev_acceleration
+
+// Force (F) = Mass * Acceleration (Mass = Volume)
+market_force := v0 * acceleration
+
+// Kinetic Energy (KE) = 0.5 * m * v^2
+kinetic_energy := 0.5 * v0 * (velocity * velocity)
+
+// ==========================================
+// 3. THE ARCHITECT (Sacred Geometry)
+// ==========================================
+range_len := h0 - l0
+body_len := abs(c0 - o0)
+
+// Shadow Analysis
+upper_shadow := h0 - max(c0, o0)
+lower_shadow := min(c0, o0) - l0
+
+// Zero-Division Protection
+safe_range := range_len
+if range_len == 0 then
+    safe_range = 0.000001
+
+// Golden Ratio Signatures (Phi = 1.618, inv = 0.618)
+is_golden_body := (body_len / safe_range) > 0.61
+is_golden_decision := (body_len / safe_range) > 0.5
+pressure_ratio := (upper_shadow - lower_shadow) / safe_range
+
+// ==========================================
+// 4. THE GHOST (Statistical Anomalies)
+// ==========================================
+// Volatility Z-Score (Are we in a Black Swan moment?)
+// approx std dev over 20 candles using ATR
+volatility_ma := ta.atr(20)
+sigma_event := range_len > (volatility_ma * 3)
+
+// ==========================================
+// 5. JUDGEMENT ( The Verdict )
+// ==========================================
+
+symbol := "BTCUSDT"
+my_pos := market.get_position(symbol)
+
+// SENTIMENT LOGIC
+// Bullish Physics: Positive Velocity + Positive Acceleration (Speeding up)
+bullish_physics := velocity > 0 and acceleration > 0
+// Bearish Physics: Negative Velocity + Negative Acceleration (Crashing down)
+bearish_physics := velocity < 0 and acceleration < 0
+
+// Reversal Physics: Price going down, but acceleration is Positive (Braking)
+bullish_braking := velocity < 0 and acceleration > 0
+// Reversal Physics: Price going up, but acceleration is Negative (Running out of fuel)
+bearish_stall := velocity > 0 and acceleration < 0
+
+
+if my_pos.size == 0 then
+    // ENTRY LOGIC
+    
+    // 1. The "Tesla" Entry (Maximum Force)
+    if bullish_physics and market_force > 0 and is_golden_decision then
+        verdict({
+            "action": "BUY",
+            "symbol": symbol,
+            "confidence": 0.90,
+            "basis": "Physics: High Velocity + Positive Acceleration (Force)"
+        })
+        
+    // 2. The "Newton" Entry (Gravity Drop)
+    elif bearish_physics and market_force < 0 and is_golden_decision then
+        verdict({
+            "action": "SELL",
+            "symbol": symbol,
+            "confidence": 0.90,
+            "basis": "Physics: Freefall Acceleration"
+        })
+    
+    // 3. The "Da Vinci" Reversal (Golden Ratio + Braking)
+    elif bullish_braking and is_golden_body and lower_shadow > body_len then
+         verdict({
+            "action": "BUY",
+            "symbol": symbol,
+            "confidence": 0.85,
+            "basis": "Architect: Golden Reversal (Braking Downtrend)"
+        })
+
+    else
+        verdict({
+            "action": "WAIT",
+            "basis": "Physics: Equilibrium State"
+        })
+
+else
+    // EXIT LOGIC
+    
+    // Jerk Alert: Sudden change in acceleration often precedes a crash/pump reversal
+    if abs(jerk) > (abs(acceleration) * 2) then
+         verdict({
+            "action": "EXIT",
+            "symbol": symbol,
+            "confidence": 0.95,
+            "basis": "Physics: High Jerk Detected (Turbulence)"
+        })
+    elif sigma_event then
+         verdict({
+            "action": "EXIT",
+            "symbol": symbol,
+            "confidence": 1.0,
+            "basis": "Ghost: 3-Sigma Event (Risk Off)"
+        })
+    else
+        verdict({
+            "action": "HOLD",
+            "basis": "Physics: Inertia Maintenance"
+        })

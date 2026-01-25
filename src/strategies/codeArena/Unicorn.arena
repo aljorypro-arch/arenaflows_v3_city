@@ -1,0 +1,15 @@
+Strategy "Unicorn"
+Timeframe: 1m, 1h
+
+// 🦄 UNICORN (City Edition)
+tr := wave.mss()
+bs := wave.bias("1h")
+f_bull := wave.fvg("BULLISH")
+f_bear := wave.fvg("BEARISH")
+
+if tr == "BULLISH" and bs == "BULLISH" and f_bull > 0 then
+    verdict({"action": "BUY", "confidence": 0.90, "basis": "Unicorn Setup: MSS + FVG inside Bullish Bias"})
+elif tr == "BEARISH" and bs == "BEARISH" and f_bear > 0 then
+    verdict({"action": "SELL", "confidence": 0.90, "basis": "Unicorn Setup: Bearish Flow"})
+else
+    verdict({"action": "WAIT", "basis": "Searching..."})

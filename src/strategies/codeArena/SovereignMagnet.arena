@@ -1,0 +1,106 @@
+Strategy "SovereignMagnet"
+Timeframe: 5m, 15m
+// 🧲 The Magnet (Liquidity Banker)
+// "Price is drawn to where the orders are."
+
+// USE_CASE: Range Trading / Liquidity Grabs
+// TARGET: 5M (Structure)
+
+// ==========================================
+// 1. LIQUIDITY POOLS (Dynamic S/R)
+// ==========================================
+// The "Magnet" is the concentration of orders at recent extremes.
+pool_high := ta.highest(high, 20)
+pool_low := ta.lowest(low, 20)
+
+// The "Fair Value" (Midpoint)
+fair_value := (pool_high + pool_low) / 2
+
+c0 := close[0]
+l0 := low[0]
+h0 := high[0]
+
+// ==========================================
+// 2. JUDGEMENT (The Attraction)
+// ==========================================
+symbol := "BTCUSDT"
+my_pos := market.get_position(symbol)
+
+// ENTRY LOGIC
+if my_pos.size == 0 then
+    // BUY: Price sweeps the Low Pool but rejects it (Liquidity Grab)
+    // Logic: Sellers trapped at the bottom, price magnetizes to the top.
+    // Condition: Low touched the pool, but Close is above it (Wick)
+    if l0 <= pool_low and c0 > pool_low then
+        verdict({
+            "action": "BUY",
+            "symbol": symbol,
+            "confidence": 0.90,
+            "basis": "Magnet: Liquidity Grab at Lows (Spring)"
+        })
+    
+    // SELL: Price sweeps the High Pool but rejects it
+    // Logic: Buyers trapped at the top, price magnetizes to the bottom.
+    elif h0 >= pool_high and c0 < pool_high then
+        verdict({
+            "action": "SELL",
+            "symbol": symbol,
+            "confidence": 0.90,
+            "basis": "Magnet: Liquidity Grab at Highs (Upthrust)"
+        })
+    
+    else
+        verdict({
+            "action": "WAIT",
+            "basis": "Magnet: Hunting Liquidity"
+        })
+
+// EXIT LOGIC
+else
+    // TARGET: The opposing pool is the Magnet.
+    
+    // IF LONG: Target the High Pool
+    if my_pos.amount > 0 then
+        if h0 >= pool_high then
+            verdict({
+                "action": "EXIT",
+                "symbol": symbol,
+                "confidence": 1.0,
+                "basis": "Magnet: High Liquidity Target Reached"
+            })
+        // STOP: If we close BELOW the low pool (Breakout down), abort.
+        elif c0 < (pool_low * 0.995) then
+             verdict({
+                "action": "EXIT",
+                "symbol": symbol,
+                "confidence": 1.0,
+                "basis": "Magnet: Structure Broken (Stop Loss)"
+            })
+        else
+             verdict({
+                "action": "HOLD",
+                "basis": "Magnet: Drawn to Highs"
+            })
+            
+    // IF SHORT: Target the Low Pool
+    elif my_pos.amount < 0 then
+        if l0 <= pool_low then
+            verdict({
+                "action": "EXIT",
+                "symbol": symbol,
+                "confidence": 1.0,
+                "basis": "Magnet: Low Liquidity Target Reached"
+            })
+        // STOP: If we close ABOVE the high pool (Breakout up), abort.
+        elif c0 > (pool_high * 1.005) then
+             verdict({
+                "action": "EXIT",
+                "symbol": symbol,
+                "confidence": 1.0,
+                "basis": "Magnet: Structure Broken (Stop Loss)"
+            })
+        else
+             verdict({
+                "action": "HOLD",
+                "basis": "Magnet: Drawn to Lows"
+            })
