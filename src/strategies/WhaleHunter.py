@@ -30,6 +30,6 @@ class Strategy_WhaleHunter(BaseAgent):
         # Helper to normalize verdict
         return {
             'direction': details.get('action', 'WAIT'),
-            'confidence': details.get('confidence', 0),
+            'confidence': details.get('confidence', 0) * 100 if details.get('confidence', 0) < 1 else details.get('confidence', 0),
             'comment': details.get('basis', '')
         }

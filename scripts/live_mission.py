@@ -96,7 +96,8 @@ async def run_live_mission(args):
         "Strategy_SovereignMagnet",
         "Strategy_SovereignTrust",
         "Strategy_SovereignKeltner",    # The Warden (New Recruit)
-        "Strategy_SovereignStructure"   # The Architect (New Recruit)
+        "Strategy_SovereignStructure",  # The Architect (New Recruit)
+        "Judge_PatternSovereign"        # The Pattern Master (New Recruit)
     ]
     selected_judges = [j for j in dynamic_judges if j.name in target_judge_names]
     logger.info(f"✨ تم تجنيد {len(selected_judges)} قضاة استراتيجيين للمجلس.")

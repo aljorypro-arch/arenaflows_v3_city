@@ -9,6 +9,20 @@ from .ai_bridge import AIBridge, TAInterface
 from .economic_bridge import EconomicInterface
 from .legacy_bridges import BankInterface, ContextInterface, AuditorInterface, WaveInterface
 from types import SimpleNamespace
+import os
+import sys
+
+# إضافة مسار src.lab للوصول لـ SwingMACD
+# current file is src/core/agent.py
+root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if root_dir not in sys.path:
+    sys.path.append(root_dir)
+
+try:
+    from src.lab.SwingMACD_v11 import SwingMACD_v11
+except ImportError:
+    # Fallback if pathing is different in some environments
+    SwingMACD_v11 = None
 
 from dataclasses import dataclass,field
 
@@ -157,3 +171,119 @@ class BaseAgent(ABC):
     def subscribe(self, topic: str, callback: Any) -> None:
         """الاشتراك في أحداث معينة عبر الناقل."""
         self.bus.subscribe(topic, callback)
+
+    # ==========================================
+    # ⚖️ SOVEREIGN CONSENSUS & TREND LOGIC
+    # ==========================================
+    def get_swing_analysis(self) -> Dict[str, Any]:
+        """
+        🌊 تحليل سيادي للاتجاه باستخدام SwingMACD_v11 مع ذاكرة مؤقتة (Caching).
+        """
+        if SwingMACD_v11 is None:
+            return {
+                "market_intent": "UNKNOWN",
+                "trend": "UNKNOWN",
+                "bars_since_change": 0
+            }
+
+        df = self.get_df()
+        if len(df) < 35:
+            return {
+                "market_intent": "INITIALIZING",
+                "trend": "UNKNOWN",
+                "bars_since_change": 0
+            }
+
+        current_ts = self.ohlcv_data['timestamp'][0]
+        if hasattr(self, '_swing_cache') and self._swing_cache.get('ts') == current_ts:
+            return self._swing_cache['result']
+
+        sm = SwingMACD_v11()
+        results = sm.calculate(df)
+
+        if not results:
+            res = {
+                "market_intent": "UNKNOWN",
+                "trend": "UNKNOWN",
+                "bars_since_change": 0
+            }
+            self._swing_cache = {'ts': current_ts, 'result': res}
+            return res
+
+        latest = results[-1]
+        market_state = latest.get("market_state")
+
+        if not market_state:
+            res = {
+                "market_intent": "UNKNOWN",
+                "trend": "UNKNOWN",
+                "bars_since_change": 0
+            }
+            self._swing_cache = {'ts': current_ts, 'result': res}
+            return res
+
+        # ✅ المصدر الوحيد للحقيقة
+        res = {
+            "market_intent": market_state["market_intent"],
+            "trend": market_state["trend"],
+            "bars_since_change": market_state["bars_since_change"]
+        }
+
+        self._swing_cache = {'ts': current_ts, 'result': res}
+        return res
+
+    async def can_i_vote(self, decision: Dict[str, Any], symbol: str) -> Dict[str, Any]:
+        """
+        🛡️ الفلتر السيادي الإلزامي: يمنع الانتحار البرمجي وعكس الاتجاه.
+        """
+        if decision.get('direction') == "WAIT":
+            return decision
+
+
+        analysis = self.get_swing_analysis()
+
+        market_intent = analysis["market_intent"]
+        trend = analysis["trend"]
+        bars_since_change = analysis["bars_since_change"]
+
+        direction = decision.get('direction')
+
+        # 0️⃣ منع فلسفي
+        if decision.get("source") == "MEAN_REVERSION":
+            if market_intent not in ["CORRECTION", "RANGE"]:
+                decision['direction'] = "WAIT"
+                decision['comment'] = (
+                    f"🛑 تعطيل سيادي: Mean Reversion غير مسموح "
+                    f"في نية سوق ({market_intent})"
+                )
+                return decision
+
+        # 1️⃣ منع عكسي
+        if direction in ["BUY", "LONG"] and trend == "BEARISH":
+            decision['direction'] = "WAIT"
+            decision['comment'] = f"🚫 شراء ضد ترند هابط ({trend})"
+            return decision
+
+        if direction in ["SELL", "SHORT"] and trend == "BULLISH":
+            decision['direction'] = "WAIT"
+            decision['comment'] = f"🚫 بيع ضد ترند صاعد ({trend})"
+            return decision
+
+        # 2️⃣ تثبيت الاتجاه
+        if bars_since_change < 2:
+            decision['direction'] = "WAIT"
+            decision['comment'] = (
+                f"⏳ الاتجاه ({trend}) لم يثبت بعد ({bars_since_change}/2)"
+            )
+            return decision
+
+        # حفظ التعليق الأصلي إن وجد
+        original_comment = decision.get('comment', '')
+        sovereign_stamp = f"✅ موافقة سيادية: {market_intent} | {trend}"
+        
+        if original_comment:
+            decision['comment'] = f"{original_comment} | {sovereign_stamp}"
+        else:
+            decision['comment'] = sovereign_stamp
+        return decision
+ 

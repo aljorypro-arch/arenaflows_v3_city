@@ -90,7 +90,7 @@ class Strategy_SovereignHunterPure_v2(BaseAgent):
             # print(f"🔥 FIRE LONG: {basis}")
             return self._format_verdict({
                 "action": verdict,
-                "confidence": 0.98,
+                "confidence": 98.0,
                 "basis": basis
             })
 
@@ -102,7 +102,7 @@ class Strategy_SovereignHunterPure_v2(BaseAgent):
             # print(f"🔥 FIRE SHORT: {basis}")
             return self._format_verdict({
                 "action": verdict,
-                "confidence": 0.98,
+                "confidence": 98.0,
                 "basis": basis
             })
 
@@ -127,7 +127,7 @@ class Strategy_SovereignHunterPure_v2(BaseAgent):
         
         return self._format_verdict({
             "action": verdict,
-            "confidence": 0.90 if verdict != "WAIT" else 0,
+            "confidence": 90.0 if verdict != "WAIT" else 0,
             "basis": basis
         })
 

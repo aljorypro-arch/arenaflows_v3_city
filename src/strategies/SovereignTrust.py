@@ -10,24 +10,36 @@ class Strategy_SovereignTrust(BaseAgent):
 
     async def get_verdict(self, symbol=None):
         """V3 Council Entry Point"""
-        self.vars["ai_res"] = await self.ai.ask("Analyze market structure and provide a self.vars["verdict"].")
-        self.vars["verdict"] = self.vars["ai_res"].verdict
-        self.vars["confidence"] = self.vars["ai_res"].confidence
-        self.vars["reasoning"] = self.vars["ai_res"].reasoning
-        if self.vars["verdict"] == "BUY":
-            # LEGACY: {"action": "BUY", "confidence": self.vars["confidence"], "basis": self.vars["reasoning"]})
-        elif self.vars["verdict"] == "SELL":
-            # LEGACY: {"action": "SELL", "confidence": self.vars["confidence"], "basis": self.vars["reasoning"]})
-        elif self.vars["verdict"] == "EXIT":
-            # LEGACY: {"action": "EXIT", "confidence": 1.0, "basis": "Sovereign Exit Order: " + str(self.vars["reasoning"])})
-        else:
-            # LEGACY: {"action": "WAIT", "basis": "Sovereign Silence"})
+        try:
+            self.vars["ai_res"] = await self.ai.ask("Analyze market structure and provide a verdict.")
+            if not self.vars["ai_res"]:
+                return self._format_verdict({"action": "WAIT", "basis": "AI failed to respond"})
+                
+            self.vars["verdict"] = getattr(self.vars["ai_res"], 'verdict', 'WAIT')
+            self.vars["confidence"] = getattr(self.vars["ai_res"], 'confidence', 0)
+            self.vars["reasoning"] = getattr(self.vars["ai_res"], 'reasoning', 'No reasoning provided')
+            
+            if self.vars["verdict"] == "BUY":
+                return self._format_verdict({"action": "BUY", "confidence": self.vars["confidence"], "basis": self.vars["reasoning"]})
+            elif self.vars["verdict"] == "SELL":
+                return self._format_verdict({"action": "SELL", "confidence": self.vars["confidence"], "basis": self.vars["reasoning"]})
+            elif self.vars["verdict"] == "EXIT":
+                 return self._format_verdict({"action": "EXIT", "confidence": 100.0, "basis": "Sovereign Exit Order: " + str(self.vars["reasoning"])})
+            else:
+                return self._format_verdict({"action": "WAIT", "basis": "Sovereign Silence: " + str(self.vars["reasoning"])})
+        except Exception as e:
+            self.logger.error(f"AI Error in SovereignTrust: {e}")
+            return self._format_verdict({"action": "WAIT", "basis": f"AI Error: {e}"})
 
 
     def _format_verdict(self, details):
-        # Helper to normalize verdict
+        conf = details.get('confidence', 0)
+        # Scale to 100 if it looks like 0-1
+        if 0 < conf <= 1.0:
+            conf = conf * 100
+            
         return {
             'direction': details.get('action', 'WAIT'),
-            'confidence': details.get('confidence', 0),
+            'confidence': conf,
             'comment': details.get('basis', '')
         }

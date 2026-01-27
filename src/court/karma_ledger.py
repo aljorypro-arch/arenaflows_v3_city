@@ -163,6 +163,10 @@ class KarmaLedger:
         self.pending_votes = remaining_votes
         self._save()
 
+    def get_pending_votes(self, symbol: str) -> List[Dict]:
+        """الحصول على الأصوات المعلقة لرمز معين."""
+        return [v for v in self.pending_votes if v['symbol'] == symbol]
+
     async def adjust_weight(self, judge_name: str, delta: float):
         """تعديل وزن قاضٍ يدوياً أو آلياً."""
         current = self.judges_weights.get(judge_name, 1.0)

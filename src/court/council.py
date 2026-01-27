@@ -23,7 +23,7 @@ class CouncilSession:
         self.karma = karma_ledger
         self.recorder = recorder
 
-    async def convene(self, prices: Dict[str, float] = None):
+    async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None):
         """
         🔨 عقد الجلسة (The Gavel Bangs).
         1. جمع الأصوات (Collect Votes).
@@ -33,16 +33,15 @@ class CouncilSession:
         timestamp = datetime.now()
         session_id = timestamp.strftime("CASE-%Y%m%d-%H%M")
         
-        logger.info(f"⚖️ بدأت جلسة المجلس الانعقاد. (رقم القضية: {session_id})")
+        logger.console(f"⚖️ Council Session Started (Case: {session_id})")
         
         votes = []
         
         # 1. جمع الشهادات من القضاة
         for judge in self.judges:
             try:
-                # نفترض الآن أن كل قاضٍ لديه دالة get_verdict
-                # TODO: تمرير الرمز (Symbol) بشكل ديناميكي
-                verdict_data = await judge.get_verdict("BTCUSDT") 
+                # تمرير الوعي بالمركز للقاضي
+                verdict_data = await judge.get_verdict("BTCUSDT", my_pos=position) 
                 
                 vote = Verdict(
                     direction=verdict_data.get('direction', 'WAIT').upper(),
@@ -69,13 +68,13 @@ class CouncilSession:
         
         # 3. التنفيذ
         if final_decision['action'] in ['BUY', 'SELL']:
-            logger.info(f"📜 مرسوم سيادي: {final_decision['action']} | الحجم: {final_decision['size']}% | النقاط: {final_decision['score']:.1f}")
+            logger.console(f"📜 SOVEREIGN DECREE: {final_decision['action']} | Size: {final_decision['size']}% | Score: {final_decision['score']:.1f}")
             logger.info(f"   التفاصيل: {final_decision['details']}")
             
             if self.execution:
                 await self.execution.execute_mandate(final_decision)
         else:
-            logger.info("🧘 قرار المجلس: الانتظار (WAIT). لم يتحقق النصاب القانوني.")
+            logger.console("🧘 Council Decision: WAIT (Quorum not reached)")
 
         # 4. الأرشفة
         if self.recorder:
@@ -99,9 +98,14 @@ class CouncilSession:
             # القوة = الثقة * وزن القاضي
             power = vote.confidence * weight
             
-            if vote.direction == 'BUY':
+            # Mapping Futures terms to Council terms
+            direction = vote.direction.upper()
+            if direction == 'LONG': direction = 'BUY'
+            if direction == 'SHORT': direction = 'SELL'
+            
+            if direction == 'BUY':
                 total_score_buy += power
-            elif vote.direction == 'SELL':
+            elif direction == 'SELL':
                 total_score_sell += power
                 
             # نجمع الوزن فقط إذا كان القاضي قد شارك برأي (Buy/Sell/Wait)

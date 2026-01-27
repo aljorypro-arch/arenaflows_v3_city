@@ -25,15 +25,35 @@ from src.agents.wave_judge import WaveJudge
 
 from src.court.judge_loader import JudgeLoader
 
-# إعداد السجلات
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(name)s | %(levelname)s | %(message)s",
-    handlers=[
-        logging.FileHandler("logs/reign_v3.log", encoding="utf-8"),
-        logging.StreamHandler()
-    ]
-)
+# ==============================================================================
+# 🏛️ PROCLAMATION LOGGING SYSTEM (The Royal Herald)
+# ==============================================================================
+PROCLAMATION_LEVEL = 25  # Between INFO(20) and WARNING(30)
+logging.addLevelName(PROCLAMATION_LEVEL, "PROCLAMATION")
+
+def _console(self, message, *args, **kwargs):
+    """طباعة رسالة من مستوى PROCLAMATION (تظهر في الشاشة والملف)."""
+    if self.isEnabledFor(PROCLAMATION_LEVEL):
+        self._log(PROCLAMATION_LEVEL, message, args, **kwargs)
+
+logging.Logger.console = _console  # حقن الدالة في كل Logger
+
+# إعداد السجلات المتقدم (Dual Handler System)
+log_format = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+
+# 1. File Handler: يحفظ كل شيء (INFO+)
+file_handler = logging.FileHandler("logs/reign_v3.log", encoding="utf-8")
+file_handler.setLevel(logging.INFO)
+file_handler.setFormatter(logging.Formatter(log_format))
+
+# 2. Console Handler: يطبع فقط PROCLAMATION+ (الإعلانات الهامة والأخطاء)
+console_handler = logging.StreamHandler()
+console_handler.setLevel(PROCLAMATION_LEVEL)  # 25+
+console_handler.setFormatter(logging.Formatter(log_format))
+
+# تطبيق الإعدادات على الـ Root Logger
+logging.basicConfig(level=logging.INFO, handlers=[file_handler, console_handler])
+
 logger = logging.getLogger("ReignV3")
 
 class MockExecutor:
@@ -42,17 +62,23 @@ class MockExecutor:
         logger.info(f"🧪 [DRY RUN] Would Execute: {mandate}")
 
 async def main():
-    logger.info("👑 بدء مراسم تتويج النظام الثالث (Sovereign V3)...")
+    logger.console("👑 Sovereign V3 Starting... (Council of Wisdom)")
     
     # 1. القلب النابض
     bus = MessageBus()
     scheduler = SovereignScheduler(interval_minutes=5) # كل 5 دقائق
     karma = KarmaLedger()
     
-    # استخدام المنفذ الحقيقي (سيف العدالة) في وضع الحقيقة (REALITY LAYER ENABLED)
-    # ⚠️ تحذير: هذا سيقوم بتنفيذ صفقات حقيقية بأموال حقيقية
-    # API Key يجب أن يكون موجوداً في متغيرات البيئة أو ملف .env
-    executor = BinanceExecutorV3(api_key="YOUR_KEY", api_secret="YOUR_SECRET", dry_run=False)
+    # تحميل الإعدادات السيادية
+    try:
+        from config_sovereign import API_KEY, API_SECRET, Use_Testnet
+        logger.info(f"🔑 تم تحميل مفاتيح الحماية (Testnet: {Use_Testnet})")
+    except ImportError:
+        logger.critical("❌ لم يتم العثور على ملف config_sovereign.py! يرجى إنشاؤه.")
+        return
+
+    # استخدام المنفذ الحقيقي
+    executor = BinanceExecutorV3(api_key=API_KEY, api_secret=API_SECRET, dry_run=False, testnet=Use_Testnet)
 
     # 2. استدعاء القضاة (ديناميكياً عبر المحمل)
     logger.info("🧩 جاري استدعاء القضاة عبر نظام الملحقات (Plugin System)...")
@@ -62,12 +88,15 @@ async def main():
     
     # -- Spec Ops Selection --
     target_judges = [
-        "Strategy_WhaleHunter",          # 🐋 The Volume Beast (73 Signals)
-        "Strategy_JudgeTrendFlow_v2",    # 🏛️ The Architect (54 Signals)
-        "Strategy_SovereignHunterPure_v2" # 🏹 The Hunter (Active Stop & Reverse)
+        "Judge_Sovereign_Math" # 📐 The Mathematician (Full Authority Mode)
     ]
+    
+    # Debug: Print all available judge names
+    all_names = [j.name for j in judges]
+    logger.info(f"Available Judges: {all_names}")
+    
     judges = [j for j in judges if j.name in target_judges]
-    logger.info(f"⚔️ Spec Ops Team Activated (The Trinity): {[j.name for j in judges]}")
+    logger.console(f"⚔️ Spec Ops Team Activated: {[j.name for j in judges]}")
     
     # 🛑 تم توحيد النظام: WaveJudge أصبح قاضياً عادياً يُحمل عبر JudgeLoader
     # wave_service = WaveJudge("WaveJudge", bus) # DEPRECATED in V3.1 Unified
@@ -78,6 +107,10 @@ async def main():
     # 3. تشكيل المجلس
     recorder = JudicialRecorderDB() # أرشيف المحكمة (SQLite)
     council = CouncilSession(judges, executor, karma, recorder)
+    
+    # 4. مدير المراكز الافتراضية (Position Manager)
+    from src.court.position_manager import PositionManager
+    position_manager = PositionManager(karma)
     
     # 6. Monitor Bridge (لوحة القيادة)
     monitor_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../src/lab/monitor.json"))
@@ -213,8 +246,20 @@ async def main():
         # 2. تشغيل المحقق الآلي (لمراجعة القرارات القديمة)
         await karma.audit_pending_votes(prices)
         
-        # 3. عقد المجلس (للقرارات الجديدة)
-        await council.convene(prices)
+        # 3. الوعي المزدوج (Dual Awareness: Binance + Virtual)
+        binance_pos = await executor.get_position("BTCUSDT")
+        virtual_pos = position_manager.get_virtual_position("BTCUSDT", current_price)
+        
+        # الأولوية: بينانس الحقيقي ثم الافتراضي
+        if binance_pos and binance_pos.get('side'):
+            awareness = binance_pos
+        elif virtual_pos:
+            awareness = virtual_pos
+        else:
+            awareness = None
+        
+        # 4. عقد المجلس (للقرارات الجديدة)
+        await council.convene(prices, position=awareness)
         
         # 4. 🎥 تحديث لوحة القيادة (The Theater)
         try:

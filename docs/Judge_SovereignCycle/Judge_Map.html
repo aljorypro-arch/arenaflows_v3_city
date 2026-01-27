@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خريطة القاضي السيادي (Judge Map)</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --text-color: #c9d1d9;
+            --border-color: #30363d;
+            --accent-color: #58a6ff;
+            --success-color: #238636;
+            --danger-color: #da3633;
+            --warning-color: #d29922;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #161b22;
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        code {
+            background-color: rgba(110, 118, 129, 0.4);
+            padding: 0.2em 0.4em;
+            border-radius: 6px;
+            font-family: monospace;
+            color: #ff7b72;
+        }
+
+        pre {
+            background-color: #0d1117;
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .alert {
+            padding: 16px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            border-right: 4px solid;
+        }
+
+        .alert-danger {
+            background-color: rgba(218, 54, 51, 0.1);
+            border-color: var(--danger-color);
+            color: #ff7b72;
+        }
+
+        .alert-warning {
+            background-color: rgba(210, 153, 34, 0.1);
+            border-color: var(--warning-color);
+            color: #d29922;
+        }
+
+        .flowchart {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            color: #000;
+            margin: 20px 0;
+        }
+
+        .phase-block {
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background-color: #21262d;
+        }
+
+        .phase-title {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: var(--success-color);
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>📜 تشريح القاضي السيادي (Judge Sovereign Autopsy)</h1>
+        <p><strong>المسار:</strong> <code>src/strategies/Judge_SovereignCycle.py</code></p>
+        <p><strong>الرتبة:</strong> القائد الأعلى (The Supreme Commander)</p>
+
+        <div class="alert alert-warning">
+            <strong>⚠️ تحذير سيادي:</strong> هذا المستند يمثل "الدستور" الحالي للكود. أي تعديل على الكود يجب أن يسبقه
+            تحديث لهذا المستند.
+        </div>
+
+        <h2>🏗️ الهيكل المعماري (Architecture)</h2>
+        <p>يعمل القاضي كـ "عقل مدبر" (Orchestrator) لا يقوم بالحسابات بنفسه، بل يستعين بخبراء (Experts):</p>
+        <ul>
+            <li><strong>القناص (<code>SwingSovereignCorrection</code>):</strong> مسؤول عن مرحلة الدخول (Phase 1).</li>
+            <li><strong>قارئ الموجات (<code>SwingWaves</code>):</strong> مسؤول عن مرحلة الإدارة (Phase 2).</li>
+        </ul>
+
+        <div class="flowchart">
+            <h3>دورة الحياة (Life Cycle)</h3>
+            <svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+                <!-- Simple SVG Diagram Representation -->
+                <rect x="150" y="10" width="100" height="40" fill="#2ecc71" stroke="#000" />
+                <text x="200" y="35" text-anchor="middle" fill="#fff">START</text>
+
+                <line x1="200" y1="50" x2="200" y2="80" stroke="#000" />
+
+                <rect x="100" y="80" width="200" height="40" fill="#3498db" stroke="#000" />
+                <text x="200" y="105" text-anchor="middle" fill="#fff">Is in Trade?</text>
+
+                <line x1="200" y1="120" x2="100" y2="160" stroke="#000" />
+                <text x="130" y="135" fill="#000">NO</text>
+
+                <line x1="200" y1="120" x2="300" y2="160" stroke="#000" />
+                <text x="270" y="135" fill="#000">YES</text>
+
+                <rect x="20" y="160" width="160" height="60" fill="#e74c3c" stroke="#000" />
+                <text x="100" y="195" text-anchor="middle" fill="#fff">Phase 1: Hunting</text>
+
+                <rect x="220" y="160" width="160" height="60" fill="#f1c40f" stroke="#000" />
+                <text x="300" y="195" text-anchor="middle" fill="#000">Phase 2: Riding</text>
+            </svg>
+        </div>
+
+        <h2>🧠 المنطق التفصيلي (Logic Breakdown)</h2>
+
+        <div class="phase-block">
+            <div class="phase-title">1. مرحلة الصيد (Hunting Phase)</div>
+            <p><strong>المسؤول:</strong> <code>SwingSovereignCorrection.py</code></p>
+            <p><strong>الهدف:</strong> اكتشاف نهاية التصحيح (Flat patterns).</p>
+            <ul>
+                <li><strong>قواعد القرار:</strong>
+                    <ul>
+                        <li>IF <code>signal == "PREPARE_IMPULSE"</code>:
+                            <ul>
+                                <li>THEN Check <code>ZERO_REVERSE</code> (Override).</li>
+                                <li>IF Bullish -> <code>LONG</code></li>
+                                <li>IF Bearish -> <code>SHORT</code></li>
+                            </ul>
+                        </li>
+                        <li>ELSE: <code>WAIT</code></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <div class="phase-block">
+            <div class="phase-title">2. مرحلة الركوب (Riding Phase)</div>
+            <p><strong>المسؤول:</strong> <code>SwingWaves.py</code></p>
+            <p><strong>الهدف:</strong> البقاء في الصفقة ما دامت الموجة قوية.</p>
+            <ul>
+                <li><strong>قواعد الخروج:</strong>
+                    <ul>
+                        <li>IF <code>structure == "POTENTIAL_CORRECTION"</code> OR
+                            <code>hint == "PREPARE_FOR_ENTRY"</code>:
+                            <ul>
+                                <li><strong>ACTION:</strong> <code>EXIT</code> (الخروج الفوري).</li>
+                            </ul>
+                        </li>
+                        <li>ELSE: <code>WAIT</code> (Hold Position).</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <h2>🛡️ الثوابت والقيود (Constants)</h2>
+        <table border="1" cellpadding="10"
+            style="width:100%; border-collapse: collapse; border-color: var(--border-color);">
+            <tr>
+                <th>Constant</th>
+                <th>Value</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>Timeframe</td>
+                <td><code>5m</code></td>
+                <td>سرعة الحرب (Speed of War)</td>
+            </tr>
+            <tr>
+                <td>Confidence (Sniper)</td>
+                <td><code>0.95</code></td>
+                <td>دخول قياسي</td>
+            </tr>
+            <tr>
+                <td>Confidence (Zero Reverse)</td>
+                <td><code>0.99</code></td>
+                <td>دخول سيادي (Override)</td>
+            </tr>
+            <tr>
+                <td>Confidence (Exit)</td>
+                <td><code>1.0</code></td>
+                <td>خروج اضطراري</td>
+            </tr>
+        </table>
+
+        <div class="alert alert-danger">
+            <h3>⚠️ مناطق الخطر (Forbidden Zones)</h3>
+            <p>لا تقم بتعديل هذه المناطق دون حذر شديد:</p>
+            <ol>
+                <li><strong>منطق الخروج:</strong> الاعتماد على <code>structure</code> من <code>SwingWaves</code>. أي
+                    تغيير في مسميات <code>SwingWaves</code> سيكسر القاضي فوراً.</li>
+                <li><strong>كلمة السر:</strong> <code>PREPARE_IMPULSE</code> هي المفتاح الوحيد للدخول. تغييرها في
+                    <code>SwingSovereignCorrection</code> يتطلب تغييرها هنا.</li>
+            </ol>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

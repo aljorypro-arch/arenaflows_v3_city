@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign V3 Codex | السجل السيادي</title>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;800&family=Fira+Code:wght@400;700&display=swap"
+        rel="stylesheet">
+    <!-- Mermaid -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mj';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#0f172a',
+                primaryTextColor: '#e2e8f0',
+                primaryBorderColor: '#3b82f6',
+                lineColor: '#64748b',
+                secondaryColor: '#1e293b',
+                tertiaryColor: '#0f172a',
+                fontFamily: 'Tajawal'
+            }
+        });
+    </script>
+    <style>
+        :root {
+            --bg-dark: #020617;
+            --bg-card: #0f172a;
+            --accent-gold: #d4af37;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        aside {
+            width: 260px;
+            background: rgba(15, 23, 42, 0.95);
+            border-left: 1px solid var(--border);
+            padding: 20px;
+            position: fixed;
+            height: 100%;
+            top: 0;
+            right: 0;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        nav li {
+            margin-bottom: 10px;
+        }
+
+        nav a {
+            display: block;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        nav a:hover,
+        nav a.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+            border-right: 3px solid var(--accent-blue);
+        }
+
+        /* Main Content */
+        main {
+            margin-right: 260px;
+            /* Sidebar width */
+            padding: 40px;
+            width: 100%;
+            max-width: 1200px;
+            margin-left: auto;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: var(--text-main);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-top: 50px;
+            color: var(--accent-gold);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 25px;
+            border-radius: 16px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+        }
+
+        /* Diagram Container */
+        .diagram-box {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow-x: auto;
+        }
+
+        /* Code Block */
+        pre {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            border: 1px solid var(--border);
+            color: #a5b4fc;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .b-gold {
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--accent-gold);
+        }
+
+        .b-blue {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-blue);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside>
+        <div class="brand">
+            <span>🦅</span>
+            <span>ArenaFlows V3</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#intro" class="active">المقدمة</a></li>
+                <li><a href="#structure">هيكلة الجوهرة</a></li>
+                <li><a href="#map">خارطة العقل</a></li>
+                <li><a href="#guide">دليل المطور</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+
+        <!-- HERO -->
+        <section id="intro" class="hero">
+            <span class="badge b-gold">MONOLITH PROTOCOL</span>
+            <h1>Judge Sovereign V3</h1>
+            <p class="subtitle">النظام السيادي الموحد: دمج المنطق الفولاذي (V1) مع الرؤية الفنية (V2) في جوهرة برمجية
+                واحدة.</p>
+        </section>
+
+        <!-- ARCHITECTURE -->
+        <section id="structure">
+            <h2>🏗️ الهيكلة الداخلية (The Trinity)</h2>
+            <p style="color:var(--text-muted)">يتكون الملف <code>Judge_Sovereign_V3.py</code> من ثلاثة كلاسات متداخلة
+                تعمل بتناغم تام:</p>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-icon">📘</div>
+                    <h3>1. القارئ (Reader)</h3>
+                    <p style="color:var(--text-muted)"><code>SwingWaves_V3</code></p>
+                    <hr style="border-color:var(--border); opacity:0.3">
+                    <p>مسؤول عن تحويل الشموع الخام إلى "موجات" (ZigZag) وتحديد حالة السوق (Impulse vs Correction).
+                        يستخدم عندما نكون داخل الصفقة لإدارة الخروج.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🎯</div>
+                    <h3>2. القناص (Sniper)</h3>
+                    <p style="color:var(--text-muted)"><code>SwingSovereignCorrection_V3</code></p>
+                    <hr style="border-color:var(--border); opacity:0.3">
+                    <p>يرث من القارئ. وظيفته البحث عن "الفخ" (Trap) المعقد: تصحيح A-B-C بنسب هندسية محددة (90-105%). هذا
+                        هو العقل المدبر للدخول.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">⚖️</div>
+                    <h3>3. الحاكم (Judge)</h3>
+                    <p style="color:var(--text-muted)"><code>Judge_Sovereign_V3</code></p>
+                    <hr style="border-color:var(--border); opacity:0.3">
+                    <p>المدير التنفيذي. يستدعي "القناص" للبحث عن فرص، ويستدعي "القارئ" لإدارة الصفقات المفتوحة. هو
+                        الواجهة الوحيدة مع النظام الخارجي.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAP -->
+        <section id="map">
+            <h2>🗺️ خارطة العقل (Logic Flow)</h2>
+            <p>كيف يفكر القاضي في كل شمعة جديدة؟</p>
+
+            <div class="diagram-box">
+                <div class="mermaid">
+                    graph TD
+                    Start((🚀 بداية الشمعة)) --> IsInTrade{هل نملك صفقة؟}
+
+                    %% --- MANAGING ---
+                    IsInTrade -- نعم (إدارة) --> Reader[📘 القارئ: تحليل الموجة الحالية]
+                    Reader --> Structure{ما هو الهيكل؟}
+
+                    Structure -- اندفاعي (Impulse) --> Hold[✅ استمر (Riding)]
+                    Structure -- تصحيحي (Correction) --> Exit[💰 خروج فوراً (Exit)]
+                    Structure -- غير واضح --> Wait1[💤 انتظار]
+
+                    %% --- HUNTING ---
+                    IsInTrade -- لا (بحث) --> Sniper[🎯 القناص: مسح السوق]
+                    Sniper --> Pattern{هل يوجد فخ A-B-C؟}
+
+                    Pattern -- لا --> Wait2[💤 مسح مستمر]
+                    Pattern -- نعم --> CheckMetrics[فحص الشروط: <br /> B=90-105% <br /> Time Ratio <br /> Volume Drop]
+
+                    CheckMetrics --> SignalReady{جاهز؟}
+                    SignalReady -- نعم --> OverrideCheck{⚡ هل الزخم الحالي متفجر؟}
+
+                    %% OVERRIDE
+                    OverrideCheck -- نعم (>150%) --> ZeroRev[🔥 تفعيل الانعكاس الصفري<br />(تجاهل انتظار C الكاملة)]
+                    OverrideCheck -- لا --> NormalEntry[🛡️ دخول عادي<br />(انتظار كسر القاع C)]
+
+                    ZeroRev --> Decision[🚀 قرر الاتجاه حسب الترند]
+                    NormalEntry --> Decision
+
+                    Decision --> Execute[تنفيذ الصفقة]
+
+                    %% Styles
+                    classDef gold fill:#422a04,stroke:#d4af37,stroke-width:2px;
+                    classDef blue fill:#0f2b4a,stroke:#3b82f6,stroke-width:2px;
+                    classDef green fill:#064e3b,stroke:#10b981,stroke-width:2px;
+
+                    class ZeroRev,Decision gold;
+                    class Hold,Execute green;
+                    class Reader,Sniper blue;
+                </div>
+            </div>
+        </section>
+
+        <!-- GUIDE -->
+        <section id="guide">
+            <h2>🧑‍💻 دليل المطور (Developer Guide)</h2>
+            <p>كيف تعدل على النظام دون تدميره؟ <strong>لا تلمس الملف الأصلي!</strong></p>
+
+            <div class="card" style="border-left: 4px solid var(--accent-green);">
+                <h3>✅ الطريقة الصحيحة (Inheritance)</h3>
+                <p>أنشئ ملفاً جديداً واستخدم الوراثة لتغيير ما تريده فقط.</p>
+                <pre>
+# My_Custom_Judge.py
+
+from src.strategies.Judge_Sovereign_V3 import Judge_Sovereign_V3
+
+class MyJudge(Judge_Sovereign_V3):
+    
+    # مثال: تغيير شرط الخروج
+    async def get_verdict(self, symbol):
+        # 1. اسأل القاضي الأصلي
+        decision = await super().get_verdict(symbol)
+        
+        # 2. عدل القرار
+        if decision['direction'] == 'EXIT':
+            if decision['profit'] < 10: # شرطك الخاص
+                decision['direction'] = 'WAIT' # إلغاء الخروج
+                
+        return decision
+                </pre>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Simple active link highlighter
+        const sections = document.querySelectorAll('section');
+        const navLi = document.querySelectorAll('nav ul li a');
+
+        window.onscroll = () => {
+            var current = "";
+            sections.forEach((section) => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 60) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLi.forEach((a) => {
+                a.classList.remove('active');
+                if (a.classList.contains(current)) {
+                    a.classList.add('active');
+                }
+            });
+        };
+    </script>
+</body>
+
+</html>

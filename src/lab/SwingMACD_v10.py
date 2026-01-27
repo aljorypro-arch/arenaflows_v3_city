@@ -1,17 +1,16 @@
 # ==============================================================================
-# 🏛️ SOVEREIGN CORE LAW: SWINGMACD V10
+# 🏛️ SOVEREIGN CORE LAW: SWINGMACD V10 (IMPROVED - RESTORED)
 # ------------------------------------------------------------------------------
 # THIS FILE IS DESIGNATED AS A "HIDDEN SOLDIER" (CORE FOUNDATION).
 # ANY MODIFICATION REQUIRES EXPLICIT ROYAL DECREE. 
 # PROTECTING THE LOGIC OF MONETARY CYCLES AND MOMENTUM SWINGS.
 # ==============================================================================
-import pandas_ta as ta
 import pandas as pd
 import numpy as np
 
 class SwingMACD_v10:
     """
-    🌊 SwingMACD v10 (The Royal Indicator)
+    🌊 SwingMACD v10 (The Royal Indicator - Enhanced)
     
     Logic:
     1. Calculate Standard MACD (12, 26, 9).
@@ -20,6 +19,8 @@ class SwingMACD_v10:
        - GREEN Histogram Zone (hist > 0): Find the candle with the HIGHEST HIGH in this zone. -> Mark as "High Swing".
        - RED Histogram Zone (hist < 0): Find the candle with the LOWEST LOW in this zone. -> Mark as "Low Swing".
     4. Provide Hist Value at Swing for divergence analysis.
+    5. DERIVE MARKET CONTEXT (Sovereign Layer):
+       - Trend, Wave Type, Momentum Strength, Market Intent.
     """
     
     def __init__(self, fast=12, slow=26, signal=9):
@@ -27,26 +28,92 @@ class SwingMACD_v10:
         self.slow = slow
         self.signal = signal
 
+    def derive_market_context(self, results, lookback=5):
+        """
+        Derives Sovereign Context from Swing Results:
+        - trend
+        - wave
+        - momentum
+        - bars_since_change
+        - market_intent
+        """
+        if len(results) < lookback:
+            return None
+
+        recent = results[-lookback:]
+        last = recent[-1]
+        prev = recent[-2]
+
+        # 1️⃣ Trend (MACD vs Signal)
+        trend = "BULLISH" if last["macd"] > last["signal"] else "BEARISH"
+
+        # 2️⃣ Momentum (Histogram expansion / contraction)
+        momentum = (
+            "STRONG"
+            if abs(last["histogram"]) > abs(recent[0]["histogram"])
+            else "WEAK"
+        )
+
+        # 3️⃣ Wave Type (Impulse / Correction / Flat)
+        if last["color"] == prev["color"] and abs(last["histogram"]) > abs(prev["histogram"]):
+            wave = "IMPULSE"
+        elif last["color"] != prev["color"] or abs(last["histogram"]) < abs(prev["histogram"]):
+            wave = "CORRECTION"
+        else:
+            wave = "FLAT"
+
+        # 4️⃣ Bars since color change (Transition detector)
+        bars_since_change = 0
+        last_color = last["color"]
+
+        for r in reversed(recent[:-1]):
+            if r["color"] == last_color:
+                bars_since_change += 1
+            else:
+                break
+
+        # 5️⃣ Market Intent (Unified Court Language)
+        if bars_since_change < 2:
+            market_intent = "TRANSITION"
+        elif wave == "IMPULSE" and momentum == "STRONG":
+            market_intent = "TREND_CONTINUATION"
+        elif wave == "CORRECTION" and momentum == "WEAK":
+            market_intent = "CORRECTION"
+        elif wave == "FLAT":
+            market_intent = "RANGE"
+        else:
+            market_intent = "TRANSITION"
+
+        return {
+            "trend": trend,
+            "wave": wave,
+            "momentum": momentum,
+            "bars_since_change": bars_since_change,
+            "market_intent": market_intent,
+            "version": 10
+        }
+
     def calculate(self, df):
         if df.empty:
             return []
 
-        # 1. Calc MACD
-        # Explicitly handle columns
-        macd_df = ta.macd(df['close'], fast=self.fast, slow=self.slow, signal=self.signal)
+        # 1. Calc MACD (Manual EMA Implementation - Independence Force)
+        close = df['close']
         
-        if macd_df is None or macd_df.empty:
-            return []
-            
-        col_macd = macd_df.columns[0] # MACD Line
-        col_hist = macd_df.columns[1] # Histogram
-        col_sig  = macd_df.columns[2] # Signal Line
+        # EMA Formula: (Close - Prev EMA) * Multiplier + Prev EMA
+        # Pandas .ewm handles this perfectly
+        ema_fast = close.ewm(span=self.fast, adjust=False).mean()
+        ema_slow = close.ewm(span=self.slow, adjust=False).mean()
+        
+        macd_line = ema_fast - ema_slow
+        signal_line = macd_line.ewm(span=self.signal, adjust=False).mean()
+        histogram = macd_line - signal_line
         
         # Merge to main df for easier iteration
         df = df.copy()
-        df['macd'] = macd_df[col_macd]
-        df['hist'] = macd_df[col_hist]
-        df['signal'] = macd_df[col_sig]
+        df['macd'] = macd_line
+        df['hist'] = histogram
+        df['signal'] = signal_line
         
         results = []
         prev_hist = 0
@@ -71,11 +138,15 @@ class SwingMACD_v10:
             prev_hist = h
             
             results.append({
-                "time": row['time'],
+                "timestamp": row.get('timestamp', row.get('time')),
                 "macd": m,
                 "signal": s,
                 "histogram": h,
                 "color": color,
+                "high": row['high'],
+                "low": row['low'],
+                "close": row['close'],
+                "volume": row['volume'],
                 "swing_type": None,
                 "price_at_swing": None,
                 "hist_at_swing": None
@@ -125,5 +196,12 @@ class SwingMACD_v10:
         
         if current_zone_indices:
             process_zone(current_zone_indices, is_positive_zone)
+
+        # ----------------------------------------------------------------------
+        # 🧠 ATTACH SOVEREIGN MARKET CONTEXT (Improved v10)
+        # ----------------------------------------------------------------------
+        market_state = self.derive_market_context(results)
+        if market_state:
+            results[-1]["market_state"] = market_state
 
         return results

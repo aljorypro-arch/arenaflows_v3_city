@@ -21,9 +21,8 @@ from src.core.bus import MessageBus
 from src.court.judge_loader import JudgeLoader
 
 # إعداد السجلات
-logging.basicConfig(level=logging.ERROR)
+logging.basicConfig(level=logging.INFO, format='%(levelname)s:%(name)s:%(message)s')
 logger = logging.getLogger("Forge_TriadBattle")
-logger.setLevel(logging.INFO)
 
 # ==========================================
 # ⚙️ SETTINGS (Battle Configuration)
@@ -31,11 +30,12 @@ logger.setLevel(logging.INFO)
 # CONFIGURATION
 SYMBOL = "BTCUSDT"
 TIMEFRAME = "5m"
-DAYS_BACK = 10  # 1 Day Battle (24 Hours)
+DAYS_BACK = 5 # 1 Day (Instant Monolith Test)
 BUFFER_SIZE = 200 
 
 TARGET_JUDGES = [
-    "Strategy_SovereignRubberBand_v2" # 🏹 The Rubber Master (Solo Test)
+    "Judge_SovereignCycle",          # 👑 The Supreme Commander
+    "Judge_SovereignCycle_Reckless"  # 🔫 The Reckless Sniper
 ]
 
 async def fetch_recent_data(symbol: str, interval: str, days: int):
@@ -49,21 +49,26 @@ async def fetch_recent_data(symbol: str, interval: str, days: int):
     current_start = int(start_time.timestamp() * 1000)
     final_end = int(end_time.timestamp() * 1000)
     
+    print(f"⏳ DEBUG: Starting fetch for {days} days...")
     async with httpx.AsyncClient() as client:
         while current_start < final_end:
             url = f"https://api.binance.com/api/v3/klines?symbol={symbol}&interval={interval}&limit=1000&startTime={current_start}"
+            print(f"🔗 Requesting: {url}")
             try:
                 resp = await client.get(url, timeout=10)
+                print(f"📥 Response: {resp.status_code}")
                 if resp.status_code == 200:
                     batch = resp.json()
                     if not batch: break
                     all_klines.extend(batch)
                     last_close_time = batch[-1][6]
                     current_start = last_close_time + 1
-                    print(f"   >> {symbol}: {len(all_klines)} candles...", end='\r')
-                    await asyncio.sleep(0.2)
+                    print(f"   >> {symbol}: {len(all_klines)} candles total.")
+                    await asyncio.sleep(0.1)
                 else: break
-            except: break
+            except Exception as e:
+                print(f"❌ Fetch Error: {e}")
+                break
                 
     print(f"\n✅ {symbol}: Ready. ({len(all_klines)} candles)")
     return all_klines
@@ -89,7 +94,11 @@ async def activate_judges(bus, portfolio):
     strategies_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../src/strategies"))
     judges = JudgeLoader.load_judges_from_folder(strategies_dir, bus)
     
-    selected_judges = [j for j in judges if j.name in TARGET_JUDGES]
+    selected_judges = []
+    for j in judges:
+        print(f"🧐 Discovery: Found Strategy Class: {j.__class__.__name__} | Name attribute: {j.name}")
+        if j.name in TARGET_JUDGES:
+            selected_judges.append(j)
     
     # Inject MockMarket
     for j in selected_judges: 
@@ -166,9 +175,21 @@ async def start_battle():
     judges = await activate_judges(bus, portfolio)
     if not judges: return
 
-    # 1. Fetch
+    # 1. Fetch or Load from cache
+    raw_klines = []
+    dump_file = os.path.join(os.path.dirname(__file__), "battle_data_dump.json")
+    
+    # We always fetch fresh if we want more than what exists or if user asks for expansion
+    print(f"� Fetching fresh data for {DAYS_BACK} days...")
     raw_klines = await fetch_recent_data("BTCUSDT", "5m", DAYS_BACK)
     
+    if not raw_klines:
+        print("⚠️ Fetch failed, trying cache...")
+        if os.path.exists(dump_file):
+            print(f"📂 Loading data from CACHE: {dump_file}")
+            with open(dump_file, "r") as f:
+                raw_klines = json.load(f)
+
     print(f"\n🔔 BATTLE STARTING... ({len(raw_klines)} rounds)")
     
     # DUMP DATA (Local to script)
@@ -178,6 +199,7 @@ async def start_battle():
     print(f"💾 Data Dumped to: {os.path.abspath(dump_file)}")
     
     processed = 0
+    wave_dump = []
     
     for i, k in enumerate(raw_klines):
         ts = k[0]
@@ -202,8 +224,23 @@ async def start_battle():
              for judge in judges:
                 try:
                     v = await judge.get_verdict("BTCUSDT")
+                    # ✅ عرض أي قرار تم تعديله بواسطة الأب (المنع السيادي)
+                    # البحث عن الرموز الحارسة (🚫, ⏳, 🛑)
+                    has_sovereign_filter = any(icon in v.get('comment', '') for icon in ["🚫", "⏳", "🛑"])
+                    
+                    if v['direction'] != 'WAIT' or has_sovereign_filter or "Judge_SovereignCycle" in judge.name:
+                        print(f"[{current_time}] ⚖️ {judge.name} -> {v['direction']} | {v.get('comment','')}")
+                    
                     if v['direction'] != 'WAIT':
-                         portfolio.execute(judge.name, "BTCUSDT", v['direction'], payload['close'], v['comment'], current_time)
+                        portfolio.execute(judge.name, "BTCUSDT", v['direction'], payload['close'], v['comment'], current_time)
+                
+                    # --- CAPTURE WAVE NUMBERING (The User's Request) ---
+                    if "Judge_SovereignCycle" in judge.name and 'debug_waves' in v:
+                         wave_info = v['debug_waves']
+                         wave_info['timestamp'] = ts # UNIX ms
+                         wave_info['time_str'] = current_time
+                         wave_dump.append(wave_info)
+
                 except Exception as e:
                     print(f"❌ CRASH {judge.name}: {e}")
 
@@ -213,7 +250,7 @@ async def start_battle():
     
     ranked = sorted(portfolio.accounts.items(), key=lambda x: x[1], reverse=True)
     for rank, (name, balance) in enumerate(ranked, 1):
-        pnl_pct = ((balance - 3000) / 3000) * 100
+        pnl_pct = ((balance - portfolio.initial_capital) / portfolio.initial_capital) * 100
         trades = len(portfolio.histories[name])
         wins = len([t for t in portfolio.histories[name] if t['pnl'] > 0])
         wr = (wins/trades*100) if trades > 0 else 0
@@ -233,6 +270,12 @@ async def start_battle():
         json.dump(all_trades, f)
     
     print(f"💾 Trades Dumped to: {trades_dump_file}")
+
+    # 5. DUMP WAVES NUMBERING (New Requirement)
+    waves_dump_file = os.path.join(os.path.dirname(__file__), "battle_waves_number.json")
+    with open(waves_dump_file, "w") as f:
+        json.dump(wave_dump, f)
+    print(f"💾 Waves Dumped to: {waves_dump_file}")
     
     # Auto-Render
     renderer_path = os.path.join(os.path.dirname(__file__), "render_dump_chart.py")

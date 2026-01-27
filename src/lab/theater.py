@@ -97,7 +97,7 @@ if page == "🎭 Live Theater":
                 swings = [r for r in sm_results if r['price_at_swing'] is not None]
                 
                 if swings:
-                    swing_times = [s['time'] for s in swings]
+                    swing_times = [s['timestamp'] for s in swings]
                     swing_prices = [s['price_at_swing'] for s in swings]
                     # Since Plotly doesn't easily support variable segment colors in a single trace for line points,
                     # we'll use a trick: Plot the points and discrete lines if needed, or just the connecting line with markers.
@@ -110,7 +110,7 @@ if page == "🎭 Live Theater":
                         # Use the color of s2 (the one that 'ended' the move) or s1
                         # Typically the color reflects the move TO s2.
                         fig.add_trace(go.Scatter(
-                            x=[s1['time'], s2['time']],
+                            x=[s1['timestamp'], s2['timestamp']],
                             y=[s1['price_at_swing'], s2['price_at_swing']],
                             mode='lines+markers',
                             line=dict(color=s2['color'], width=2),
