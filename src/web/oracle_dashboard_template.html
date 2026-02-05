@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Oracle Dashboard | تقرير الوميض الارتدادي</title>
+    <script src="https://cdn.jsdelivr.net/npm/klinecharts/dist/klinecharts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Orbitron:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0b;
+            --sovereign-gold: #d4af37;
+            --emerald: #00EDA0;
+            --ruby: #FF005C;
+            --glass: rgba(20, 20, 22, 0.85);
+            --london-bg: rgba(0, 150, 255, 0.15);
+            --ny-bg: rgba(150, 0, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-dark);
+            color: #e0e0e0;
+            font-family: 'Tajawal', sans-serif;
+            overflow: hidden;
+        }
+
+        #dashboard-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #sidebar {
+            width: 300px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--sovereign-gold);
+            font-size: 1.2rem;
+            text-align: center;
+            border-bottom: 2px solid var(--sovereign-gold);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .val-gold {
+            color: var(--sovereign-gold);
+        }
+
+        .val-emerald {
+            color: var(--emerald);
+        }
+
+        #chart-area {
+            flex-grow: 1;
+            position: relative;
+        }
+
+        #chart {
+            width: 100%;
+            height: 100%;
+        }
+
+        .layer-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .layer-toggle:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .layer-toggle input {
+            cursor: pointer;
+            accent-color: var(--sovereign-gold);
+        }
+
+        .session-label {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--sovereign-gold);
+            border: 1px solid var(--sovereign-gold);
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="dashboard-container">
+        <div id="chart-area">
+            <div id="chart"></div>
+            <div class="session-label">Sovereign Market Insight</div>
+        </div>
+
+        <div id="sidebar">
+            <div class="hero-title">ORACLE DASHBOARD</div>
+
+            <div class="stat-card">
+                <div class="stat-label">إجمالي الربح (Total PnL)</div>
+                <div id="total-pnl" class="stat-value val-emerald">0.00$</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">الصفقات المنفذة</div>
+                <div id="trade-count" class="stat-value val-gold">0</div>
+            </div>
+
+            <div id="judge-opinions" class="stat-card" style="flex-grow: 1; overflow-y: auto;">
+                <div class="stat-label">أصوات القضاة الراهنة</div>
+                <div id="opinions-list" style="margin-top: 10px; font-size: 0.85rem;">
+                    <div style="color: #666; text-align: center; padding: 20px;">اضغط على الشارت لرؤية المداولات...
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: auto;">
+                <h4 style="color: var(--sovereign-gold); margin-bottom: 10px;">الطبقات السيادية</h4>
+                <label class="layer-toggle"><input type="checkbox" checked
+                        onchange="toggleLayer('trades', this.checked)"> <span>التداولات (Trades)</span></label>
+                <label class="layer-toggle"><input type="checkbox" checked
+                        onchange="toggleLayer('sessions', this.checked)"> <span>الجلسات (London/NY)</span></label>
+                <label class="layer-toggle"><input type="checkbox" checked
+                        onchange="toggleLayer('swings', this.checked)">
+                    <span style="color: var(--sovereign-gold)">أرجوحات SwingMACD (10)</span></label>
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 10px 0;">
+                <label class="layer-toggle"><input type="checkbox" onchange="toggleIndicator('EMA', this.checked)">
+                    <span>متوسط EMA (20)</span></label>
+                <label class="layer-toggle"><input type="checkbox" onchange="toggleIndicator('MACD', this.checked)">
+                    <span>مؤشر MACD</span></label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // سيتم حقن البيانات هنا من قبل المجمع
+        const data = {
+            klines: [],
+            trades: [],
+            judgments: [],
+            swings: [],
+            waves: []
+        };
+
+        let chart;
+
+        function initChart() {
+            chart = klinecharts.init('chart');
+            chart.setStyles({
+                grid: { horizontal: { color: '#1a1a1c' }, vertical: { color: '#1a1a1c' } },
+                candle: {
+                    bar: { upColor: '#26a69a', downColor: '#ef5350' },
+                    tooltip: {
+                        custom: [
+                            { title: 'O', value: '{open}' },
+                            { title: 'H', value: '{high}' },
+                            { title: 'L', value: '{low}' },
+                            { title: 'C', value: '{close}' }
+                        ]
+                    }
+                }
+            });
+
+            const formattedKlines = data.klines.map(k => ({
+                ...k,
+                timestamp: new Date(k.timestamp).getTime()
+            }));
+
+            chart.applyNewData(formattedKlines);
+
+            chart.subscribeAction('crosshair', (params) => {
+                if (!params.data) return;
+                updateOpinions(params.data.timestamp);
+            });
+
+            drawSessions();
+            drawTrades();
+            drawSwings();
+        }
+
+        function drawSwings() {
+            chart.removeOverlay({ groupId: 'swings' });
+            if (!data.swings || data.swings.length < 2) return;
+
+            for (let i = 1; i < data.swings.length; i++) {
+                const prev = data.swings[i - 1];
+                const curr = data.swings[i];
+
+                // 📐 Segment line between swings
+                chart.createOverlay({
+                    name: 'segment',
+                    groupId: 'swings',
+                    points: [
+                        { timestamp: new Date(prev.timestamp).getTime(), value: prev.price },
+                        { timestamp: new Date(curr.timestamp).getTime(), value: curr.price }
+                    ],
+                    styles: {
+                        line: {
+                            color: curr.color,
+                            size: 2,
+                            style: 'solid'
+                        }
+                    }
+                });
+
+                // 🔘 Points at swings for clarity
+                chart.createOverlay({
+                    name: 'circle',
+                    groupId: 'swings',
+                    points: [{ timestamp: new Date(curr.timestamp).getTime(), value: curr.price }],
+                    styles: {
+                        circle: {
+                            color: curr.color,
+                            radius: 4
+                        }
+                    }
+                });
+            }
+        }
+
+        function drawSessions() {
+            chart.removeOverlay({ groupId: 'sessions' });
+            const sessions = [
+                { name: 'London', start: 8, end: 16, color: 'rgba(0, 150, 255, 0.12)', label: '🇬🇧 لندن' },
+                { name: 'NY', start: 13, end: 21, color: 'rgba(150, 0, 255, 0.12)', label: '🇺🇸 نيويورك' }
+            ];
+
+            const klines = chart.getDataList();
+            if (klines.length === 0) return;
+
+            // Get high/low range to ensure rectangles cover the whole height
+            let maxHigh = -Infinity;
+            let minLow = Infinity;
+            klines.forEach(k => {
+                if (k.high > maxHigh) maxHigh = k.high;
+                if (k.low < minLow) minLow = k.low;
+            });
+            // Buffer
+            maxHigh *= 1.1;
+            minLow *= 0.9;
+
+            sessions.forEach(session => {
+                let currentRect = null;
+                klines.forEach((k, index) => {
+                    const hour = new Date(k.timestamp).getUTCHours();
+                    const isInSession = (hour >= session.start && hour < session.end);
+
+                    if (isInSession) {
+                        if (!currentRect) currentRect = { start: k.timestamp, end: k.timestamp };
+                        else currentRect.end = k.timestamp;
+                    }
+
+                    if ((!isInSession || index === klines.length - 1) && currentRect) {
+                        chart.createOverlay({
+                            name: 'rect',
+                            groupId: 'sessions',
+                            points: [
+                                { timestamp: currentRect.start, value: maxHigh },
+                                { timestamp: currentRect.end, value: minLow }
+                            ],
+                            styles: {
+                                rect: {
+                                    backgroundColor: session.color,
+                                    borderColor: 'transparent'
+                                }
+                            }
+                        });
+                        currentRect = null;
+                    }
+                });
+            });
+        }
+
+        function drawTrades() {
+            chart.removeOverlay({ groupId: 'trades' });
+            data.trades.forEach(trade => {
+                const ts = new Date(trade.sim_time || trade.timestamp).getTime();
+                chart.createOverlay({
+                    name: 'simpleAnnotation',
+                    groupId: 'trades',
+                    points: [{ timestamp: ts, value: trade.price }],
+                    styles: {
+                        content: {
+                            text: trade.type === 'BUY' ? '⚔️ Entry' : '🛡️ Exit',
+                            color: trade.type === 'BUY' ? '#00EDA0' : '#FFD700',
+                            backgroundColor: 'rgba(0,0,0,0.6)',
+                            paddingLeft: 5, paddingRight: 5, borderRadius: 5
+                        }
+                    }
+                });
+            });
+        }
+
+        function toggleLayer(group, visible) {
+            if (visible) {
+                if (group === 'trades') drawTrades();
+                if (group === 'sessions') drawSessions();
+                if (group === 'swings') drawSwings();
+            } else {
+                chart.removeOverlay({ groupId: group });
+            }
+        }
+
+        function toggleIndicator(type, visible) {
+            if (visible) {
+                chart.createIndicator(type, false, { id: 'pane_' + type });
+            } else {
+                chart.removeIndicator('pane_' + type);
+            }
+        }
+
+        window.onload = initChart;
+    </script>
+</body>
+
+</html>

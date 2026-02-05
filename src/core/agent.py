@@ -19,10 +19,9 @@ if root_dir not in sys.path:
     sys.path.append(root_dir)
 
 try:
-    from src.lab.SwingMACD_v11 import SwingMACD_v11
+    from src.lab.SwingMACD_v11 import SwingMACD_v11 as SwingMACD_Engine
 except ImportError:
-    # Fallback if pathing is different in some environments
-    SwingMACD_v11 = None
+    from src.lab.SwingMACD_v10 import SwingMACD_v10 as SwingMACD_Engine
 
 from dataclasses import dataclass,field
 
@@ -179,7 +178,7 @@ class BaseAgent(ABC):
         """
         🌊 تحليل سيادي للاتجاه باستخدام SwingMACD_v11 مع ذاكرة مؤقتة (Caching).
         """
-        if SwingMACD_v11 is None:
+        if SwingMACD_Engine is None:
             return {
                 "market_intent": "UNKNOWN",
                 "trend": "UNKNOWN",
@@ -198,7 +197,7 @@ class BaseAgent(ABC):
         if hasattr(self, '_swing_cache') and self._swing_cache.get('ts') == current_ts:
             return self._swing_cache['result']
 
-        sm = SwingMACD_v11()
+        sm = SwingMACD_Engine()
         results = sm.calculate(df)
 
         if not results:
@@ -259,15 +258,18 @@ class BaseAgent(ABC):
                 return decision
 
         # 1️⃣ منع عكسي
-        if direction in ["BUY", "LONG"] and trend == "BEARISH":
-            decision['direction'] = "WAIT"
-            decision['comment'] = f"🚫 شراء ضد ترند هابط ({trend})"
-            return decision
+        bypass_trend = decision.get('bypass_trend_filter', False)
+        
+        if not bypass_trend:
+            if direction in ["BUY", "LONG"] and trend == "BEARISH":
+                decision['direction'] = "WAIT"
+                decision['comment'] = f"🚫 شراء ضد ترند هابط ({trend})"
+                return decision
 
-        if direction in ["SELL", "SHORT"] and trend == "BULLISH":
-            decision['direction'] = "WAIT"
-            decision['comment'] = f"🚫 بيع ضد ترند صاعد ({trend})"
-            return decision
+            if direction in ["SELL", "SHORT"] and trend == "BULLISH":
+                decision['direction'] = "WAIT"
+                decision['comment'] = f"🚫 بيع ضد ترند صاعد ({trend})"
+                return decision
 
         # 2️⃣ تثبيت الاتجاه
         if bars_since_change < 2:

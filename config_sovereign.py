@@ -13,7 +13,6 @@ API_SECRET = "Qt7RqiIPSPlTYW6pVL1vgOnXKrcjvmwkbRwhQwWz6551gCYEC7AMdgT2DV3Fccqu"
 
 # =========================================================
 # ⚙️ SYSTEM SETTINGS
-# =========================================================
 SYSTEM_MODE = "DEMO"  # Options: 'DEMO' (Testnet), 'LIVE' (Real Money)
 Use_Testnet = True    # Set to False for Real Money
 

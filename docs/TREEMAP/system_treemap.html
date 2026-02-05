@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌳 ArenaFlows System TreeMap</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        #header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            text-align: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+
+        #stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-icon {
+            font-size: 1.5em;
+        }
+
+        #container {
+            position: fixed;
+            top: 140px;
+            left: 20px;
+            right: 20px;
+            bottom: 100px;
+        }
+
+        #treemap {
+            width: 100%;
+            height: 100%;
+            border: 3px solid rgba(255, 215, 0, 0.6);
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            cursor: move;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        #legend {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 30px;
+            border-radius: 10px;
+            display: flex;
+            gap: 25px;
+            backdrop-filter: blur(10px);
+            flex-wrap: wrap;
+            max-width: 90%;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .legend-color {
+            width: 22px;
+            height: 22px;
+            border-radius: 5px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        #tooltip {
+            position: fixed;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: none;
+            pointer-events: none;
+            z-index: 2000;
+            font-size: 0.95em;
+            max-width: 380px;
+            border: 2px solid #FFD700;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+        }
+
+        .tooltip-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #FFD700;
+            font-size: 1.2em;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+            padding-bottom: 5px;
+        }
+
+        .tooltip-info {
+            margin: 6px 0;
+            color: #eee;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .controls {
+            position: fixed;
+            top: 150px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 999;
+            font-size: 0.9em;
+        }
+
+        .controls button {
+            display: block;
+            width: 100%;
+            margin: 5px 0;
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .controls button:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="header">
+        <h1>🌳 خريطة نظام ArenaFlows الكاملة</h1>
+        <div id="stats">
+            <div class="stat">
+                <span class="stat-icon">📄</span>
+                <span>الملفات: <strong>14</strong></span>
+            </div>
+            <div class="stat">
+                <span class="stat-icon">📝</span>
+                <span>الأسطر: <strong>5,578</strong></span>
+            </div>
+            <div class="stat">
+                <span class="stat-icon">🔗</span>
+                <span>الاستيرادات: <strong>68</strong></span>
+            </div>
+            <div class="stat">
+                <span class="stat-icon">⏰</span>
+                <span>التحديث: <strong>2026-01-28 17:40</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="resetView()">🔄 إعادة ضبط العرض</button>
+        <button onclick="zoomIn()">🔍 تكبير</button>
+        <button onclick="zoomOut()">🔍 تصغير</button>
+    </div>
+
+    <div id="container">
+        <canvas id="treemap"></canvas>
+    </div>
+
+    <div id="legend">
+        <div class="legend-item">
+            <div class="legend-color" style="background: #FFD700"></div>
+            <span>الجذر (Root)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #FF6B6B"></div>
+            <span>النواة (Core)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #4ECDC4"></div>
+            <span>الوكلاء (Agents)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #95E1D3"></div>
+            <span>المحكمة (Court)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #AA96DA"></div>
+            <span>التنفيذ (Execution)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #FCBAD3"></div>
+            <span>المحاكي (Simulator)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #A8E6CF"></div>
+            <span>الإعدادات (Config)</span>
+        </div>
+    </div>
+
+    <div id="tooltip"></div>
+
+    <script>
+        // بيانات النظام
+        const systemData = {
+            "name": "reign_sovereign_v3.py",
+            "path": "scripts/reign_sovereign_v3.py",
+            "type": "root",
+            "lines": 428,
+            "imports": 15,
+            "children": [
+                { "name": "bus.py", "path": "src/core/bus.py", "type": "core", "lines": 350, "imports": 3 },
+                { "name": "binance_live.py", "path": "src/agents/binance_live.py", "type": "agent", "lines": 425, "imports": 5 },
+                { "name": "binance_executor_v3.py", "path": "src/agents/binance_executor_v3.py", "type": "agent", "lines": 650, "imports": 8 },
+                { "name": "scheduler.py", "path": "src/core/scheduler.py", "type": "core", "lines": 180, "imports": 2 },
+                { "name": "council.py", "path": "src/court/council.py", "type": "court", "lines": 520, "imports": 7 },
+                { "name": "karma_ledger.py", "path": "src/court/karma_ledger.py", "type": "court", "lines": 380, "imports": 4 },
+                { "name": "judicial_db.py", "path": "src/court/judicial_db.py", "type": "court", "lines": 290, "imports": 3 },
+                { "name": "wave_judge.py", "path": "src/agents/wave_judge.py", "type": "agent", "lines": 480, "imports": 6 },
+                { "name": "exchange.py", "path": "src/simulator/exchange.py", "type": "simulator", "lines": 540, "imports": 5 },
+                { "name": "gate.py", "path": "src/execution/gate.py", "type": "execution", "lines": 410, "imports": 6 },
+                { "name": "judge_loader.py", "path": "src/court/judge_loader.py", "type": "court", "lines": 320, "imports": 4 },
+                { "name": "conan.py", "path": "src/agents/conan.py", "type": "agent", "lines": 270, "imports": 3 },
+                { "name": "position_manager.py", "path": "src/court/position_manager.py", "type": "court", "lines": 250, "imports": 2 },
+                { "name": "config_sovereign.py", "path": "config_sovereign.py", "type": "config", "lines": 85, "imports": 0 }
+            ]
+        };
+
+        // ألوان الأنواع
+        const typeColors = {
+            "root": "#FFD700",
+            "core": "#FF6B6B",
+            "agent": "#4ECDC4",
+            "court": "#95E1D3",
+            "execution": "#AA96DA",
+            "simulator": "#FCBAD3",
+            "config": "#A8E6CF",
+            "other": "#CCCCCC"
+        };
+
+        const canvas = document.getElementById('treemap');
+        const ctx = canvas.getContext('2d');
+        const tooltip = document.getElementById('tooltip');
+
+        let zoomLevel = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+        let isDragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        let hoveredNode = null;
+        let allRects = [];
+
+        function resizeCanvas() {
+            const container = document.getElementById('container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            drawTreeMap();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function squarify(node, x, y, width, height, depth = 0) {
+            if (!node.children || node.children.length === 0) {
+                return [];
+            }
+
+            const padding = depth === 0 ? 8 : 4;
+            const totalValue = node.children.reduce((sum, child) => sum + Math.max(child.lines, 10), 0);
+            const children = [...node.children].sort((a, b) => b.lines - a.lines);
+
+            let rects = [];
+            let currentX = x + padding;
+            let currentY = y + padding;
+            let availableWidth = width - padding * 2;
+            let availableHeight = height - padding * 2;
+
+            const rowHeight = availableHeight / Math.ceil(Math.sqrt(children.length));
+
+            let row = [];
+            let rowWidth = 0;
+
+            children.forEach((child, idx) => {
+                const value = Math.max(child.lines, 10);
+                const ratio = value / totalValue;
+                const itemWidth = availableWidth * ratio;
+
+                if (rowWidth + itemWidth > availableWidth && row.length > 0) {
+                    // رسم الصف الحالي
+                    let xPos = currentX;
+                    row.forEach(item => {
+                        const w = (item.value / rowWidth) * availableWidth;
+                        rects.push({ node: item.child, x: xPos, y: currentY, width: w, height: rowHeight });
+                        xPos += w;
+                    });
+                    currentY += rowHeight;
+                    row = [];
+                    rowWidth = 0;
+                }
+
+                row.push({ child, value });
+                rowWidth += value;
+
+                if (idx === children.length - 1 && row.length > 0) {
+                    let xPos = currentX;
+                    row.forEach(item => {
+                        const w = (item.value / rowWidth) * availableWidth;
+                        rects.push({ node: item.child, x: xPos, y: currentY, width: w, height: rowHeight });
+                        xPos += w;
+                    });
+                }
+            });
+
+            return rects;
+        }
+
+        function drawTreeMap() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            ctx.translate(offsetX, offsetY);
+            ctx.scale(zoomLevel, zoomLevel);
+
+            const baseWidth = canvas.width / zoomLevel;
+            const baseHeight = canvas.height / zoomLevel;
+
+            // رسم الجذر
+            const rootColor = typeColors[systemData.type];
+            ctx.fillStyle = rootColor;
+            ctx.fillRect(10, 10, baseWidth - 20, baseHeight - 20);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(10, 10, baseWidth - 20, baseHeight - 20);
+
+            // عنوان الجذر
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(systemData.name, baseWidth / 2, 40);
+
+            // رسم الأطفال
+            allRects = squarify(systemData, 10, 60, baseWidth - 20, baseHeight - 70);
+
+            allRects.forEach(rect => {
+                const { node, x, y, width, height } = rect;
+                const color = typeColors[node.type] || typeColors['other'];
+
+                if (hoveredNode === node) {
+                    ctx.shadowBlur = 30;
+                    ctx.shadowColor = '#FFD700';
+                    ctx.fillStyle = adjustBrightness(color, 1.4);
+                } else {
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = color;
+                }
+
+                ctx.fillRect(x, y, width, height);
+
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, y, width, height);
+
+                // النص
+                if (width > 70 && height > 40) {
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = '#000';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    const text = node.name.length > 22 ? node.name.substring(0, 20) + '...' : node.name;
+                    ctx.fillText(text, x + width / 2, y + height / 2 - 12);
+
+                    if (height > 65) {
+                        ctx.font = '12px Arial';
+                        ctx.fillText(`${node.lines.toLocaleString()} سطر`, x + width / 2, y + height / 2 + 8);
+
+                        if (height > 85) {
+                            ctx.font = '11px Arial';
+                            ctx.fillStyle = '#333';
+                            ctx.fillText(node.type, x + width / 2, y + height / 2 + 24);
+                        }
+                    }
+                }
+            });
+
+            ctx.restore();
+        }
+
+        function adjustBrightness(color, factor) {
+            const hex = color.replace('#', '');
+            const r = Math.min(255, parseInt(hex.substr(0, 2), 16) * factor);
+            const g = Math.min(255, parseInt(hex.substr(2, 2), 16) * factor);
+            const b = Math.min(255, parseInt(hex.substr(4, 2), 16) * factor);
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        // التفاعل
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            canvas.style.cursor = 'grabbing';
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                offsetX += e.clientX - lastX;
+                offsetY += e.clientY - lastY;
+                lastX = e.clientX;
+                lastY = e.clientY;
+                drawTreeMap();
+            } else {
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left - offsetX) / zoomLevel;
+                const y = (e.clientY - rect.top - offsetY) / zoomLevel;
+
+                let found = null;
+                for (const r of allRects) {
+                    if (x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height) {
+                        found = r.node;
+                    }
+                }
+
+                if (found !== hoveredNode) {
+                    hoveredNode = found;
+                    drawTreeMap();
+                }
+
+                if (hoveredNode) {
+                    const typeNames = {
+                        'core': 'النواة',
+                        'agent': 'وكيل',
+                        'court': 'المحكمة',
+                        'execution': 'التنفيذ',
+                        'simulator': 'المحاكي',
+                        'config': 'إعدادات'
+                    };
+
+                    tooltip.innerHTML = `
+                        <div class="tooltip-title">${hoveredNode.name}</div>
+                        <div class="tooltip-info">📂 النوع: ${typeNames[hoveredNode.type] || hoveredNode.type}</div>
+                        <div class="tooltip-info">📝 الأسطر: ${hoveredNode.lines.toLocaleString()}</div>
+                        <div class="tooltip-info">🔗 الاستيرادات: ${hoveredNode.imports}</div>
+                        <div class="tooltip-info">📍 المسار: ${hoveredNode.path}</div>
+                    `;
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = Math.min(e.clientX + 15, window.innerWidth - 400) + 'px';
+                    tooltip.style.top = Math.min(e.clientY + 15, window.innerHeight - 200) + 'px';
+                } else {
+                    tooltip.style.display = 'none';
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDragging = false;
+            canvas.style.cursor = 'move';
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            isDragging = false;
+            tooltip.style.display = 'none';
+            hoveredNode = null;
+            drawTreeMap();
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? 0.9 : 1.1;
+            const newZoom = zoomLevel * delta;
+            if (newZoom >= 0.5 && newZoom <= 5) {
+                zoomLevel = newZoom;
+                drawTreeMap();
+            }
+        });
+
+        function resetView() {
+            zoomLevel = 1;
+            offsetX = 0;
+            offsetY = 0;
+            drawTreeMap();
+        }
+
+        function zoomIn() {
+            if (zoomLevel < 5) {
+                zoomLevel *= 1.2;
+                drawTreeMap();
+            }
+        }
+
+        function zoomOut() {
+            if (zoomLevel > 0.5) {
+                zoomLevel *= 0.8;
+                drawTreeMap();
+            }
+        }
+    </script>
+</body>
+
+</html>

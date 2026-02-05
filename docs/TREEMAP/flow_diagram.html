@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 مخطط تدفق نظام ArenaFlows</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        #header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        #stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #flow-container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: auto;
+            max-height: 80vh;
+        }
+
+        .flow-layer {
+            position: relative;
+            margin: 30px 0;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .layer-title {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-right: 5px solid;
+        }
+
+        .flow-boxes {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .flow-box {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 200px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .flow-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+            border-color: #FFD700;
+        }
+
+        .box-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .box-subtitle {
+            font-size: 0.85em;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+        .box-stats {
+            font-size: 0.8em;
+            color: #bbb;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .arrow {
+            text-align: center;
+            font-size: 3em;
+            color: #FFD700;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .side-arrow {
+            display: inline-block;
+            font-size: 2em;
+            color: #4ECDC4;
+            margin: 0 10px;
+        }
+
+        .legend {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 30px;
+            border-radius: 10px;
+            display: flex;
+            gap: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 90%;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9em;
+        }
+
+        .legend-icon {
+            font-size: 1.5em;
+        }
+
+        #tooltip {
+            position: fixed;
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: none;
+            pointer-events: none;
+            z-index: 2000;
+            font-size: 0.9em;
+            max-width: 350px;
+            border: 2px solid #FFD700;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+        }
+
+        .tooltip-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #FFD700;
+            font-size: 1.1em;
+        }
+
+        .tooltip-info {
+            margin: 5px 0;
+            color: #ddd;
+        }
+
+        /* ألوان الطبقات */
+        .layer-root {
+            border-right-color: #FFD700;
+        }
+
+        .layer-core {
+            border-right-color: #FF6B6B;
+        }
+
+        .layer-agents {
+            border-right-color: #4ECDC4;
+        }
+
+        .layer-court {
+            border-right-color: #95E1D3;
+        }
+
+        .layer-execution {
+            border-right-color: #AA96DA;
+        }
+
+        .layer-simulator {
+            border-right-color: #FCBAD3;
+        }
+
+        .layer-config {
+            border-right-color: #A8E6CF;
+        }
+
+        .box-root {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.2));
+            border-color: #FFD700;
+        }
+
+        .box-core {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.3), rgba(255, 107, 107, 0.2));
+            border-color: #FF6B6B;
+        }
+
+        .box-agent {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.3), rgba(78, 205, 196, 0.2));
+            border-color: #4ECDC4;
+        }
+
+        .box-court {
+            background: linear-gradient(135deg, rgba(149, 225, 211, 0.3), rgba(149, 225, 211, 0.2));
+            border-color: #95E1D3;
+        }
+
+        .box-execution {
+            background: linear-gradient(135deg, rgba(170, 150, 218, 0.3), rgba(170, 150, 218, 0.2));
+            border-color: #AA96DA;
+        }
+
+        .box-simulator {
+            background: linear-gradient(135deg, rgba(252, 186, 211, 0.3), rgba(252, 186, 211, 0.2));
+            border-color: #FCBAD3;
+        }
+
+        .box-config {
+            background: linear-gradient(135deg, rgba(168, 230, 207, 0.3), rgba(168, 230, 207, 0.2));
+            border-color: #A8E6CF;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="header">
+        <h1>📊 مخطط تدفق نظام ArenaFlows</h1>
+        <div class="subtitle">رحلة البيانات من البداية إلى النهاية</div>
+        <div id="stats">
+            <div class="stat">📄 <strong>14</strong> ملف</div>
+            <div class="stat">📝 <strong>5,578</strong> سطر</div>
+            <div class="stat">🔗 <strong>68</strong> استيراد</div>
+            <div class="stat">⏰ التحديث: <strong>2026-01-28</strong></div>
+        </div>
+    </div>
+
+    <div id="flow-container">
+        <!-- المرحلة 1: نقطة الانطلاق -->
+        <div class="flow-layer">
+            <div class="layer-title layer-root">🎯 المرحلة 1: نقطة الانطلاق</div>
+            <div class="flow-boxes">
+                <div class="flow-box box-root" data-name="reign_sovereign_v3.py" data-lines="428" data-imports="15"
+                    data-path="scripts/reign_sovereign_v3.py">
+                    <div class="box-title">👑 reign_sovereign_v3.py</div>
+                    <div class="box-subtitle">الحاكم الأعلى - نقطة البداية</div>
+                    <div class="box-stats">428 سطر | 15 استيراد</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <!-- المرحلة 2: النواة الأساسية -->
+        <div class="flow-layer">
+            <div class="layer-title layer-core">⚙️ المرحلة 2: النواة الأساسية (Core)</div>
+            <div class="flow-boxes">
+                <div class="flow-box box-core" data-name="bus.py" data-lines="350" data-imports="3"
+                    data-path="src/core/bus.py">
+                    <div class="box-title">📡 MessageBus</div>
+                    <div class="box-subtitle">نظام الرسائل المركزي</div>
+                    <div class="box-stats">350 سطر | 3 استيرادات</div>
+                </div>
+                <div class="flow-box box-core" data-name="scheduler.py" data-lines="180" data-imports="2"
+                    data-path="src/core/scheduler.py">
+                    <div class="box-title">⏰ Scheduler</div>
+                    <div class="box-subtitle">المجدول الزمني</div>
+                    <div class="box-stats">180 سطر | 2 استيرادات</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <!-- المرحلة 3: الوكلاء -->
+        <div class="flow-layer">
+            <div class="layer-title layer-agents">🤖 المرحلة 3: الوكلاء (Agents)</div>
+            <div class="flow-boxes">
+                <div class="flow-box box-agent" data-name="binance_live.py" data-lines="425" data-imports="5"
+                    data-path="src/agents/binance_live.py">
+                    <div class="box-title">📥 Binance Live</div>
+                    <div class="box-subtitle">مصدر البيانات الحية</div>
+                    <div class="box-stats">425 سطر | 5 استيرادات</div>
+                </div>
+                <div class="flow-box box-agent" data-name="wave_judge.py" data-lines="480" data-imports="6"
+                    data-path="src/agents/wave_judge.py">
+                    <div class="box-title">🌊 Wave Judge</div>
+                    <div class="box-subtitle">قاضي الموجات</div>
+                    <div class="box-stats">480 سطر | 6 استيرادات</div>
+                </div>
+                <div class="flow-box box-agent" data-name="conan.py" data-lines="270" data-imports="3"
+                    data-path="src/agents/conan.py">
+                    <div class="box-title">🕵️ Conan</div>
+                    <div class="box-subtitle">حارس الاستقرار</div>
+                    <div class="box-stats">270 سطر | 3 استيرادات</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <!-- المرحلة 4: المحكمة -->
+        <div class="flow-layer">
+            <div class="layer-title layer-court">⚖️ المرحلة 4: المحكمة (Court)</div>
+            <div class="flow-boxes">
+                <div class="flow-box box-court" data-name="council.py" data-lines="520" data-imports="7"
+                    data-path="src/court/council.py">
+                    <div class="box-title">🏛️ Council</div>
+                    <div class="box-subtitle">مجلس القضاة</div>
+                    <div class="box-stats">520 سطر | 7 استيرادات</div>
+                </div>
+                <div class="flow-box box-court" data-name="karma_ledger.py" data-lines="380" data-imports="4"
+                    data-path="src/court/karma_ledger.py">
+                    <div class="box-title">📊 Karma Ledger</div>
+                    <div class="box-subtitle">نظام الكارما</div>
+                    <div class="box-stats">380 سطر | 4 استيرادات</div>
+                </div>
+                <div class="flow-box box-court" data-name="judge_loader.py" data-lines="320" data-imports="4"
+                    data-path="src/court/judge_loader.py">
+                    <div class="box-title">🔌 Judge Loader</div>
+                    <div class="box-subtitle">محمل القضاة</div>
+                    <div class="box-stats">320 سطر | 4 استيرادات</div>
+                </div>
+                <div class="flow-box box-court" data-name="judicial_db.py" data-lines="290" data-imports="3"
+                    data-path="src/court/judicial_db.py">
+                    <div class="box-title">💾 Judicial DB</div>
+                    <div class="box-subtitle">قاعدة البيانات</div>
+                    <div class="box-stats">290 سطر | 3 استيرادات</div>
+                </div>
+                <div class="flow-box box-court" data-name="position_manager.py" data-lines="250" data-imports="2"
+                    data-path="src/court/position_manager.py">
+                    <div class="box-title">📍 Position Manager</div>
+                    <div class="box-subtitle">مدير المراكز</div>
+                    <div class="box-stats">250 سطر | 2 استيرادات</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <!-- المرحلة 5: التنفيذ والمحاكاة -->
+        <div class="flow-layer">
+            <div class="layer-title layer-execution">🎯 المرحلة 5: التنفيذ والمحاكاة</div>
+            <div class="flow-boxes">
+                <div class="flow-box box-execution" data-name="gate.py" data-lines="410" data-imports="6"
+                    data-path="src/execution/gate.py">
+                    <div class="box-title">🚪 Sovereign Gate</div>
+                    <div class="box-subtitle">بوابة السيادة</div>
+                    <div class="box-stats">410 سطر | 6 استيرادات</div>
+                </div>
+                <span class="side-arrow">↔️</span>
+                <div class="flow-box box-simulator" data-name="exchange.py" data-lines="540" data-imports="5"
+                    data-path="src/simulator/exchange.py">
+                    <div class="box-title">🎮 Simulator</div>
+                    <div class="box-subtitle">محرك المحاكاة</div>
+                    <div class="box-stats">540 سطر | 5 استيرادات</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <!-- المرحلة 6: التنفيذ النهائي -->
+        <div class="flow-layer">
+            <div class="layer-title layer-agents">💼 المرحلة 6: التنفيذ النهائي</div>
+            <div class="flow-boxes">
+                <div class="flow-box box-agent" data-name="binance_executor_v3.py" data-lines="650" data-imports="8"
+                    data-path="src/agents/binance_executor_v3.py">
+                    <div class="box-title">⚡ Binance Executor</div>
+                    <div class="box-subtitle">المنفذ الفعلي (أكبر ملف)</div>
+                    <div class="box-stats">650 سطر | 8 استيرادات</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الإعدادات (موازي) -->
+        <div style="margin-top: 40px; border-top: 2px dashed rgba(255, 255, 255, 0.3); padding-top: 30px;">
+            <div class="flow-layer">
+                <div class="layer-title layer-config">⚙️ الإعدادات (تعمل بالتوازي)</div>
+                <div class="flow-boxes">
+                    <div class="flow-box box-config" data-name="config_sovereign.py" data-lines="85" data-imports="0"
+                        data-path="config_sovereign.py">
+                        <div class="box-title">🔧 Config</div>
+                        <div class="box-subtitle">الإعدادات الأساسية</div>
+                        <div class="box-stats">85 سطر | 0 استيرادات</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item">
+            <span class="legend-icon">⬇️</span>
+            <span>تدفق رئيسي</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-icon">↔️</span>
+            <span>تدفق ثنائي</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-icon">🎯</span>
+            <span>مرر للتفاصيل</span>
+        </div>
+    </div>
+
+    <div id="tooltip"></div>
+
+    <script>
+        // التفاعل مع الصناديق
+        const boxes = document.querySelectorAll('.flow-box');
+        const tooltip = document.getElementById('tooltip');
+
+        boxes.forEach(box => {
+            box.addEventListener('mouseenter', (e) => {
+                const name = box.getAttribute('data-name');
+                const lines = box.getAttribute('data-lines');
+                const imports = box.getAttribute('data-imports');
+                const path = box.getAttribute('data-path');
+
+                tooltip.innerHTML = `
+                    <div class="tooltip-title">${name}</div>
+                    <div class="tooltip-info">📝 الأسطر: ${lines}</div>
+                    <div class="tooltip-info">🔗 الاستيرادات: ${imports}</div>
+                    <div class="tooltip-info">📍 المسار: ${path}</div>
+                `;
+                tooltip.style.display = 'block';
+            });
+
+            box.addEventListener('mousemove', (e) => {
+                tooltip.style.left = Math.min(e.clientX + 15, window.innerWidth - 370) + 'px';
+                tooltip.style.top = Math.min(e.clientY + 15, window.innerHeight - 200) + 'px';
+            });
+
+            box.addEventListener('mouseleave', () => {
+                tooltip.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>

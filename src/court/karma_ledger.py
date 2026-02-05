@@ -35,14 +35,7 @@ class KarmaLedger:
         
         # الأوزان الافتراضية للقضاة المعروفين (Sovereign Defaults)
         defaults = {
-            "Strategy_SovereignDerivatives": 1.618,
-            "Strategy_SovereignRubberBand": 1.1,
-            "Strategy_SovereignMagnet": 1.0,
-            "Strategy_SovereignTrust": 1.0,
-            "Strategy_SovereignKeltner": 1.0,
-            "Strategy_SovereignStructure": 1.0,
-            "WaveJudge": 1.0,
-            "ContextProvost": 1.1
+            "Judge_Sovereign_Math": 1.0
         }
         for k, v in defaults.items():
             current_w = self.judges_weights.get(k, 0.0)
@@ -130,8 +123,8 @@ class KarmaLedger:
             
             # تحديد النجاح/الفشل
             success = False
-            if direction == 'BUY' and change_pct > 0: success = True
-            elif direction == 'SELL' and change_pct < 0: success = True
+            if direction == 'LONG' and change_pct > 0: success = True
+            elif direction == 'SHORT' and change_pct < 0: success = True
             elif direction == 'EXIT': success = True # الخروج المحايد لا يعاقب عليه
             elif direction == 'WAIT':
                 # Smart Waiting: Success if market was choppy (moved less than 0.5%)

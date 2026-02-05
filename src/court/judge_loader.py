@@ -43,6 +43,10 @@ class JudgeLoader:
                     
                     # البحث عن الكلاسات داخل الملف
                     for name, obj in inspect.getmembers(module, inspect.isclass):
+                        # الشرط 0: الكلاس معرف داخل الموديل نفسه (وليس مستورداً)
+                        if obj.__module__ != full_module_path:
+                            continue
+
                         # الشرط 1: يرث من BaseAgent (ليكون لديه القدرة على الاتصال بالسوق)
                         if issubclass(obj, BaseAgent) and obj is not BaseAgent:
                             # الشرط 2: لديه دالة get_verdict (مؤهل ليكون قاضياً)

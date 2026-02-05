@@ -1,6 +1,8 @@
 import asyncio
 import logging
 import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 from src.core.bus import MessageBus, ArenaEvent
 from src.simulator.exchange import SovereignExchange
 
@@ -14,9 +16,12 @@ logging.basicConfig(
 async def main():
     bus = MessageBus()
     
-    # 1. تشغيل المحاكي
-    exchange = SovereignExchange("SovereignSim", bus, initial_balance=5000.0)
+    # 1. تشغيل المحاكي برصيد كافٍ للاختبار
+    exchange = SovereignExchange("SovereignSim", bus, initial_balance=50000.0)
     await exchange.run()
+    
+    # تفريغ قاعدة البيانات لبدء اختبار نظيف
+    await exchange.reset(initial_usdt=50000.0)
     
     bus_task = asyncio.create_task(bus.start())
     

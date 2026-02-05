@@ -39,31 +39,38 @@ class BinanceExecutorV3:
         """
         symbol = mandate.get('symbol', 'BTCUSDT')
         direction = mandate.get('action')
-        allocation = mandate.get('size', 0.0)
+        size_percentage = mandate.get('size', 0.0)
         score = mandate.get('score', 0)
         
-        self.logger.info(f"📜 تفويض تنفيذ: {direction} {symbol} (قوة: {score:.1f})")
+        # استلام الكمية المحسوبة من البوابة
+        quantity = mandate.get('calculated_quantity', 0.0)
         
-        if direction == "WAIT" or allocation <= 0:
+        self.logger.info(f"📜 تفويض تنفيذ: {direction} {symbol} | الحجم: {quantity} | النسبة: {size_percentage}% | القوة: {score:.1f}")
+        
+        if direction == "WAIT" or quantity <= 0:
             return
 
         if self.dry_run:
-            self.logger.info(f"🧪 [DRY RUN] تنفيذ صوري لـ {direction} {symbol}")
+            self.logger.info(f"🧪 [DRY RUN] تنفيذ صوري لـ {direction} {symbol} بقدر {quantity}")
             return
 
         # التنفيذ الحقيقي (LIVE EXECUTION)
         try:
-            # 1. جلب المعلومات الضرورية للتنفيذ (حجم العقد، الرافعة، إلخ)
             side = "buy" if direction == "BUY" else "sell"
             
-            # TODO: حساب الكمية (Quantity) بناءً على الرصيد المتوفر والرافعة
-            # حالياً سنقوم بفتح صفقة تجريبية بأصغر حجم ممكن للامان
-            self.logger.info(f"🚀 [LIVE] جاري إرسال طلب {direction} {symbol} إلى بينانس...")
+            self.logger.info(f"🚀 [LIVE] جاري إرسال طلب {direction} {quantity} {symbol} إلى بينانس...")
             
-            self.logger.info(f"✅ تم تأكيد إرسال التفويض للمنصة. (Execution Layer Active)")
+            # تنفيذ أمر Market حقيقي
+            order = await self.exchange.create_market_order(
+                symbol=symbol,
+                side=side,
+                amount=quantity
+            )
+            
+            self.logger.info(f"✅ تم التنفيذ بنجاح! معرف الأمر: {order.get('id')}")
             
         except Exception as e:
-            self.logger.error(f"❌ فشل تنفيذ الأمر: {e}")
+            self.logger.error(f"❌ فشل تنفيذ الأمر في بينانس: {e}")
 
     async def get_position(self, symbol: str) -> Dict[str, Any]:
         """

@@ -2,11 +2,22 @@ import asyncio
 import sqlite3
 import os
 import json
+import random
 from typing import Dict, List, Optional, Any
 from datetime import datetime
 from dataclasses import dataclass, field, asdict
 from src.core.bus import MessageBus, ArenaEvent
 from src.core.agent import BaseAgent
+import logging
+
+
+logger = logging.getLogger("SovereignExchange")
+
+# استيراد إعدادات الرافعة المالية
+try:
+    from config_sovereign import LEVERAGE
+except ImportError:
+    LEVERAGE = 5  # القيمة الافتراضية إذا لم يوجد config
 
 @dataclass
 class LocalOrder:
@@ -18,6 +29,7 @@ class LocalOrder:
     amount: float
     status: str = "PENDING"
     timestamp: datetime = field(default_factory=datetime.now)
+    pnl: float = 0.0
 
     def to_dict(self):
         d = asdict(self)
@@ -39,14 +51,50 @@ class SovereignExchange(BaseAgent):
         self.db_path = "data/exchange_state.db"
         self.initial_balance_config = initial_balance
         
+        # Trading Configuration
+        self.slippage_enabled = True
+        self.slippage_range = 0.0005  # ±0.05% slippage
+        self.fee_rate = 0.0004  # 0.04% fee (Binance Futures standard)
+        self.leverage = LEVERAGE  # الرافعة المالية من config
+        
         # الحالة في الذاكرة (ستحمل من القاعدة)
         self.balances: Dict[str, float] = {}
         self.positions: Dict[str, float] = {}
+        self.position_stops: Dict[str, Dict[str, float]] = {}  # {symbol: {sl: 0, tp: 0}}
+        self.entry_prices: Dict[str, float] = {}
         self.orders: List[LocalOrder] = []
         self.current_prices: Dict[str, float] = {}
         self.order_counter: int = 0
         
+        
         self._init_db()
+
+    async def reset(self, initial_usdt: float = 3000.0):
+        """إعادة تعيين الحالة في الذاكرة وفي قاعدة البيانات."""
+        self.balances = {"USDT": initial_usdt}
+        self.positions = {}      # symbol -> amount
+        self.entry_prices = {}   # symbol -> average entry price
+        self.position_stops = {} # symbol -> {"sl": 0, "tp": 0}
+        self.orders = []
+        self._reset_db(initial_usdt)
+        logger.info(f"♻️ تم إعادة تعيين المحاكي | الرصيد المبدئي: {initial_usdt} USDT")
+        
+        # بث تحديث الرصيد فوراً للنظام
+        await self.emit("exchange.balance_update", {
+            "balance": self.balances,
+            "position_count": 0,
+            "timestamp": datetime.now().isoformat()
+        })
+
+    def _reset_db(self, initial_usdt: float):
+        """تصفير جداول قاعدة البيانات بالكامل."""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("DELETE FROM orders")
+            conn.execute("DELETE FROM positions")
+            conn.execute("DELETE FROM balances")
+            conn.execute("INSERT INTO balances (asset, amount) VALUES (?, ?)", ("USDT", initial_usdt))
+            conn.commit()
+        logger.warning(f"🧹 تم تطهير قاعدة بيانات المحاكي وإعادة الرصيد إلى {initial_usdt} USDT")
 
     def _init_db(self):
         """تهيئة قاعدة البيانات والجداول."""
@@ -69,51 +117,73 @@ class SovereignExchange(BaseAgent):
                     price REAL,
                     amount REAL,
                     status TEXT,
-                    timestamp TEXT
+                    timestamp TEXT,
+                    pnl REAL DEFAULT 0
                 )
             """)
             # جدول المراكز (Positions)
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS positions (
                     symbol TEXT PRIMARY KEY,
-                    amount REAL
+                    amount REAL,
+                    entry_price REAL DEFAULT 0,
+                    stop_loss REAL,
+                    take_profit REAL
                 )
             """)
+            
+            # 🛡️ الهجرة التلقائية (Migration): إضافة الأعمدة إذا كانت مفقودة من نسخ قديمة
+            try:
+                conn.execute("ALTER TABLE orders ADD COLUMN pnl REAL DEFAULT 0")
+            except sqlite3.OperationalError: pass
+
+            try:
+                conn.execute("ALTER TABLE positions ADD COLUMN entry_price REAL DEFAULT 0")
+            except sqlite3.OperationalError: pass
+            
+            try:
+                conn.execute("ALTER TABLE positions ADD COLUMN stop_loss REAL")
+            except sqlite3.OperationalError: pass
+            
+            try:
+                conn.execute("ALTER TABLE positions ADD COLUMN take_profit REAL")
+            except sqlite3.OperationalError: pass
+
             conn.commit()
             
     async def _load_state(self):
         """تحميل الحالة من قاعدة البيانات."""
         with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            
             # 1. تحميل الأرصدة
-            cursor = conn.execute("SELECT asset, amount FROM balances")
+            cursor.execute("SELECT asset, amount FROM balances")
             rows = cursor.fetchall()
             if rows:
                 self.balances = {row[0]: row[1] for row in rows}
-                self.logger.info(f"💾 تم استعادة الأرصدة: {self.balances}")
-                await self.emit("exchange.balance_update", {
-                    "balance": self.balances,
-                    "position_count": len(self.positions),
-                    "timestamp": datetime.now().isoformat()
-                })
-
+                logger.info(f"💾 تم استعادة الأرصدة: {self.balances}")
             else:
                 # إذا كانت القاعدة فارغة، نستخدم الرصيد الابتدائي
                 self.balances = {"USDT": self.initial_balance_config}
                 self._persist_balance("USDT", self.initial_balance_config)
-                self.logger.info(f"🆕 قاعدة بيانات جديدة. تم تعيين الرصيد الابتدائي: {self.balances}")
+                logger.info(f"🆕 قاعدة بيانات جديدة. تم تعيين الرصيد الابتدائي: {self.balances}")
 
-            # 2. تحميل المراكز
-            cursor = conn.execute("SELECT symbol, amount FROM positions")
-            self.positions = {row[0]: row[1] for row in cursor.fetchall()}
+            # 2. تحميل المراكز وأسعار الدخول
+            cursor.execute("SELECT symbol, amount, entry_price, stop_loss, take_profit FROM positions")
+            for symbol, amount, entry_price, sl, tp in cursor.fetchall():
+                self.positions[symbol] = amount
+                self.entry_prices[symbol] = entry_price
+                if sl or tp:
+                    self.position_stops[symbol] = {"stop_loss": sl, "take_profit": tp}
             
             # 3. تحميل الطلبات المعلقة فقط (لإعادة تفعيلها)
-            cursor = conn.execute("SELECT * FROM orders WHERE status = 'PENDING'")
+            cursor.execute("SELECT * FROM orders WHERE status = 'PENDING'")
             for row in cursor.fetchall():
-                # Order columns: order_id, symbol, side, type, price, amount, status, timestamp
+                # Order columns: order_id, symbol, side, type, price, amount, status, timestamp, pnl
                 order = LocalOrder(
                     order_id=row[0], symbol=row[1], side=row[2], order_type=row[3],
                     price=row[4], amount=row[5], status=row[6],
-                    timestamp=datetime.fromisoformat(row[7])
+                    timestamp=datetime.fromisoformat(row[7]), pnl=row[8] if len(row) > 8 else 0.0
                 )
                 self.orders.append(order)
                 # تحديث العداد
@@ -125,7 +195,15 @@ class SovereignExchange(BaseAgent):
                     pass
             
             if self.orders:
-                self.logger.info(f"🔄 تم استعادة {len(self.orders)} طلب معلق.")
+                logger.info(f"🔄 تم استعادة {len(self.orders)} طلب معلق.")
+
+            # بث تحديث الأرصدة للنظام
+            await self.emit("exchange.balance_update", {
+                "balance": self.balances,
+                "position_count": len(self.positions),
+                "timestamp": datetime.now().isoformat()
+            })
+
 
     def _persist_balance(self, asset: str, amount: float):
         """حفظ الرصيد في القاعدة."""
@@ -133,31 +211,75 @@ class SovereignExchange(BaseAgent):
             conn.execute("INSERT OR REPLACE INTO balances (asset, amount) VALUES (?, ?)", (asset, amount))
             conn.commit()
 
-    def _persist_position(self, symbol: str, amount: float):
-        """حفظ المركز في القاعدة."""
+    def _persist_position(self, symbol: str, amount: float, entry_price: float, stop_loss: float = None, take_profit: float = None):
+        """حفظ المركز في القاعدة مع SL/TP وسعر الدخول."""
         with sqlite3.connect(self.db_path) as conn:
             if amount == 0:
                 conn.execute("DELETE FROM positions WHERE symbol = ?", (symbol,))
+                if symbol in self.position_stops:
+                    del self.position_stops[symbol]
+                if symbol in self.entry_prices:
+                    del self.entry_prices[symbol]
             else:
-                conn.execute("INSERT OR REPLACE INTO positions (symbol, amount) VALUES (?, ?)", (symbol, amount))
+                conn.execute("""INSERT OR REPLACE INTO positions (symbol, amount, entry_price, stop_loss, take_profit) 
+                               VALUES (?, ?, ?, ?, ?)""", (symbol, amount, entry_price, stop_loss, take_profit))
+                if stop_loss or take_profit:
+                    self.position_stops[symbol] = {'stop_loss': stop_loss, 'take_profit': take_profit}
+                self.entry_prices[symbol] = entry_price
             conn.commit()
 
     def _persist_order(self, order: LocalOrder):
         """حفظ أو تحديث الطلب في القاعدة."""
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
-                INSERT OR REPLACE INTO orders (order_id, symbol, side, type, price, amount, status, timestamp)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (order.order_id, order.symbol, order.side, order.order_type, order.price, order.amount, order.status, order.timestamp.isoformat()))
+                INSERT OR REPLACE INTO orders (order_id, symbol, side, type, price, amount, status, timestamp, pnl)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (order.order_id, order.symbol, order.side, order.order_type, order.price, order.amount, order.status, order.timestamp.isoformat(), order.pnl))
             conn.commit()
+
+    def get_buying_power(self) -> float:
+        """حساب القوة الشرائية مع الرافعة المالية."""
+        usdt_balance = self.balances.get("USDT", 0.0)
+        buying_power = usdt_balance * self.leverage
+        return buying_power
+    
+    def calculate_position_size(self, symbol: str, entry_price: float, risk_percentage: float = 1.0) -> float:
+        """
+        حساب حجم الصفقة بناءً على الرافعة والمخاطرة.
+        
+        Args:
+            symbol: رمز العملة
+            entry_price: سعر الدخول
+            risk_percentage: نسبة المخاطرة من الرصيد (default 1%)
+        
+        Returns:
+            حجم الصفقة (quantity)
+        """
+        usdt_balance = self.balances.get("USDT", 0.0)
+        risk_amount = usdt_balance * (risk_percentage / 100.0)
+        buying_power = self.get_buying_power()
+        
+        # حساب الكمية: (المبلغ المخاطر * الرافعة) / سعر الدخول
+        quantity = (risk_amount * self.leverage) / entry_price
+        
+        # التأكد من عدم تجاوز القوة الشرائية
+        max_quantity = buying_power / entry_price
+        quantity = min(quantity, max_quantity)
+        
+        return quantity
 
     async def setup(self) -> None:
         """تهيئة الاشتراكات الخاصة بالمحاكي وتحميل الحالة."""
         await self._load_state() # تحميل الذاكرة القديمة
         
         self.subscribe("market.price_update", self.on_price_update)
+        self.subscribe("market.ohlcv", self.on_ohlcv_update)
         self.subscribe("trade.execute_order", self.on_execute_order)
-        self.logger.info(f"🚦 المحاكي جاهز. الرصيد الحالي: {self.balances.get('USDT', 0)} USDT")
+        
+        usdt_balance = self.balances.get('USDT', 0)
+        buying_power = self.get_buying_power()
+        
+        logger.info(f"🚦 المحاكي جاهز | الرصيد: {usdt_balance} USDT | الرافعة: {self.leverage}x | القوة الشرائية: {buying_power} USDT")
         # بث أولي للواجهة
         asyncio.create_task(self._emit_balance())
 
@@ -169,41 +291,131 @@ class SovereignExchange(BaseAgent):
         
         if symbol and price:
             self.current_prices[symbol] = price
+            # فحص SL/TP تلقائياً
+            await self._check_stop_loss_take_profit(symbol, price)
+            await self._match_orders(symbol, price)
+
+    async def on_ohlcv_update(self, event: ArenaEvent) -> None:
+        """استخلاص السعر من تحديثات الشموع لضمان المزامنة."""
+        payload = event.payload
+        symbol = payload.get("symbol")
+        price = payload.get("close") # نستخدم سعر الإغلاق اللحظي
+        
+        if symbol and price:
+            self.current_prices[symbol] = price
+            # ملاحظة: نقوم بمطابقة الأوامر فوراً عند وصول السعر
             await self._match_orders(symbol, price)
 
     async def on_execute_order(self, event: ArenaEvent) -> None:
-        """استلام طلب تنفيذ من وكيل المنفذ."""
-        self.order_counter += 1
+        """استلام طلب تنفيذ من وكيل المنفذ وتوجيهه لإنشاء الطلب."""
         payload = event.payload
-        
-        order = LocalOrder(
-            order_id=f"SOV-{self.order_counter}",
+        logger.info(f"🚀 New order received: {payload}")
+        await self.create_order(
             symbol=payload.get("symbol"),
             side=payload.get("side"),
-            order_type=payload.get("type", "MARKET"),
-            price=payload.get("price", 0.0),
-            amount=payload.get("amount", 0.0)
+            type=payload.get("type", "MARKET"),
+            amount=payload.get("amount", 0.0),
+            price=payload.get("price"),
+            stop_loss=payload.get("stop_loss"),
+            take_profit=payload.get("take_profit")
+        )
+
+    async def create_order(self, symbol: str, type: str, side: str, amount: float, price: float = None, stop_loss: float = None, take_profit: float = None) -> Dict[str, Any]:
+        """
+        إنشاء طلب جديد مع دعم للمفاهيم السيادية:
+        - LONG -> BUY
+        - SHORT -> SELL
+        - EXIT -> إغلاق المركز الحالي
+        """
+        original_side = side.upper()
+        target_side = original_side
+        
+        # 1. ترجمة المفاهيم
+        if target_side == 'LONG': target_side = 'BUY'
+        if target_side == 'SHORT': target_side = 'SELL'
+        
+        # 2. منطق الخروج الموحد (Unified EXIT Logic)
+        if target_side == 'EXIT':
+            current_pos = self.positions.get(symbol, 0)
+            if abs(current_pos) > 1e-10:
+                amount = abs(current_pos)
+                # نترك target_side كما هو 'EXIT' ليتصرف _process_fill بذكاء
+            else:
+                logger.warning(f"⚠️ محاولة EXIT لـ {symbol} ولكن لا يوجد مركز مفتوح.")
+                return {"status": "REJECTED", "reason": "No position to exit"}
+
+        self.order_counter += 1
+        order_id = f"SOV-{self.order_counter}"
+        
+        order = LocalOrder(
+            order_id=order_id,
+            symbol=symbol,
+            order_type=type.upper(),
+            side=target_side,
+            price=price if price else self.current_prices.get(symbol, 0),
+            amount=amount
         )
         
         self._persist_order(order) # حفظ الطلب فوراً كـ PENDING
-        self.logger.info(f"📝 استلام طلب: {order.side} {order.amount} {order.symbol}")
+        logger.info(f"📝 استلام طلب: {order.side} {order.amount} {order.symbol}")
         
         if order.order_type == "MARKET":
-            await self._execute_market_order(order)
+            await self._execute_market_order(order, stop_loss, take_profit)
         else:
             self.orders.append(order)
-            self.logger.info(f"⏳ تعليق طلب LIMIT بسعر {order.price}")
+            logger.info(f"⏳ تعليق طلب LIMIT بسعر {order.price}")
 
-    async def _execute_market_order(self, order: LocalOrder) -> None:
+    async def _execute_market_order(self, order: LocalOrder, stop_loss: float = None, take_profit: float = None) -> None:
         """تنفيذ أمر بسعر السوق الحالي."""
         current_price = self.current_prices.get(order.symbol)
         if not current_price:
-            self.logger.warn(f"⚠️ السعر غير متوفر لـ {order.symbol}، سيتم المحاولة عند التحديث القادم.")
+            logger.warn(f"⚠️ السعر غير متوفر لـ {order.symbol}، سيتم المحاولة عند التحديث القادم.")
             self.orders.append(order) # نحتفظ به حتى يأتي السعر
             return
 
         order.price = current_price
-        await self._process_fill(order)
+        await self._process_fill(order, stop_loss, take_profit)
+
+    async def _check_stop_loss_take_profit(self, symbol: str, current_price: float) -> None:
+        """فحص SL/TP وإغلاق المراكز تلقائياً."""
+        if symbol not in self.position_stops or symbol not in self.positions:
+            return
+        
+        position_amount = self.positions.get(symbol, 0)
+        if position_amount == 0:
+            return
+        
+        stops = self.position_stops[symbol]
+        sl = stops.get('stop_loss')
+        tp = stops.get('take_profit')
+        
+        should_close = False
+        reason = ""
+        
+        # فحص Stop Loss
+        if sl and current_price <= sl:
+            should_close = True
+            reason = f"Stop Loss triggered @ {current_price} (SL: {sl})"
+        
+        # فحص Take Profit
+        elif tp and current_price >= tp:
+            should_close = True
+            reason = f"Take Profit triggered @ {current_price} (TP: {tp})"
+        
+        if should_close:
+            # إنشاء أمر إغلاق تلقائي
+            self.order_counter += 1
+            close_order = LocalOrder(
+                order_id=f"SOV-{self.order_counter}-AUTO",
+                symbol=symbol,
+                side="SELL",  # إغلاق المركز
+                order_type="MARKET",
+                price=current_price,
+                amount=abs(position_amount)
+            )
+            
+            logger.info(f"🎯 {reason}")
+            await self._process_fill(close_order)
 
     async def _match_orders(self, symbol: str, current_price: float) -> None:
         """مطابقة طلبات LIMIT المعلقة مع السعر الجديد."""
@@ -221,11 +433,14 @@ class SovereignExchange(BaseAgent):
                      self.orders.remove(order)
 
     def get_total_equity(self) -> float:
-        """حساب إجمالي حقوق الملكية (الرصيد + قيمة المراكز المفتوحة)."""
+        """حساب إجمالي حقوق الملكية (الرصيد + الأرباح/الخسائر غير المحققة)."""
         equity = self.balances.get("USDT", 0.0)
         for symbol, amount in self.positions.items():
             price = self.current_prices.get(symbol, 0.0)
-            equity += amount * price
+            entry_price = self.entry_prices.get(symbol, 0.0)
+            # UnPnL = (CurrentPrice - EntryPrice) * Amount (Works for both LONG (+) and SHORT (-))
+            unpnl = (price - entry_price) * amount
+            equity += unpnl
         return equity
 
     def generate_detailed_report(self) -> Dict[str, Any]:
@@ -246,48 +461,119 @@ class SovereignExchange(BaseAgent):
             "remaining_usdt": self.balances.get("USDT", 0.0)
         }
 
-    async def _process_fill(self, order: LocalOrder) -> None:
+    async def _process_fill(self, order: LocalOrder, stop_loss: float = None, take_profit: float = None) -> None:
         """إتمام عملية البيع والشراء وتحديث الأرصدة وقاعدة البيانات."""
-        cost = order.price * order.amount
+        # تطبيق Slippage على أوامر MARKET
+        execution_price = order.price
+        if order.order_type == "MARKET" and self.slippage_enabled:
+            slippage = random.uniform(-self.slippage_range, self.slippage_range)
+            execution_price = order.price * (1 + slippage)
+            if slippage != 0:
+                logger.debug(f"📊 Slippage: {slippage*100:.3f}% | Price: {order.price:.2f} → {execution_price:.2f}")
+        
+        cost = execution_price * order.amount
+        fee = cost * self.fee_rate  # حساب الرسوم
         
         if order.side == "BUY":
-            if self.balances.get("USDT", 0) >= cost:
-                self.balances["USDT"] -= cost
-                self.positions[order.symbol] = self.positions.get(order.symbol, 0) + order.amount
+            total_cost = cost + fee
+            buying_power = self.balances.get("USDT", 0) * self.leverage
+            
+            if buying_power >= total_cost:
+                # Futures Logic: Deduct fees only, margin is tracked via positions
+                self.balances["USDT"] -= fee
                 
-                # حفظ التغييرات
+                # Update Average Entry Price
+                current_amount = self.positions.get(order.symbol, 0)
+                if current_amount > 0:
+                    old_cost = current_amount * self.entry_prices.get(order.symbol, 0)
+                    new_cost = order.amount * execution_price
+                    self.entry_prices[order.symbol] = (old_cost + new_cost) / (current_amount + order.amount)
+                elif current_amount < 0:
+                    # Closing/Reducing a SHORT position
+                    realized_pnl = (self.entry_prices[order.symbol] - execution_price) * min(order.amount, abs(current_amount))
+                    self.balances["USDT"] += realized_pnl
+                    # Update position logic remains below
+                    self.entry_prices[order.symbol] = execution_price if (order.amount > abs(current_amount)) else self.entry_prices[order.symbol]
+                else:
+                    self.entry_prices[order.symbol] = execution_price
+
+                self.positions[order.symbol] = current_amount + order.amount
+                
+                # Persist changes
                 self._persist_balance("USDT", self.balances["USDT"])
-                self._persist_position(order.symbol, self.positions[order.symbol])
+                self._persist_position(order.symbol, self.positions[order.symbol], self.entry_prices[order.symbol], stop_loss, take_profit)
                 
                 order.status = "FILLED"
+                order.price = execution_price
+                order.pnl = 0
                 self._persist_order(order)
                 
-                self.logger.info(f"✅ تم تنفيذ الشراء: {order.amount} {order.symbol} @ {order.price}")
+                logger.info(f"✅ Executed BUY: {order.amount} {order.symbol} @ {execution_price:.2f} | Fee: {fee:.2f} USDT")
             else:
-                self.logger.error("❌ فشل التنفيذ: رصيد غير كافٍ")
+                logger.error("❌ Execution Failed: Insufficient Buying Power")
                 order.status = "REJECTED"
                 self._persist_order(order)
         
         elif order.side == "SELL":
-            if self.positions.get(order.symbol, 0) >= order.amount:
-                current_pos = self.positions[order.symbol]
-                new_pos = current_pos - order.amount
-                
-                self.balances["USDT"] += cost
-                self.positions[order.symbol] = new_pos
-                
-                # حفظ التغييرات
-                self._persist_balance("USDT", self.balances["USDT"])
-                self._persist_position(order.symbol, new_pos)
-                
-                order.status = "FILLED"
-                self._persist_order(order)
-                
-                self.logger.info(f"✅ تم تنفيذ البيع: {order.amount} {order.symbol} @ {order.price}")
+            current_amount = self.positions.get(order.symbol, 0)
+            fee = (execution_price * order.amount) * self.fee_rate
+            
+            # If closing/reducing a LONG position
+            if current_amount > 0:
+                entry_price = self.entry_prices.get(order.symbol, 0)
+                realized_pnl = (execution_price - entry_price) * min(order.amount, current_amount)
+                self.balances["USDT"] += realized_pnl - fee
+                self.positions[order.symbol] = current_amount - order.amount
+                if self.positions[order.symbol] <= 0: self.entry_prices[order.symbol] = 0
+                logger.info(f"✅ Executed SELL (Close/Reduce Long): {order.amount} {order.symbol} @ {execution_price:.2f} | PNL: {realized_pnl:+.2f}")
             else:
-                self.logger.error("❌ فشل التنفيذ: لا توجد مراكز كافية للبيع")
+                # Opening or adding to a SHORT position
+                self.balances["USDT"] -= fee
+                self.positions[order.symbol] = current_amount - order.amount
+                # Update entry price for short
+                if current_amount < 0:
+                    old_cost = abs(current_amount) * self.entry_prices.get(order.symbol, 0)
+                    new_cost = order.amount * execution_price
+                    self.entry_prices[order.symbol] = (old_cost + new_cost) / (abs(current_amount) + order.amount)
+                else:
+                    self.entry_prices[order.symbol] = execution_price
+                logger.info(f"✅ Executed SELL (Open/Add Short): {order.amount} {order.symbol} @ {execution_price:.2f}")
+
+            self._persist_balance("USDT", self.balances["USDT"])
+            self._persist_position(order.symbol, self.positions[order.symbol], self.entry_prices.get(order.symbol, 0))
+            order.status = "FILLED"
+            self._persist_order(order)
+
+        elif order.side == "EXIT":
+            # Sovereign Unified Exit
+            current_amount = self.positions.get(order.symbol, 0)
+            entry_price = self.entry_prices.get(order.symbol, 0)
+            
+            if abs(current_amount) < 1e-10:
+                logger.error(f"❌ EXIT Failed: No position for {order.symbol}")
                 order.status = "REJECTED"
                 self._persist_order(order)
+                return
+
+            # Calc PnL
+            if current_amount > 0: # LONG
+                realized_pnl = (execution_price - entry_price) * current_amount
+            else: # SHORT
+                realized_pnl = (entry_price - execution_price) * abs(current_amount)
+
+            self.balances["USDT"] += realized_pnl - fee
+            self.positions[order.symbol] = 0
+            self.entry_prices[order.symbol] = 0
+            
+            self._persist_balance("USDT", self.balances["USDT"])
+            self._persist_position(order.symbol, 0, 0)
+            
+            order.status = "FILLED"
+            order.price = execution_price
+            order.pnl = realized_pnl
+            self._persist_order(order)
+            
+            logger.info(f"🏁 EXIT Successful: {order.symbol} | PNL: {realized_pnl:+.2f} USDT")
 
         # إرسال تأكيد التنفيذ عبر الناقل مع تحديث حقوق الملكية
         await self.emit("trade.order_status", {
@@ -297,11 +583,12 @@ class SovereignExchange(BaseAgent):
             "side": order.side,
             "price": order.price,
             "amount": order.amount,
+            "pnl": getattr(order, 'pnl', 0),
             "balances": self.balances,
             "positions": self.positions,
             "total_equity": self.get_total_equity()
         })
-        print("balance sexy", self.balances, self.positions)
+        print(" balance sexy", self.balances, self.positions)
         # بث تحديث الرصيد والصفقات للواجهة (Canvas)
         await self._emit_balance()
 
@@ -310,10 +597,8 @@ class SovereignExchange(BaseAgent):
         total_balance = self.balances.get("USDT", 0.0)
         # عدد الصفقات المفتوحة (المراكز التي تحتوي على قيم غير صفرية)
         active_trades = len([s for s, a in self.positions.items() if abs(a) > 1e-10])
-        print("balance_update sexy", total_balance, active_trades)
         await self.emit("exchange.balance_update", {
             "balance": total_balance,
             "position_count": active_trades,
             "timestamp": datetime.now().isoformat()
         })
-

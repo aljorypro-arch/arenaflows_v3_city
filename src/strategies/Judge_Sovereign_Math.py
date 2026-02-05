@@ -2,7 +2,8 @@
 import sys
 import os
 import math
-from datetime import datetime
+import uuid
+from datetime import datetime as dt, timedelta
 import pandas as pd
 import numpy as np
 
@@ -103,7 +104,18 @@ class Judge_Sovereign_Math(Judge_Sovereign_V3):
         Accepts my_pos for Position Awareness and Exit Strategy.
         Uses local dataframe and wave analyzer.
         """
+        # Get current price first for entry_price
+        df = self.get_df()
+        current_price = df['close'].iloc[-1] if df is not None and not df.empty else 0.0
+        
+        # Generate unique verdict ID (inspired by trace_id from the first city)
+        verdict_id = str(uuid.uuid4())
+        
         verdict = {
+            'verdict_id': verdict_id,  # Unique identifier for this verdict
+            'timestamp': dt.now().isoformat(),  # ISO format timestamp
+            'signature': self.name,  # Judge's signature
+            'entry_price': current_price,  # Proposed entry price
             'direction': 'WAIT',
             'confidence': 0,
             'comment': 'Monitoring...',
@@ -112,15 +124,24 @@ class Judge_Sovereign_Math(Judge_Sovereign_V3):
         }
 
         try:
+            # 1. FETCH DATA & WAVES
+            if df is None:
+                df = self.get_df()
+                
+            if df is None or df.empty or len(df) < 50: 
+                return await self.can_i_vote({'direction': 'WAIT', 'confidence': 0.0, 'comment': 'Not enough data'}, symbol)
+
             # 🕒 CHRONOS GATE V3 (TIME SOVEREIGNTY)
-            # We check time strictly. 
-            # If CLOSED: Only EXIT logic is allowed. New entries (LONG/SHORT) are blocked.
-            chronos_status = self.chronos.check_access()
+            # We check time strictly using simulation time.
+            last_ts = df.index[-1] if hasattr(df, 'index') and isinstance(df.index, pd.DatetimeIndex) else df['timestamp'].iloc[-1]
+            sim_time = pd.to_datetime(last_ts)
+            chronos_status = self.chronos.check_access(sim_time)
             is_closed = chronos_status['status'] == "CLOSED"
             
-            # 1. FETCH DATA & WAVES
-            df = self.get_df()
-            if df is None or df.empty or len(df) < 50: 
+            self.logger.info(f"DEBUG: Sim Time: {sim_time} | Status: {chronos_status['status']}")
+            
+            if is_closed:
+                verdict['comment'] = f"🕒 CHRONOS LOCKED: {chronos_status['reason']}"
                 return verdict
 
             waves = self.wave_reader.analyze_structure_v2(df)
@@ -153,18 +174,20 @@ class Judge_Sovereign_Math(Judge_Sovereign_V3):
 
             # 3. POSITION AWARENESS (EXIT LOGIC)
             pnl = 0.0
+            in_position = False
             if my_pos and my_pos.get('side'):
                 side = my_pos['side'].upper()
                 pnl = my_pos.get('percentage', 0.0)
+                in_position = True
                 self.logger.info(f"🔎 AWARE: Monitoring Open {side} Position | Current PNL: {pnl:.2f}%")
                 
                 # Check for EXIT conditions based on Math exhaustion
                 is_long_pos = side in ['LONG', 'BUY']
                 is_short_pos = side in ['SHORT', 'SELL']
                 
-                if (is_long_pos or is_short_pos) and pnl > 0.2 and ratio_vel < 0.20:
+                if (is_long_pos or is_short_pos) and pnl > 2.0 and ratio_vel < 0.20:
                     verdict['direction'] = 'EXIT'
-                    verdict['comment'] = f"💰 MATH EXIT ({side}): Profit {pnl:.2f}% | Velocity Crash(R={ratio_vel:.2f})"
+                    verdict['comment'] = f"💰 MATH EXIT ({side}): Profit {pnl:.2f}% | Velocity Crash (R={ratio_vel:.2f}) - Taking profit now"
                     verdict['confidence'] = 100.0
                     return verdict
 
@@ -176,31 +199,84 @@ class Judge_Sovereign_Math(Judge_Sovereign_V3):
             is_up = w_weak_impulse.price_end > w_weak_impulse.price_start
             last_wave_type = 'UP' if is_up else 'DOWN'
 
-            # Reversal logic detection
-            is_reversing_down = (last_wave_type == 'UP' and current_price < w_weak_impulse.price_peak)
-            is_reversing_up   = (last_wave_type == 'DOWN' and current_price > w_weak_impulse.price_peak)
+            # ✅ IMPROVEMENT: Safety check for price_peak
+            # Some waves might not have price_peak attribute
+            has_peak = hasattr(w_weak_impulse, 'price_peak') and w_weak_impulse.price_peak is not None
+            
+            if not has_peak:
+                # Fallback: use price_end as reference point
+                peak_price = w_weak_impulse.price_end
+            else:
+                peak_price = w_weak_impulse.price_peak
+
+            # Reversal logic detection (ORIGINAL LOGIC - NO CHANGE)
+            is_reversing_down = (last_wave_type == 'UP' and current_price < peak_price)
+            is_reversing_up   = (last_wave_type == 'DOWN' and current_price > peak_price)
             
             # 5. ENTRY LOGIC (TANAQOD + VELOCITY)
             if is_closed:
                 # If session is closed, we don't even check for entries
                 verdict['comment'] += f" | 🕒 CHRONOS LOCKED: {chronos_status['reason']}"
                 return verdict
-
-            composite_weakness = (ratio_wetra < 0.90) or (ratio_vel < 0.90)
+            # 2. ANALYSIS LOGIC
+            # Composite weakness is our key gate
+            # Increased sensitivity: 1.1 instead of 0.9
+            composite_weakness = (ratio_wetra < 1.1) or (ratio_vel < 1.1) 
+            # We allow bypassing trend filter because this is a reversal strategy
+            verdict['bypass_trend_filter'] = True
             
-            # Bearish Contradiction (Short)
+            # ✅ COMPLETE POSITION AWARENESS: Handle all in-position scenarios
+            if in_position:
+                is_long_pos = side in ['LONG', 'BUY']
+                is_short_pos = side in ['SHORT', 'SELL']
+                
+                # Check if entry conditions still apply
+                conditions_still_valid = False
+                if is_long_pos and last_wave_type == 'DOWN' and is_reversing_up and composite_weakness:
+                    conditions_still_valid = True
+                elif is_short_pos and last_wave_type == 'UP' and is_reversing_down and composite_weakness:
+                    conditions_still_valid = True
+                
+                # Scenario 1: Profitable trade (> 3%) with valid conditions → SMART HOLD
+                if pnl > 3.0 and conditions_still_valid:
+                    verdict['direction'] = 'WAIT'
+                    verdict['comment'] = f"💎 SMART HOLD: In profitable {side} +{pnl:.2f}% | Current setup confirms my entry was correct - staying positioned"
+                    verdict['confidence'] = 100.0
+                    self.logger.info(f"💎 HOLD CONFIRMED: {side} +{pnl:.2f}% with valid conditions (Wetra:{ratio_wetra:.2f}, Vel:{ratio_vel:.2f}) - opportunity reinforces my position")
+                    return verdict
+                
+                # Scenario 2: Good profit (> 2%) but velocity crashed → EXIT
+                elif pnl > 2.0 and ratio_vel < 0.20:
+                    verdict['direction'] = 'EXIT'
+                    verdict['comment'] = f"💰 MATH EXIT ({side}): Profit {pnl:.2f}% | Velocity Crash (R={ratio_vel:.2f}) - Taking profit now"
+                    verdict['confidence'] = 100.0
+                    self.logger.info(f"💰 EXIT TRIGGERED: {side} +{pnl:.2f}% with velocity crash - securing profit")
+                    return verdict
+                
+                # Scenario 3: In position but conditions don't warrant HOLD/EXIT → WAIT (monitor)
+                else:
+                    verdict['direction'] = 'WAIT'
+                    verdict['comment'] = f"👁️ Monitoring {side} position | PNL: {pnl:+.2f}% | Wetra:{ratio_wetra:.2f}, Vel:{ratio_vel:.2f}"
+                    verdict['confidence'] = 50.0
+                    self.logger.info(f"👁️ MONITORING: {side} position at {pnl:+.2f}% - waiting for HOLD/EXIT conditions")
+                    return verdict
+            
+            # Bearish Contradiction (Short) - ORIGINAL LOGIC
             if last_wave_type == 'UP' and is_reversing_down and composite_weakness:
                  verdict['direction'] = 'SHORT'
                  verdict['comment'] = f"📉 MATH SHORT: Wetra(R={ratio_wetra:.2f}), Vel(R={ratio_vel:.2f})"
-                 verdict['stop_loss'] = w_weak_impulse.price_peak 
+                 verdict['stop_loss'] = peak_price  # Using safe peak_price
                  verdict['confidence'] = 98.0
 
-            # Bullish Contradiction (Long)
+            # Bullish Contradiction (Long) - ORIGINAL LOGIC
             elif last_wave_type == 'DOWN' and is_reversing_up and composite_weakness:
                  verdict['direction'] = 'LONG'
-                 verdict['comment'] = f"🚀 MATH LONG: Wetra(R={ratio_wetra:.2f}), Vel(R={ratio_vel:.2f})"
-                 verdict['stop_loss'] = w_weak_impulse.price_peak
+                 verdict['comment'] = f"🚀 MATH LONG: Wetra(R={ratio_wetra:.2f}), Vel(R={ratio_vel:.2f}) | Bypass: OK"
+                 verdict['stop_loss'] = peak_price  # Using safe peak_price
                  verdict['confidence'] = 98.0
+            
+            # If no entry signal and in position with profit < 3%, default is WAIT
+            # Note: If too many WAIT verdicts, Truth Layer will provide detailed analysis
             
             # Data for UI/Logs
             verdict['math_data'] = {

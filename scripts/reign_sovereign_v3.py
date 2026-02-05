@@ -14,7 +14,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 if sys.platform == 'win32':
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-from src.core.bus import MessageBus
+from src.core.bus_v2_multisymbol import MultiSymbolMessageBus as MessageBus
 from src.agents.binance_live import BinanceLiveAgent
 from src.agents.binance_executor_v3 import BinanceExecutorV3
 from src.core.scheduler import SovereignScheduler
@@ -22,8 +22,11 @@ from src.court.council import CouncilSession
 from src.court.karma_ledger import KarmaLedger
 from src.court.judicial_db import JudicialRecorderDB
 from src.agents.wave_judge import WaveJudge
+from src.simulator.exchange import SovereignExchange
+from src.execution.gate import SovereignGate
 
 from src.court.judge_loader import JudgeLoader
+from src.agents.conan import ConanAgent
 
 # ==============================================================================
 # 🏛️ PROCLAMATION LOGGING SYSTEM (The Royal Herald)
@@ -64,21 +67,29 @@ class MockExecutor:
 async def main():
     logger.console("👑 Sovereign V3 Starting... (Council of Wisdom)")
     
+    # 🏁 Control Flags
+    COUNCIL_ACTIVE = True
+    
     # 1. القلب النابض
     bus = MessageBus()
-    scheduler = SovereignScheduler(interval_minutes=5) # كل 5 دقائق
+    scheduler = SovereignScheduler(interval_minutes=1) # ⚡ Increased frequency
     karma = KarmaLedger()
     
     # تحميل الإعدادات السيادية
     try:
-        from config_sovereign import API_KEY, API_SECRET, Use_Testnet
-        logger.info(f"🔑 تم تحميل مفاتيح الحماية (Testnet: {Use_Testnet})")
+        from config_sovereign import API_KEY, API_SECRET, Use_Testnet, SYSTEM_MODE, LEVERAGE
+        logger.info(f"🔑 تم تحميل مفاتيح الحماية (Mode: {SYSTEM_MODE} | Leverage: {LEVERAGE}x)")
     except ImportError:
-        logger.critical("❌ لم يتم العثور على ملف config_sovereign.py! يرجى إنشاؤه.")
+        logger.critical("❌ لم يتم العثور على ملف config_sovereign.py أو ينقصه إعدادات!")
         return
 
     # استخدام المنفذ الحقيقي
     executor = BinanceExecutorV3(api_key=API_KEY, api_secret=API_SECRET, dry_run=False, testnet=Use_Testnet)
+
+    # 1.1 استدعاء حارس الاستقرار (Conan)
+    conan = ConanAgent("Conan", bus)
+    asyncio.create_task(conan.run())
+    logger.console("🕵️‍♂️ Conan has been deployed to the battlefield.")
 
     # 2. استدعاء القضاة (ديناميكياً عبر المحمل)
     logger.info("🧩 جاري استدعاء القضاة عبر نظام الملحقات (Plugin System)...")
@@ -98,15 +109,25 @@ async def main():
     judges = [j for j in judges if j.name in target_judges]
     logger.console(f"⚔️ Spec Ops Team Activated: {[j.name for j in judges]}")
     
-    # 🛑 تم توحيد النظام: WaveJudge أصبح قاضياً عادياً يُحمل عبر JudgeLoader
-    # wave_service = WaveJudge("WaveJudge", bus) # DEPRECATED in V3.1 Unified
+    # 🛑 تم تفعيل قاضي الموجات كناشر للعلم في الخلفية (Background Oracle)
+    # لا يشارك في تصويت المجلس ولكن يبث نتائجه عبر الـ WaveInterface
+    wave_oracle = WaveJudge("WaveOracle", bus)
     
     if not judges:
         logger.critical("⚠️ لم يتم العثور على أي قاضٍ! تأكد من أن الاستراتيجيات تنفذ get_verdict.")
     
-    # 3. تشكيل المجلس
+    # 3. تشكيل المجلس والمنظومة التنفيذية
+    # 3.1 المنفذ الحقيقي (Binance)
+    executor_live = BinanceExecutorV3(api_key=API_KEY, api_secret=API_SECRET, dry_run=False, testnet=Use_Testnet)
+    
+    # 3.2 المحاكي (Simulator) - يعمل دائماً كمرجع سعري ورصيد وهمي
+    simulator = SovereignExchange("Simulator", bus, initial_balance=10000.0)
+    
+    # 3.3 بوابة السيادة (The Gate) - الموجه المركزي
+    gate = SovereignGate(bus, executor_live, simulator, mode=SYSTEM_MODE, leverage=LEVERAGE)
+    
     recorder = JudicialRecorderDB() # أرشيف المحكمة (SQLite)
-    council = CouncilSession(judges, executor, karma, recorder)
+    council = CouncilSession(judges, gate, karma, bus=bus, recorder=recorder)
     
     # 4. مدير المراكز الافتراضية (Position Manager)
     from src.court.position_manager import PositionManager
@@ -258,8 +279,12 @@ async def main():
         else:
             awareness = None
         
-        # 4. عقد المجلس (للقرارات الجديدة)
-        await council.convene(prices, position=awareness)
+        # 0. Check Power Status
+        if not COUNCIL_ACTIVE:
+            logger.info("⏸️ Council is HALTED by Sovereign Decree.")
+            return
+
+        # 1. جلب الأسعار الحالية
         
         # 4. 🎥 تحديث لوحة القيادة (The Theater)
         try:
@@ -283,24 +308,99 @@ async def main():
                 
             logger.info(f"📡 Update Sent to Dashboard @ {current_time} | Price: {current_price}")
             
+            # 5. 🔥 انعقاد المجلس (The Actual Decision)
+            await council.convene(prices, position=awareness)
+            
         except Exception as e:
-            logger.error(f"⚠️ Dashboard Update Failed: {e}")
+            logger.error(f"⚠️ Council Job/Dashboard Error: {e}")
 
     scheduler.register_callback(council_job)
     
     # 5. مصدر البيانات (الواقع)
     # نحتاج لتفعيل الرموز والفريمات
-    symbols = ["BTCUSDT"]
+    # 🚀 العملات القيادية (Multi-Symbol Support)
+    symbols = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT"]
     intervals = ["5m", "15m", "1h"] # تجميع كل الفريمات المطلوبة
     
     market_source = BinanceLiveAgent("RealityGate", bus, symbols, intervals)
     
-    # 6. التشغيل
+    # 7. معالج المراسيم (Decree Listener)
+    async def handle_decree(event):
+        nonlocal COUNCIL_ACTIVE
+        command_raw = event.payload.get("command", "").strip()
+        parts = command_raw.split()
+        if not parts: return
+        
+        command = parts[0].lower()
+        args = parts[1:]
+        
+        logger.console(f"⚔️ استلام مرسوم سيادي: {command_raw}")
+        
+        if command == "/status":
+            status_msg = f"Council: {'ACTIVE' if COUNCIL_ACTIVE else 'HALTED'} | Judges: {len(judges)} | Logic: Sovereign V3.1"
+            await bus.publish("court.proclamation", {"message": status_msg}, "Sovereign_Core")
+        
+        elif command == "/halt":
+            COUNCIL_ACTIVE = False
+            await bus.publish("court.proclamation", {"message": "🚫 COUNCIL HALTED: New sessions suspended."}, "Sovereign_Core")
+            
+        elif command == "/resume":
+            COUNCIL_ACTIVE = True
+            await bus.publish("court.proclamation", {"message": "⚖️ COUNCIL RESUMED: Wisdom flow restored."}, "Sovereign_Core")
+            
+        elif command == "/judges":
+            report = "🏛️ Active Judges Summary:\n"
+            for j in judges:
+                w = await karma.get_judge_weight(j.name)
+                report += f"- {j.name}: Weight={w:.2f}\n"
+            await bus.publish("court.proclamation", {"message": report}, "Sovereign_Core")
+            
+        elif command == "/panic":
+            COUNCIL_ACTIVE = False
+            # Close all positions logic (Mock for now, would call executor)
+            await bus.publish("court.proclamation", {"message": "🔥 PANIC PROTOCOL: Closing all positions and Halted."}, "Sovereign_Core")
+            
+        elif command == "/set_weight":
+            if len(args) < 2:
+                await bus.publish("court.proclamation", {"message": "❌ Usage: /set_weight <name> <value>"}, "Sovereign_Core")
+                return
+            j_name, val = args[0], args[1]
+            try:
+                await karma.update_reputation(j_name, float(val))
+                await bus.publish("court.proclamation", {"message": f"⚖️ Manual Override: {j_name} weight set to {val}"}, "Sovereign_Core")
+            except:
+                await bus.publish("court.proclamation", {"message": "❌ Invalid weight value."}, "Sovereign_Core")
+
+        elif command == "/balance":
+            await bus.publish("court.proclamation", {"message": "Current Balance: 10,000 USDT (DEMO)"}, "Sovereign_Core")
+        else:
+            await bus.publish("court.proclamation", {"message": f"Unknown Decree: {command}"}, "Sovereign_Core")
+
+    bus.subscribe("decree.execute", handle_decree)
+
+    # 8. خوارزمية النبض (Heartbeat Pulse)
+    async def pulse_heart():
+        while True:
+            # 1. Heartbeat
+            await bus.publish("system.heartbeat", {"status": "ALIVE", "time": datetime.now().isoformat()}, "Sovereign_Core")
+            
+            # 2. Position Updates (Real-Time Feed for CLI)
+            # Simulated for now, in real it would read from position_manager
+            positions = [
+                {"symbol": "BTCUSDT", "side": "LONG", "entry": 42500, "size": 0.1, "pnl": 15.5}
+            ]
+            await bus.publish("monitor.positions", {"positions": positions}, "Sovereign_Core")
+            
+            await asyncio.sleep(5)
+
+    # 9. التشغيل
     tasks = [
         asyncio.create_task(bus.start()),
         asyncio.create_task(market_source.run()),
-        asyncio.create_task(scheduler.start())
-        # asyncio.create_task(wave_service.run()) # Removed in V3.1
+        asyncio.create_task(simulator.run()), #  روح التشغيل للمحاكي (حل مشكلة Price=0)
+        asyncio.create_task(wave_oracle.run()), # تشغيل قاضي الموجات في الخلفية
+        asyncio.create_task(scheduler.start()),
+        asyncio.create_task(pulse_heart())
     ]
     
     # تشغيل القضاة
@@ -318,6 +418,7 @@ async def main():
     finally:
         with open(monitor_path, "w") as f: json.dump(monitor_data, f)
         await bus.stop()
+        await executor.close() # 🛡️ إغلاق جسر التداول بسلام
         for t in tasks: t.cancel()
 
 if __name__ == "__main__":

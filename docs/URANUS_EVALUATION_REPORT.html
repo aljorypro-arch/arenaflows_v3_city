@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير تقييم مكتبات واستراتيجيات Uranus - ArenaFlows</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e0e6ed;
+            line-height: 1.8;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            padding: 60px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(59, 130, 246, 0.3);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '⚔️';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            font-size: 200px;
+            opacity: 0.1;
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            color: #fbbf24;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .header .subtitle {
+            font-size: 1.4em;
+            color: #bfdbfe;
+            margin-bottom: 10px;
+        }
+
+        .header .meta {
+            font-size: 1em;
+            color: #93c5fd;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: rgba(30, 41, 59, 0.95);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 48px rgba(59, 130, 246, 0.2);
+        }
+
+        .section-title {
+            font-size: 2.2em;
+            color: #60a5fa;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .library-card {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-right: 5px solid;
+            transition: all 0.3s ease;
+        }
+
+        .library-card:hover {
+            transform: translateX(-8px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+        }
+
+        .lib-son {
+            border-right-color: #10b981;
+        }
+
+        .lib-v2 {
+            border-right-color: #3b82f6;
+        }
+
+        .lib-classic {
+            border-right-color: #8b5cf6;
+        }
+
+        .library-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .library-name {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .library-badge {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            border: 1px solid #3b82f6;
+        }
+
+        .content-block {
+            margin-bottom: 25px;
+        }
+
+        .content-block h4 {
+            color: #38bdf8;
+            font-size: 1.4em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .content-block p, .content-block ul {
+            color: #cbd5e1;
+            margin-right: 25px;
+        }
+
+        .content-block ul {
+            list-style: none;
+        }
+
+        .content-block li {
+            padding: 8px 0;
+            padding-right: 20px;
+            position: relative;
+        }
+
+        .content-block li::before {
+            content: '▸';
+            color: #3b82f6;
+            position: absolute;
+            right: 0;
+            font-weight: bold;
+        }
+
+        .strength-list li::before {
+            content: '✓';
+            color: #10b981;
+        }
+
+        .weakness-list li::before {
+            content: '✗';
+            color: #ef4444;
+        }
+
+        .code-block {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            color: #86efac;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+        }
+
+        .strategy-card {
+            background: linear-gradient(135deg, rgba(20, 30, 50, 0.95) 0%, rgba(30, 45, 70, 0.95) 100%);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-top: 4px solid;
+        }
+
+        .strat-knight {
+            border-top-color: #ef4444;
+        }
+
+        .strat-defender {
+            border-top-color: #3b82f6;
+        }
+
+        .strat-sniper {
+            border-top-color: #a855f7;
+        }
+
+        .strat-devourer {
+            border-top-color: #f59e0b;
+        }
+
+        .strat-monster {
+            border-top-color: #10b981;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 15px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            text-align: center;
+        }
+
+        .comparison-table th {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            font-weight: bold;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .icon {
+            font-size: 1.5em;
+            margin-left: 10px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, rgba(59, 130, 246, 0.2) 0%, rgba(147, 51, 234, 0.2) 100%);
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-size: 0.95em;
+            margin-top: 40px;
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            .library-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- الترويسة -->
+        <div class="header">
+            <h1>⚔️ تقرير التقييم السيادي الشامل</h1>
+            <div class="subtitle">مكتبات واستراتيجيات Uranus - التحليل الكامل</div>
+            <div class="meta">
+                📅 التاريخ: 2026-02-04 | 
+                🏛️ النظام: ArenaFlows v10.0 | 
+                👤 المقيّم: Antigravity Agent
+            </div>
+        </div>
+
+        <!-- المقدمة التنفيذية -->
+        <div class="section">
+            <h2 class="section-title"><span class="icon">📋</span>المقدمة التنفيذية</h2>
+            <p style="font-size: 1.15em; line-height: 1.9;">
+                هذا التقرير يقدم <span class="highlight">تحليلاً عميقاً وشاملاً</span> لمنظومة Uranus الاستراتيجية في ArenaFlows. تم تقييم <strong>6 مكتبات</strong> و<strong>6 استراتيجيات</strong> عبر مسارين مختلفين في المشروع. المنظومة تعتمد على <strong>SwingMACD</strong> وتنظريات <strong>Smart Money Concepts (SMC)</strong> بما في ذلك كشف BOS/MSS وتحديد Order Blocks وFair Value Gaps.
+            </p>
+            <p style="margin-top: 15px; font-size: 1.1em;">
+                <strong>🎯 الهدف:</strong> توفير رؤية واضحة عن قدرات كل مكتبة، نقاط قوتها، نقاط ضعفها، والاستخدامات الممكنة لها في التداول الحي.
+            </p>
+        </div>
+
+        <!-- القسم الأول: المكتبات -->
+        <div class="section">
+            <h2 class="section-title"><span class="icon">📚</span>القسم الأول: مكتبات Uranus</h2>
+
+            <!-- uranus_lib_son.py -->
+            <div class="library-card lib-son">
+                <div class="library-header">
+                    <div class="library-name">🏹 UranusLibrarySon</div>
+                    <div class="library-badge">الجيل المدمج</div>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚙️ المنطق الأساسي</h4>
+                    <p>
+                        مكتبة متخصصة تدمج منطق <strong>Uranus SMC</strong> مع ذكاء <strong>SwingMACD</strong>. تركز على:
+                    </p>
+                    <ul>
+                        <li>كشف H_swing و L_swing بناءً على مناطق MACD Histogram</li>
+                        <li>مراقبة MSS (Market Structure Shift) لمنطق الانقلاب/الخروج</li>
+                        <li>استخدام معيار "Monster Trigger" عند كسر H_swing للأعلى</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>🔍 المخرجات والإمكانيات</h4>
+                    <ul>
+                        <li><strong>process_data(df)</strong>: يعالج DataFrame ويعيد قائمة MarketStructureEvent</li>
+                        <li><strong>check_mss(df, side)</strong>: يفحص وجود MSS على 15م/5م للانقلاب</li>
+                        <li><strong>الأحداث المكتشفة:</strong> H_SWING_BREAK, BOS, MSS, SWEEP</li>
+                        <li><strong>التكامل:</strong> معايير MACD (fast=12, slow=26, signal=9)</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>💎 مثال الاستخدام</h4>
+                    <div class="code-block">
+<code>from src.domain.analysis.indicators.uranus_lib_son import UranusLibrarySon
+
+engine = UranusLibrarySon(fast=12, slow=26, signal=9)
+events = engine.process_data(df)
+
+for event in events:
+    if event.type == "H_SWING_BREAK":
+        print(f"🚀 Monster Trigger at {event.level}")
+        # منطق الدخول هنا
+        
+# فحص MSS للخروج
+if engine.check_mss(df, side="BUY"):
+    print("⚠️ Bearish MSS detected - Consider Exit/Flip")
+</code>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <h4>✅ نقاط القوة</h4>
+                    <ul class="strength-list">
+                        <li><strong>الدمج الذكي:</strong> يجمع بين SwingMACD و SMC في محرك واحد</li>
+                        <li><strong>البساطة:</strong> منطق واضح وسهل الصيانة (127 سطر فقط)</li>
+                        <li><strong>التخصص:</strong> مصمم خصيصاً لاستراتيجيات "الابن" (Son)</li>
+                        <li><strong>كشف MSS:</strong> يوفر آلية فحص انقلاب الهيكل للتحكم في الصفقات</li>
+                        <li><strong>كفاءة:</strong> يحدد الـ swings بناءً على zones بدلاً من الفحص الكامل</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚠️ نقاط الضعف</h4>
+                    <ul class="weakness-list">
+                        <li><strong>محدودية الأحداث:</strong> لا يكتشف Order Blocks أو FVG بشكل مباشر</li>
+                        <li><strong>Hardcoded Zones:</strong> منطق المناطق ليس قابلاً للتخصيص الكامل</li>
+                        <li><strong>تبسيط MSS:</strong> فحص MSS بسيط جداً (آخر 5 شموع فقط)</li>
+                        <li><strong>لا يوجد تاريخ:</strong> لا يحتفظ بتاريخ الأحداث لإعادة الاستخدام</li>
+                        <li><strong>عدم معالجة SWEEP:</strong> لا يكتشف السحوبات الوهمية بدقة</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- uranus_lib_v2.py (Pragmatic) -->
+            <div class="library-card lib-v2">
+                <div class="library-header">
+                    <div class="library-name">⚡ UranusLibrary V2</div>
+                    <div class="library-badge">النسخة العملية</div>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚙️ المنطق الأساسي</h4>
+                    <p>
+                        محرك الفيزياء لـ <strong>Candle Ring Theory (CRT)</strong>. يكتشف BOS/MSS, Order Blocks, وFVG بناءً على قواعد CRT الصارمة. النسخة "العملية" من Uranus.
+                    </p>
+                    <ul>
+                        <li>كشف Bill Williams Fractals (Swing Highs/Lows)</li>
+                        <li>تحليل كسر الهيكل (BOS/MSS) عند كسر السوينغات</li>
+                        <li>تحديد Order Blocks المسؤولة عن الحركة</li>
+                        <li>كشف Fair Value Gaps في عناقيد 3 شموع</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>🔍 المخرجات والإمكانيات</h4>
+                    <ul>
+                        <li><strong>process_candle(df, idx)</strong>: معالجة شمعة واحدة وإرجاع Findings جديدة</li>
+                        <li><strong>Swing Detection:</strong> طول قياسي = 3 (قابل للتعديل)</li>
+                        <li><strong>المخرجات:</strong> MarketStructureEvent (BOS/MSS/SWEEP) + Zone (OB/FVG/BREAKER)</li>
+                        <li><strong>Order Block Types:</strong> BULLISH (آخر شمعة حمراء) / BEARISH (آخر شمعة خضراء)</li>
+                        <li><strong>FVG Detection:</strong> Bull FVG (c2.low > c0.high) / Bear FVG (c2.high < c0.low)</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>💎 مثال الاستخدام</h4>
+                    <div class="code-block">
+<code>from src.domain.analysis.indicators.uranus_lib_v2 import UranusLibrary
+
+engine = UranusLibrary()
+
+# معالجة كل شمعة في Live/Backtest
+for idx in range(len(df)):
+    findings = engine.process_candle(df, idx)
+    
+    for item in findings:
+        if hasattr(item, 'type') and item.type == "MSS":
+            print(f"🔄 MSS Detected: {item.direction} at {item.level}")
+            # منطق انقلاب الاتجاه
+        
+        if hasattr(item, 'type') and item.type.value == "ORDER_BLOCK":
+            print(f"📦 OB Created: {item.subtype} | Range: {item.bottom}-{item.top}")
+            # منطق الدخول من OB
+</code>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <h4>✅ نقاط القوة</h4>
+                    <ul class="strength-list">
+                        <li><strong>شاملة:</strong> تكتشف Swings, BOS/MSS, OB, FVG في محرك واحد</li>
+                        <li><strong>دقة كشف OB:</strong> منطق قوي لتحديد الشمعة المسؤولة عن الحركة</li>
+                        <li><strong>هيكلة البيانات:</strong> استخدام Dataclasses وEnums للوضوح والأمان</li>
+                        <li><strong>معالجة Live:</strong> تدعم معالجة شمعة واحدة في الوقت الفعلي</li>
+                        <li><strong>قابلية التوسع:</strong> يمكن إضافة أنواع Zones جديدة بسهولة</li>
+                        <li><strong>تأكيد الأحداث:</strong> تميز بين Body Close وWick Break</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚠️ نقاط الضعف</h4>
+                    <ul class="weakness-list">
+                        <li><strong>التأخير:</strong> كشف Swing يتأخر بـ swing_len شموع (3 شموع)</li>
+                        <li><strong>عدم فحص التخفيف:</strong> لا تفحص ما إذا تم تخفيف الـ OB/FVG تلقائياً</li>
+                        <li><strong>بساطة SWEEP:</strong> لا يحتوي على منطق معقد للسحوبات الوهمية</li>
+                        <li><strong>_identify_zones غير مكتمل:</strong> في V1 Classic تُترك فارغة</li>
+                        <li><strong>استهلاك الذاكرة:</strong> يحتفظ بجميع Swings والZones دون تنظيف</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- uranus_lib.py (Classic V1) -->
+            <div class="library-card lib-classic">
+                <div class="library-header">
+                    <div class="library-name">👑 UranusLibrary Classic</div>
+                    <div class="library-badge">الإصدار الأكاديمي</div>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚙️ المنطق الأساسي</h4>
+                    <p>
+                        التطبيق الأكاديمي الصارم لـ <strong>Candle Ring Theory V1</strong>. يركز على الكشف الدقيق للهياكل السوقية.
+                    </p>
+                    <ul>
+                        <li>كشف Bill Williams Fractals بطول swing_len = 5 (افتراضي)</li>
+                        <li>تمييز صارم: Body Break = BOS/MSS, Wick Break = SWEEP</li>
+                        <li>منطق Zones (OB/FVG) لكنه مبسط/غير مكتمل في هذه النسخة</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>🔍 المخرجات والإمكانيات</h4>
+                    <ul>
+                        <li><strong>process_candle(df, idx)</strong>: معالجة شمعة واحدة</li>
+                        <li><strong>swing_len قابل للتخصيص:</strong> افتراضياً 5 (أكثر صرامة من V2)</li>
+                        <li><strong>كشف SWEEP:</strong> عندما يكسر Wick ولكن يغلق داخل النطاق (Turtle Soup)</li>
+                        <li><strong>المخرجات:</strong> MarketStructureEvent + Zone (لكن _identify_zones فارغة)</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>💎 مثال الاستخدام</h4>
+                    <div class="code-block">
+<code>from src.domain.analysis.indicators.uranus_lib import UranusLibrary
+
+engine = UranusLibrary(swing_len=5)
+
+for idx in range(len(df)):
+    findings = engine.process_candle(df, idx)
+    
+    for item in findings:
+        if hasattr(item, 'type') and item.type == "SWEEP":
+            print(f"🌊 Liquidity Sweep at {item.level} - {item.direction}")
+            # منطق Turtle Soup / Reversal Setup
+        
+        if hasattr(item, 'type') and item.type == "MSS" and item.is_confirmed:
+            print(f"🔄 Confirmed MSS: {item.direction}")
+            # منطق انقلاب الاتجاه الرئيسي
+</code>
+                    </div>
+                </div>
+
+                <div class="content-block">
+                    <h4>✅ نقاط القوة</h4>
+                    <ul class="strength-list">
+                        <li><strong>صرامة أكاديمية:</strong> تطبيق دقيق لنظرية CRT الأصلية</li>
+                        <li><strong>كشف SWEEP متقدم:</strong> تميز بين Body/Wick breaks بدقة</li>
+                        <li><strong>قابلية التخصيص:</strong> swing_len قابل للتعديل حسب الحاجة</li>
+                        <li><strong>بساطة الكود:</strong> 186 سطر فقط، سهل الفهم والصيانة</li>
+                        <li><strong>أساس متين:</strong> يمكن البناء عليه لإضافة ميزات أكثر</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚠️ نقاط الضعف</h4>
+                    <ul class="weakness-list">
+                        <li><strong>غير مكتملة:</strong> _identify_zones تحتوي على pass فقط</li>
+                        <li><strong>التأخير الأكبر:</strong> swing_len=5 يعني تأخير 5 شموع لتأكيد Swing</li>
+                        <li><strong>لا Order Blocks:</strong> لا تنفيذ فعلي لكشف OB/FVG</li>
+                        <li><strong>محدودية الاستخدام:</strong> تصلح للبحث أكثر من التداول الحي</li>
+                        <li><strong>عدم وجود تحسينات:</strong> نسخة V1 الأصلية دون تحديثات</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- جدول المقارنة -->
+            <div style="margin-top: 40px;">
+                <h3 style="color: #60a5fa; font-size: 1.8em; margin-bottom: 20px;">📊 جدول المقارنة السريعة</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>الميزة</th>
+                            <th>LibrarySon</th>
+                            <th>Library V2</th>
+                            <th>Library Classic</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>MACD Integration</strong></td>
+                            <td>✅ نعم</td>
+                            <td>❌ لا</td>
+                            <td>❌ لا</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Order Blocks</strong></td>
+                            <td>❌ لا</td>
+                            <td>✅ نعم</td>
+                            <td>⚠️ جزئي</td>
+                        </tr>
+                        <tr>
+                            <td><strong>FVG Detection</strong></td>
+                            <td>❌ لا</td>
+                            <td>✅ نعم</td>
+                            <td>⚠️ جزئي</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MSS Check</strong></td>
+                            <td>✅ نعم</td>
+                            <td>✅ نعم</td>
+                            <td>✅ نعم</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SWEEP Detection</strong></td>
+                            <td>⚠️ بسيط</td>
+                            <td>✅ متوسط</td>
+                            <td>✅ متقدم</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Live Trading</strong></td>
+                            <td>✅ ممتاز</td>
+                            <td>✅ ممتاز</td>
+                            <td>⚠️ مقبول</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Swing Length</strong></td>
+                            <td>ديناميكي (Zone)</td>
+                            <td>3 (عملي)</td>
+                            <td>5 (صارم)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>عدد الأسطر</strong></td>
+                            <td>127</td>
+                            <td>260</td>
+                            <td>186</td>
+                        </tr>
+                        <tr>
+                            <td><strong>الاستخدام الأمثل</strong></td>
+                            <td>استراتيجيات MACD</td>
+                            <td>استراتيجيات SMC</td>
+                            <td>البحث الأكاديمي</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- القسم الثاني: الاستراتيجيات -->
+        <div class="section">
+            <h2 class="section-title"><span class="icon">⚔️</span>القسم الثاني: استراتيجيات Uranus</h2>
+
+            <p style="font-size: 1.15em; margin-bottom: 30px; color: #cbd5e1;">
+تم اكتشاف <strong>5 استراتيجيات رئيسية + 1 نسخة قديمة</strong> في مسار الخدمات المؤرشفة. كل استراتيجية تمثل "شخصية" تداولية مختلفة مع أسلوب وفلسفة ومستوى مخاطرة فريد.
+            </p>
+
+            <!-- UranusKnight -->
+            <div class="strategy-card strat-knight">
+                <h3 style="font-size: 1.9em; color: #fca5a5; margin-bottom: 15px;">⚔️ UranusKnight - الفارس</h3>
+                <p style="color: #cbd5e1; margin-bottom: 20px; font-style: italic;">
+                    "الهجوم المستمر. ميدان التدريب."
+                </p>
+
+                <div class="content-block">
+                    <h4>🎯 الفلسفة والهدف</h4>
+                    <p>
+                        الفارس هو <strong>البكر العدواني</strong>. مصمم لاختبار السوق بسرعة وإنتاج حجم تداولات عالي. يدخل على <strong>أي كسر H_Swing صحيح</strong> دون انتظار فلاتر إضافية.
+                    </p>
+                    <ul>
+                        <li><strong>الإطار الزمني:</strong> 5م & 15م (سريع الحركة)</li>
+                        <li><strong>السلوك:</strong> عدواني - يهاجم الكسر مباشرة</li>
+                        <li><strong>الغرض:</strong> توليد الحجم، ادخل السوق أولاً، تغذية "الدوري"</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚙️ المنطق التقني</h4>
+                    <ul>
+                        <li>يستخدم <code>UranusLibrarySon</code></li>
+                        <li>يدخل فوراً عند <code>H_SWING_BREAK</code></li>
+                        <li><strong>SL ضيق:</strong> <code>candle_low * 0.99</code> (1% أسفل القاع)</li>
+                        <li><strong>TP سريع:</strong> <code>close * 1.015</code> (1.5% ربح سريع)</li>
+                        <li><strong>Strength:</strong> 0.85 (ثقة عالية لكن محفوفة بالمخاطر)</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>✅ نقاط القوة</h4>
+                    <ul class="strength-list">
+                        <li>سرعة استجابة فائقة - يدخل أولاً</li>
+                        <li>مناسب لتجميع بيانات السوق الحقيقية</li>
+                        <li>يولد حجم تداولات عالي للتحليل</li>
+                        <li>منطق بسيط وواضح (58 سطر فقط)</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚠️ نقاط الضعف</h4>
+                    <ul class="weakness-list">
+                        <li>معدل نجاح منخفض (يدخل على كسورات وهمية محتملة)</li>
+                        <li>SL ضيق جداً - قد يُصطاد في Whipsaw</li>
+                        <li>لا يوجد فلتر "Deep Wave" - قد يشتري في الهبوط</li>
+                        <li>مخاطر عالية - غير مناسب للحسابات الصغيرة</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- UranusDefender -->
+            <div class="strategy-card strat-defender">
+                <h3 style="font-size: 1.9em; color: #93c5fd; margin-bottom: 15px;">🛡️ UranusDefender - المدافع</h3>
+                <p style="color: #cbd5e1; margin-bottom: 20px; font-style: italic;">
+                    "الانضباط والدفاع. الدرع."
+                </p>
+
+                <div class="content-block">
+                    <h4>🎯 الفلسفة والهدف</h4>
+                    <p>
+                        المدافع هو <strong>القائد المحافظ</strong>. يحمي رأس المال بفلاتر صارمة. يدخل فقط بعد تأكد من <strong>هبوط عميق + تصحيح + كسر</strong>.
+                    </p>
+                    <ul>
+                        <li><strong>الإطار الزمني:</strong> 15م & 1س (متوسط)</li>
+                        <li><strong>السلوك:</strong> صارم - بروتوكول "ONE SHOT"</li>
+                        <li><strong>الغرض:</strong> حماية رأس المال، هدف Drawdown صفري</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚙️ المنطق التقني</h4>
+                    <ul>
+                        <li>يستخدم <code>UranusLibrarySon</code></li>
+                        <li><strong>فلتر Deep Wave:</strong> يتحقق من هبوط >2% في آخر 40 شمعة</li>
+                        <li>يدخل فقط إذا تحقق الفلتر ثم حدث <code>H_SWING_BREAK</code></li>
+                        <li><strong>SL محكم:</strong> <code>candle_low * 0.992</code></li>
+                        <li><strong>TP متوسط:</strong> <code>close * 1.03</code> (3% هدف قيمة)</li>
+                        <li><strong>Strength:</strong> 0.99 (يدخل فقط عندما يكون متأكداً)</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>✅ نقاط القوة</h4>
+                    <ul class="strength-list">
+                        <li>معدل نجاح عالي جداً (فلاتر صارمة)</li>
+                        <li>حماية ممتازة لرأس المال</li>
+                        <li>مناسب للحسابات الكبيرة والتداول المحافظ</li>
+                        <li>فلتر Deep Wave ذكي يتجنب الدخول في الانهيارات</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚠️ نقاط الضعف</h4>
+                    <ul class="weakness-list">
+                        <li>فرص قليلة جداً (قد يفوت فرص جيدة)</li>
+                        <li>بطيء في الاستجابة (ينتظر تأكيدات كثيرة)</li>
+                        <li>فلتر Deep Wave بسيط (>2% فقط، قد لا يكفي)</li>
+                        <li>لا يوجد فحص RSI أو Slope للتأكد من التصحيح</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- UranusSniper -->
+            <div class="strategy-card strat-sniper">
+                <h3 style="font-size: 1.9em; color: #c4b5fd; margin-bottom: 15px;">🦅 UranusSniper - القناص</h3>
+                <p style="color: #cbd5e1; margin-bottom: 20px; font-style: italic;">
+                    "الدقة عالية الاحتمالية."
+                </p>
+
+                <div class="content-block">
+                    <h4>🎯 الفلسفة والهدف</h4>
+                    <p>
+                        القناص هو <strong>المتخصص في الدقة</strong>. يدخل فقط على كسورات عالية الاحتمالية بعد فحص الزخم والسياق.
+                    </p>
+                    <ul>
+                        <li><strong>الإطار الزمني:</strong> 5م (سريع لكن دقيق)</li>
+                        <li><strong>السلوك:</strong> دقيق - فحص مزدوج للزخم</li>
+                        <li><strong>الغرض:</strong> دخولات عالية الجودة فقط</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚙️ المنطق التقني</h4>
+                    <ul>
+                        <li>يستخدم <code>UranusLibrarySon</code></li>
+                        <li><strong>"Royal Shield":</strong> يفحص صحة بيانات الشمعة (NaN/Inf/Zero)</li>
+                        <li><strong>فحص الزخم:</strong> يتحقق من ارتفاع MACD Histogram (مزدوج)</li>
+                        <li><strong>SL دقيق:</strong> <code>candle_low * 0.995</code></li>
+                        <li><strong>TP غير محدد:</strong> يعتمد على السياق</li>
+                        <li><strong>Strength:</strong> 0.92</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>✅ نقاط القوة</h4>
+                    <ul class="strength-list">
+                        <li>Royal Shield يحمي من بيانات فاسدة (مهم جداً في Live)</li>
+                        <li>فحص زخم مزدوج يزيد الدقة</li>
+                        <li>SL محكم ولكن ليس ضيقاً جداً (0.5%)</li>
+                        <li>كود نظيف ومُوثق جيداً (108 سطر)</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚠️ نقاط الضعف</h4>
+                    <ul class="weakness-list">
+                        <li>_check_momentum تُرجع True دائماً (Placeholder!)</li>
+                        <li>لا يوجد TP محدد - قد يحتاج لإدارة يدوية</li>
+                        <li>فحص الزخم غير مُنفذ بالكامل</li>
+                        <li>يعتمد على UranusLibrarySon (محدود)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- UranusDevourer -->
+            <div class="strategy-card strat-devourer">
+                <h3 style="font-size: 1.9em; color: #fcd34d; margin-bottom: 15px;">🐉 UranusDevourer - الملتهم</h3>
+                <p style="color: #cbd5e1; margin-bottom: 20px; font-style: italic;">
+                    "الهيمنة الكاملة. الكيان القادم."
+                </p>
+
+                <div class="content-block">
+                    <h4>🎯 الفلسفة والهدف</h4>
+                    <p>
+                        الملتهم هو <strong>الوحش المُحيا</strong>. هجين يجمع عدوانية الفارس مع انضباط المدافع. يستخدم <strong>"بروتوكول السكرتير"</strong> لقلب الصفقات.
+                    </p>
+                    <ul>
+                        <li><strong>الإطار الزمني:</strong> متعدد (15م + Daily Bias)</li>
+                        <li><strong>السلوك:</strong> هجين - يتبع ثم ينقلب</li>
+                        <li><strong>الميزة الخاصة:</strong> Secretary Protocol (Follow & Flip)</li>
+                        <li><strong>الغرض:</strong> التهام الاتجاه صعوداً وهبوطاً</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚙️ المنطق التقني</h4>
+                    <ul>
+                        <li>يستخدم <code>UranusLibrarySon</code></li>
+                        <li><strong>تحليل الموجات:</strong> يكتشف "Big Wave Down" (>2% في 30 شمعة)</li>
+                        <li><strong>كشف التصحيح:</strong> سعر فوق القاع بـ 0.5%</li>
+                        <li><strong>Secretary Instructions:</strong> <code>FOLLOW_AND_FLIP</code> عند MSS عكسي</li>
+                        <li><strong>SL:</strong> <code>candle_low * 0.995</code></li>
+                        <li><strong>TP طموح:</strong> <code>close * 1.05</code> (5%!)</li>
+                        <li><strong>Strength:</strong> 0.96</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>✅ نقاط القوة</h4>
+                    <ul class="strength-list">
+                        <li>استراتيجية متقدمة - تتبع ثم تنقلب تلقائياً</li>
+                        <li>Secretary Protocol مبتكر (يحتاج لدعم في Execution Layer)</li>
+                        <li>TP عالي (5%) مناسب للموجات الكبيرة</li>
+                        <li>تحليل موجات ذكي (Big Wave + Correction)</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚠️ نقاط الضعف</h4>
+                    <ul class="weakness-list">
+                        <li>يحتاج لتطوير Secretary Layer في Execution</li>
+                        <li>معقد - قد يكون صعب التتبع في Live</li>
+                        <li>تحليل الموجات بسيط (يحتاج ATR أو Volatility)</li>
+                        <li>in_devour_mode لا يُعاد ضبطه (Bug محتمل)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- UranusMonsterV8 -->
+            <div class="strategy-card strat-monster">
+                <h3 style="font-size: 1.9em; color: #6ee7b7; margin-bottom: 15px;">🦖 UranusMonsterV8 - الوحش</h3>
+                <p style="color: #cbd5e1; margin-bottom: 20px; font-style: italic;">
+                    "الانتعاش بعد الموجات الكبيرة."
+                </p>
+
+                <div class="content-block">
+                    <h4>🎯 الفلسفة والهدف</h4>
+                    <p>
+                        النسخة الأصلية من الملتهم. يكتشف التصحيحات بعد الموجات الكبيرة ويركب الارتداد.
+                    </p>
+                    <ul>
+                        <li><strong>الإطار الزمني:</strong> 15م</li>
+                        <li><strong>السلوك:</strong> ينتظر "Big Wave" ثم يدخل</li>
+                        <li><strong>الميزة:</strong> Secretary Instructions لإدارة تلقائية</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚙️ المنطق التقني</h4>
+                    <p>
+                        مطابق تقريباً لـ UranusDevourer لكن بدون بعض التحسينات. يستخدم نفس منطق Big Wave (>2% في 30 شمعة) ونفس Secretary Protocol.
+                    </p>
+                </div>
+
+                <div class="content-block">
+                    <h4>⚠️ الحالة</h4>
+                    <p style="color: #fbbف24;">
+                        <strong>نسخة قديمة / مؤرشفة.</strong> يُنصح باستخدام <code>UranusDevourer</code> بدلاً منها.
+                    </p>
+                </div>
+            </div>
+
+            <!-- جدول المقارنة للاستراتيجيات -->
+            <div style="margin-top: 40px;">
+                <h3 style="color: #60a5fa; font-size: 1.8em; margin-bottom: 20px;">📊 مقارنة الاستراتيجيات</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>الاستراتيجية</th>
+                            <th>الإطار الزمني</th>
+                            <th>الأسلوب</th>
+                            <th>SL</th>
+                            <th>TP</th>
+                            <th>Strength</th>
+                            <th>الاستخدام الأمثل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>⚔️ Knight</td>
+                            <td>5م / 15م</td>
+                            <td>عدواني</td>
+                            <td>1%</td>
+                            <td>1.5%</td>
+                            <td>0.85</td>
+                            <td>Scalping / Testing</td>
+                        </tr>
+                        <tr>
+                            <td>🛡️ Defender</td>
+                            <td>15م / 1س</td>
+                            <td>محافظ</td>
+                            <td>0.8%</td>
+                            <td>3%</td>
+                            <td>0.99</td>
+                            <td>حسابات كبيرة</td>
+                        </tr>
+                        <tr>
+                            <td>🦅 Sniper</td>
+                            <td>5م</td>
+                            <td>دقيق</td>
+                            <td>0.5%</td>
+                            <td>-</td>
+                            <td>0.92</td>
+                            <td>High Probability</td>
+                        </tr>
+                        <tr>
+                            <td>🐉 Devourer</td>
+                            <td>15م + Multi</td>
+                            <td>هجين</td>
+                            <td>0.5%</td>
+                            <td>5%</td>
+                            <td>0.96</td>
+                            <td>Trend Following</td>
+                        </tr>
+                        <tr>
+                            <td>🦖 MonsterV8</td>
+                            <td>15م</td>
+                            <td>هجين</td>
+                            <td>0.5%</td>
+                            <td>-</td>
+                            <td>0.95</td>
+                            <td>مؤرشف</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- التوصيات النهائية -->
+        <div class="section">
+            <h2 class="section-title"><span class="icon">💎</span>التوصيات والخلاصة السيادية</h2>
+
+            <div class="content-block">
+                <h4>🏆 أفضل المكتبات للاستخدام</h4>
+                <ul class="strength-list">
+                    <li><strong>للتداول الحي مع MACD:</strong> استخدم <code>uranus_lib_son.py</code></li>
+                    <li><strong>لاستراتيجيات SMC الكاملة:</strong> استخدم <code>uranus_lib_v2.py</code></li>
+                    <li><strong>للبحث والتطوير:</strong> ابدأ من <code>uranus_lib.py</code> (Classic)</li>
+                </ul>
+            </div>
+
+            <div class="content-block">
+                <h4>⚔️ أفضل الاستراتيجيات حسب الهدف</h4>
+                <ul class="strength-list">
+                    <li><strong>لحسابات صغيرة عدوانية:</strong> UranusKnight (مع إدارة مخاطر صارمة)</li>
+                    <li><strong>لحسابات كبيرة محافظة:</strong> UranusDefender</li>
+                    <li><strong>لأعلى دقة:</strong> UranusSniper (بعد إكمال _check_momentum)</li>
+                    <li><strong>للتداول المتقدم:</strong> UranusDevourer (يحتاج تطوير Secretary Layer)</li>
+                </ul>
+            </div>
+
+            <div class="content-block">
+                <h4>⚠️ نقاط تحتاج للتطوير</h4>
+                <ul class="weakness-list">
+                    <li>إكمال <code>_check_momentum</code> في UranusSniper</li>
+                    <li>إضافة فلاتر RSI/Slope في UranusDefender</li>
+                    <li>تطوير Secretary Protocol Layer في Execution Engine</li>
+                    <li>إضافة تنظيف Zones في uranus_lib_v2 لتجنب استهلاك الذاكي</li>
+                    <li>إكمال <code>_identify_zones</code> في uranus_lib Classic</li>
+                </ul>
+            </div>
+
+            <div class="content-block">
+                <h4>🎯 الخلاصة السيادية</h4>
+                <p style="font-size: 1.2em; line-height: 2;">
+                    منظومة Uranus تمثل <span class="highlight">إطار عمل متكامل ومتطور</span> للتداول القائم على Smart Money Concepts. المكتبات توفر أدوات قوية لكشف هياكل السوق، والاستراتيجيات توفر "شخصيات" متنوعة تناسب أساليب مختلفة.
+                    <br><br>
+                    <strong>النقطة الأقوى:</strong> التنوع والمرونة - يمكنك اختيار المزيج المناسب لأسلوبك.
+                    <br>
+                    <strong>النقطة الأضعف:</strong> بعض الأجزاء لا تزال غير مكتملة (placeholders) وتحتاج للتطوير قبل Live Trading.
+                    <br><br>
+                    <span style="color: #fbbf24; font-weight: bold;">القرار السيادي: المنظومة جاهزة للاختبار، لكن تحتاج لتحسينات قبل الإطلاق الكامل.</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- الخاتمة -->
+        <div class="footer">
+            <p>
+                📜 <strong>تقرير سيادي معتمد</strong> | 
+                🏛️ <strong>ArenaFlows Sovereign Trading Infrastructure</strong> | 
+                ⚖️ <strong>تم الإعداد وفقاً لـ AGENT_GUIDELINES.md</strong>
+            </p>
+            <p style="margin-top: 10px; font-size: 0.9em; opacity: 0.8;">
+                "الدقة في التحليل، السيادة في القرار، التميز في التنفيذ"
+            </p>
+        </div>
+    </div>
+</body>
+</html>

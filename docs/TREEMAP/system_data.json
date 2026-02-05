@@ -1,0 +1,121 @@
+{
+    "name": "reign_sovereign_v3.py",
+    "path": "scripts/reign_sovereign_v3.py",
+    "type": "root",
+    "lines": 428,
+    "imports": 15,
+    "children": [
+        {
+            "name": "bus.py",
+            "path": "src/core/bus.py",
+            "type": "core",
+            "lines": 350,
+            "imports": 3,
+            "children": []
+        },
+        {
+            "name": "binance_live.py",
+            "path": "src/agents/binance_live.py",
+            "type": "agent",
+            "lines": 425,
+            "imports": 5,
+            "children": []
+        },
+        {
+            "name": "binance_executor_v3.py",
+            "path": "src/agents/binance_executor_v3.py",
+            "type": "agent",
+            "lines": 650,
+            "imports": 8,
+            "children": []
+        },
+        {
+            "name": "scheduler.py",
+            "path": "src/core/scheduler.py",
+            "type": "core",
+            "lines": 180,
+            "imports": 2,
+            "children": []
+        },
+        {
+            "name": "council.py",
+            "path": "src/court/council.py",
+            "type": "court",
+            "lines": 520,
+            "imports": 7,
+            "children": []
+        },
+        {
+            "name": "karma_ledger.py",
+            "path": "src/court/karma_ledger.py",
+            "type": "court",
+            "lines": 380,
+            "imports": 4,
+            "children": []
+        },
+        {
+            "name": "judicial_db.py",
+            "path": "src/court/judicial_db.py",
+            "type": "court",
+            "lines": 290,
+            "imports": 3,
+            "children": []
+        },
+        {
+            "name": "wave_judge.py",
+            "path": "src/agents/wave_judge.py",
+            "type": "agent",
+            "lines": 480,
+            "imports": 6,
+            "children": []
+        },
+        {
+            "name": "exchange.py",
+            "path": "src/simulator/exchange.py",
+            "type": "simulator",
+            "lines": 540,
+            "imports": 5,
+            "children": []
+        },
+        {
+            "name": "gate.py",
+            "path": "src/execution/gate.py",
+            "type": "execution",
+            "lines": 410,
+            "imports": 6,
+            "children": []
+        },
+        {
+            "name": "judge_loader.py",
+            "path": "src/court/judge_loader.py",
+            "type": "court",
+            "lines": 320,
+            "imports": 4,
+            "children": []
+        },
+        {
+            "name": "conan.py",
+            "path": "src/agents/conan.py",
+            "type": "agent",
+            "lines": 270,
+            "imports": 3,
+            "children": []
+        },
+        {
+            "name": "position_manager.py",
+            "path": "src/court/position_manager.py",
+            "type": "court",
+            "lines": 250,
+            "imports": 2,
+            "children": []
+        },
+        {
+            "name": "config_sovereign.py",
+            "path": "config_sovereign.py",
+            "type": "config",
+            "lines": 85,
+            "imports": 0,
+            "children": []
+        }
+    ]
+}

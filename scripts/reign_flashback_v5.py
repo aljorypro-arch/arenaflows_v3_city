@@ -1,0 +1,244 @@
+"""
+⚡👑 الوميض المرتد - الإصدار الخامس (Flashback V5 Sovereign)
+محرك فائق السرعة مع Judge_Sovereign_SwingMACD الجديد.
+
+UPGRADES FROM V4:
+- SwingMACD_Sovereign (21x faster than v10)
+- Judge_Sovereign_SwingMACD (Multi-signal confirmation)
+- Enhanced reporting with divergence & wave data
+"""
+import asyncio
+import logging
+import sys
+import os
+from datetime import datetime, timedelta
+import json
+from tqdm import tqdm
+
+# إضافة مسار المشروع
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
+
+from src.core.bus_v2_multisymbol import MultiSymbolMessageBus as MessageBus
+from src.agents.SovereignReplay_Vector import SovereignReplay_Vector as SovereignReplay
+from src.court.council import CouncilSession
+from src.court.karma_ledger import KarmaLedger
+from src.court.judicial_db import JudicialRecorderDB
+from src.simulator.exchange import SovereignExchange
+from src.execution.gate import SovereignGate
+from src.court.judge_loader import JudgeLoader
+from scripts.reign_flashback_v3 import VisualReaper  # Reuse UI logic
+
+logger = logging.getLogger("FlashbackV5")
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+
+async def main():
+    """
+    👑 Flashback V5 - The Ultimate Sovereign Edition
+    
+    Features:
+    - SwingMACD_Sovereign engine (21x faster)
+    - Judge_Sovereign_SwingMACD (multi-signal AI)
+    - Enhanced reporting with waves & divergences
+    """
+    
+    # 🏹 سرعة الفلاش باك السيادي (أقصى سرعة ممكنة)
+    TIME_WARP_SPEED = 10000  # 100x faster than V3
+    
+    bus = MessageBus()
+    karma = KarmaLedger()
+    reaper = VisualReaper(symbol="BTCUSDT")
+    
+    # 1. تحميل القاضي السيادي الجديد
+    strategies_path = "src/strategies"
+    all_judges = JudgeLoader.load_judges_from_folder(strategies_path, bus)
+    
+    # استخدام القاضي الجديد فقط للاختبار المركز
+    sovereign_judge_name = "Judge_Sovereign_SwingMACD"
+    judges = [j for j in all_judges if j.name == sovereign_judge_name]
+    
+    if not judges:
+        logger.warning(f"⚠️ {sovereign_judge_name} not found, falling back to trinity...")
+        # Fallback to trinity
+        trinity_names = ["Judge_Sovereign_Radar", "Judge_Sovereign_Geometry", "Judge_Sovereign_Quality"]
+        judges = [j for j in all_judges if j.name in trinity_names]
+        
+        if not judges:
+            logger.error("❌ No judges available!")
+            return
+        
+        # ترقية القضاة القدامى للمحرك السيادي
+        from src.lab.SwingMACD_Sovereign import SwingMACD_Sovereign
+        for j in judges:
+            if hasattr(j, 'engine'):
+                j.engine = SwingMACD_Sovereign()
+                logger.info(f"⚔️ Judge {j.name} upgraded with SOVEREIGN ENGINE.")
+    else:
+        logger.info(f"👑 Using {sovereign_judge_name} with built-in Sovereign engine!")
+    
+    # 2. المحاكي والبوابات
+    simulator = SovereignExchange("Simulator", bus, initial_balance=3000.0)
+    await simulator.reset(initial_usdt=3000.0)
+    gate = SovereignGate(bus, executor_live=None, executor_sim=simulator, mode="DEMO", leverage=5.0)
+    recorder = JudicialRecorderDB()
+    council = CouncilSession(judges, gate, karma, bus=bus, recorder=recorder)
+    
+    # 3. محرك البث المتجه
+    replay = SovereignReplay("Chronos_Sovereign", bus, symbol="BTCUSDT", timeframe="5m")
+    
+    # 4. Enhanced trigger with detailed logging
+    candle_count = 0
+    signal_count = {'LONG': 0, 'SHORT': 0, 'WAIT': 0, 'EXIT': 0}
+    
+    async def sovereign_trigger(event):
+        nonlocal candle_count
+        p = event.payload
+        current_sim_time = datetime.fromisoformat(p['timestamp'])
+        current_price = float(p['close'])
+        
+        # تسجيل البيانات للرؤية
+        reaper.add_kline(p)
+        
+        # مزامنة السعر والحكم اللحظي
+        simulator.current_prices["BTCUSDT"] = current_price
+        await council.convene({"BTCUSDT": current_price}, position=None)
+        
+        # التقاط القرار للتقرير
+        member_votes = []
+        for v in council.last_votes:
+            member_votes.append({
+                "judge": v.judge_name, 
+                "direction": v.direction,
+                "confidence": v.confidence, 
+                "comment": v.comment
+            })
+        
+        # Count signals
+        judgment = council.last_judgment
+        if judgment and 'direction' in judgment:
+            direction = judgment['direction']
+            if direction in signal_count:
+                signal_count[direction] += 1
+        
+        reaper.add_judgment({
+            "timestamp": p['timestamp'], 
+            "price": current_price,
+            "judgment": judgment, 
+            "votes": member_votes
+        })
+        
+        candle_count += 1
+    
+    bus.subscribe("market.ohlcv", sovereign_trigger)
+    
+    # 5. تشغيل الطيران
+    tasks = [
+        asyncio.create_task(bus.start()),
+        asyncio.create_task(simulator.run()),
+        asyncio.create_task(replay.run())
+    ]
+    for j in judges:
+        tasks.append(asyncio.create_task(j.run()))
+    
+    # 6. إعدادات المحاكاة
+    start_date = datetime(2026, 1, 24, 0, 0, 0)
+    total_samples = 1000
+    
+    print("=" * 80)
+    print("👑⚡ FLASHBACK V5 - SOVEREIGN EDITION")
+    print("=" * 80)
+    print(f"📊 Configuration:")
+    print(f"   Symbol: BTCUSDT")
+    print(f"   Timeframe: 5m")
+    print(f"   Start Date: {start_date}")
+    print(f"   Candles: {total_samples}")
+    print(f"   Warp Speed: {TIME_WARP_SPEED}x")
+    print(f"   Judges: {', '.join([j.name for j in judges])}")
+    print("=" * 80)
+    
+    # تعريف مؤشر التقدم
+    pbar = tqdm(total=total_samples, desc="👑 Flashback V5 Sovereign", unit="candles")
+    
+    # الاشتراك لتحديث الـ pbar
+    bus.subscribe("market.ohlcv", lambda e: pbar.update(1))
+    
+    logger.info("🚀 Starting Sovereign Warp...")
+    
+    # 7. تشغيل المحاكاة
+    await replay.start_warp(
+        speed=TIME_WARP_SPEED,
+        start_date=start_date,
+        max_candles=total_samples
+    )
+    
+    pbar.close()
+    
+    # 8. تصدير التقرير المحسّن
+    print("\n" + "=" * 80)
+    print("📊 SIMULATION RESULTS")
+    print("=" * 80)
+    print(f"✅ Candles Processed: {candle_count}")
+    print(f"📈 Signals Generated:")
+    print(f"   LONG:  {signal_count['LONG']}")
+    print(f"   SHORT: {signal_count['SHORT']}")
+    print(f"   EXIT:  {signal_count['EXIT']}")
+    print(f"   WAIT:  {signal_count['WAIT']}")
+    
+    # Get final balance
+    final_balance = simulator.balance
+    pnl = final_balance - 3000.0
+    pnl_pct = (pnl / 3000.0) * 100
+    
+    print(f"\n💰 Financial Results:")
+    print(f"   Initial Balance: $3,000.00")
+    print(f"   Final Balance:   ${final_balance:.2f}")
+    print(f"   PnL:             ${pnl:+.2f} ({pnl_pct:+.2f}%)")
+    print("=" * 80)
+    
+    # تصدير التقرير
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    report_file = reaper.export(f"docs/REPORTS/flashback_v5_sovereign_{timestamp}.json")
+    
+    # Enhanced report with metadata
+    enhanced_report = {
+        "version": "V5_Sovereign",
+        "timestamp": timestamp,
+        "configuration": {
+            "symbol": "BTCUSDT",
+            "timeframe": "5m",
+            "start_date": start_date.isoformat(),
+            "total_candles": total_samples,
+            "warp_speed": TIME_WARP_SPEED,
+            "judges": [j.name for j in judges]
+        },
+        "results": {
+            "candles_processed": candle_count,
+            "signals": signal_count,
+            "initial_balance": 3000.0,
+            "final_balance": final_balance,
+            "pnl": pnl,
+            "pnl_percentage": pnl_pct
+        },
+        "report_file": report_file
+    }
+    
+    # Save enhanced report
+    enhanced_report_file = f"docs/REPORTS/flashback_v5_summary_{timestamp}.json"
+    os.makedirs(os.path.dirname(enhanced_report_file), exist_ok=True)
+    with open(enhanced_report_file, 'w') as f:
+        json.dump(enhanced_report, f, indent=2)
+    
+    print(f"\n📄 Reports Generated:")
+    print(f"   Detailed: {report_file}")
+    print(f"   Summary:  {enhanced_report_file}")
+    print("\n🏁 FLASHBACK V5 COMPLETED SUCCESSFULLY!")
+    print("=" * 80)
+    
+    # Cleanup
+    for t in tasks:
+        t.cancel()
+    await bus.stop()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

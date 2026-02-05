@@ -8,6 +8,7 @@
 import pandas_ta as ta
 import pandas as pd
 import numpy as np
+from datetime import datetime
 
 
 class SwingMACD_v11:
@@ -142,8 +143,10 @@ class SwingMACD_v11:
 
             prev_hist = h
 
+            ts = row.name if hasattr(row, 'name') and isinstance(row.name, (pd.Timestamp, datetime)) else row.get('timestamp', row.get('time', 'UNKNOWN'))
+            
             results.append({
-                "timestamp": row['timestamp'],
+                "timestamp": ts,
                 "macd": m,
                 "signal": s,
                 "histogram": h,

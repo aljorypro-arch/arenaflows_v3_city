@@ -38,6 +38,12 @@ class JudicialRecorderDB:
                         direction TEXT,
                         confidence REAL,
                         reason TEXT,
+                        verdict_id TEXT,
+                        timestamp TEXT,
+                        signature TEXT,
+                        entry_price REAL,
+                        stop_loss REAL,
+                        take_profit REAL,
                         FOREIGN KEY(session_id) REFERENCES sessions(id)
                     )''')
         
@@ -59,9 +65,11 @@ class JudicialRecorderDB:
             
             # 2. تسجيل أصوات القضاة
             for v in votes:
-                c.execute('''INSERT INTO votes (session_id, judge_name, direction, confidence, reason)
-                             VALUES (?, ?, ?, ?, ?)''',
-                             (session_id, v.judge_name, v.direction, v.confidence, v.comment))
+                c.execute('''INSERT INTO votes (session_id, judge_name, direction, confidence, reason, 
+                                                 verdict_id, timestamp, signature, entry_price, stop_loss, take_profit)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                             (session_id, v.judge_name, v.direction, v.confidence, v.comment,
+                              v.verdict_id, v.timestamp, v.signature, v.entry_price, v.stop_loss, v.take_profit))
                 
             conn.commit()
             conn.close()

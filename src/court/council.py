@@ -11,17 +11,27 @@ class Verdict:
     confidence: float  # 0.0 to 100.0
     comment: str
     judge_name: str
+    # الحقول الجديدة من القاضي
+    verdict_id: str = None  # Unique identifier (UUID)
+    timestamp: str = None  # ISO timestamp من القاضي
+    signature: str = None  # توقيع القاضي
+    entry_price: float = None  # السعر المقترح من القاضي
+    stop_loss: float = None  # Stop Loss
+    take_profit: float = None  # Take Profit
 
 class CouncilSession:
     """
     مجلس الحكمة (The Council of Wisdom).
     ينعقد دورياً لوزن آراء القضاة وإصدار المراسيم السيادية.
     """
-    def __init__(self, judges: List[Any], execution_engine: Any, karma_ledger: Any, recorder: Any = None):
+    def __init__(self, judges: List[Any], execution_engine: Any, karma_ledger: Any, bus: Any = None, recorder: Any = None):
         self.judges = judges
         self.execution = execution_engine
         self.karma = karma_ledger
+        self.bus = bus
         self.recorder = recorder
+        self.last_judgment = "WAIT"
+        self.last_votes: List[Verdict] = []
 
     async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None):
         """
@@ -33,7 +43,10 @@ class CouncilSession:
         timestamp = datetime.now()
         session_id = timestamp.strftime("CASE-%Y%m%d-%H%M")
         
-        logger.console(f"⚖️ Council Session Started (Case: {session_id})")
+        if hasattr(logger, 'console'):
+            logger.console(f"⚖️ Council Session Started (Case: {session_id})")
+        else:
+            logger.info(f"⚖️ Council Session Started (Case: {session_id})")
         
         votes = []
         
@@ -47,34 +60,68 @@ class CouncilSession:
                     direction=verdict_data.get('direction', 'WAIT').upper(),
                     confidence=float(verdict_data.get('confidence', 0.0)),
                     comment=verdict_data.get('comment', ''),
-                    judge_name=judge.name
+                    judge_name=judge.name,
+                    # الحقول الجديدة من القاضي
+                    verdict_id=verdict_data.get('verdict_id'),
+                    timestamp=verdict_data.get('timestamp'),
+                    signature=verdict_data.get('signature'),
+                    entry_price=verdict_data.get('entry_price'),
+                    stop_loss=verdict_data.get('stop_loss'),
+                    take_profit=verdict_data.get('take_profit')
                 )
                 
                 votes.append(vote)
                 logger.info(f"🗳️ القاضي {judge.name}: {vote.direction} (ثقة {vote.confidence}%) - {vote.comment}")
                 
-                # تسجيل الصوت في سجل الكارما للمحاسبة لاحقاً
-                if self.karma:
-                    current_price = 0.0
-                    if prices and "BTCUSDT" in prices:
-                         current_price = prices["BTCUSDT"]
-                    await self.karma.record_vote(judge.name, "BTCUSDT", vote, current_price)
-                
             except Exception as e:
                 logger.error(f"⚠️ فشل القاضي {judge.name} في التصويت: {e}")
-
+        
+        # 🛡️ طبقة الشفافية: حفظ الأصوات الراهنة للاطلاع عليها
+        self.last_votes = votes
+        
         # 2. حساب الإجماع الموزون
         final_decision = await self._calculate_consensus(votes)
+        self.last_judgment = final_decision['action']
         
+        # تسجيل الأصوات في سجل الكارما للمحاسبة (بعد صدور القرار لضمان المزامنة)
+        if self.karma:
+            for vote in votes:
+                # نمرر السعر المقترح من القاضي
+                entry_price = vote.entry_price if vote.entry_price else 0.0
+                
+                # تريك سيادي: إذا كان قرار المجلس WAIT، نسجل الصوت بوضع "تجاهل" للمراقبة
+                # لكي لا يظن القاضي نفسه في صفقة في الشمعة القادمة
+                temp_vote = vote
+                if final_decision['action'] == 'WAIT':
+                    # إذا كان المجلس لم يوافق، فالصوت لا ينشئ مركراً مفتوحاً (PENDING)
+                    # سنترك منطق audit_pending_votes يحاسبه لاحقاً كمستند
+                    pass 
+                
+                await self.karma.record_vote(vote.judge_name, "BTCUSDT", vote, entry_price)
+
+        # بث نتائج الجلسة للـ CLI
+        if self.bus:
+            session_info = {
+                "session_id": session_id,
+                "votes": [{"judge": v.judge_name, "dir": v.direction, "conf": v.confidence, "comment": v.comment} for v in votes],
+                "result": final_decision
+            }
+            await self.bus.publish("court.session_report", session_info, "Council")
+
         # 3. التنفيذ
-        if final_decision['action'] in ['BUY', 'SELL']:
-            logger.console(f"📜 SOVEREIGN DECREE: {final_decision['action']} | Size: {final_decision['size']}% | Score: {final_decision['score']:.1f}")
-            logger.info(f"   التفاصيل: {final_decision['details']}")
+        if final_decision['action'] in ['LONG', 'SHORT', 'EXIT', 'BUY', 'SELL']:
+            msg = f"📜 SOVEREIGN DECREE: {final_decision['action']} | Size: {final_decision['size']}% | Score: {final_decision['score']:.1f}"
+            if hasattr(logger, 'console'):
+                logger.console(msg)
+            else:
+                logger.info(msg)
+            if self.bus:
+                await self.bus.publish("court.proclamation", {"message": f"🔥 DECREE: {final_decision['action']} issued with score {final_decision['score']:.1f}"}, "Council")
             
             if self.execution:
                 await self.execution.execute_mandate(final_decision)
         else:
-            logger.console("🧘 Council Decision: WAIT (Quorum not reached)")
+            logger.info("🧘 Council Decision: WAIT (Quorum not reached)")
 
         # 4. الأرشفة
         if self.recorder:
@@ -87,8 +134,10 @@ class CouncilSession:
         """
         total_score_buy = 0.0
         total_score_sell = 0.0
+        total_score_exit = 0.0
         total_weight = 0.0
-        
+        if hasattr(logger, 'console'):
+            logger.console(f'votes judge {len(votes)}')
         for vote in votes:
             # الحصول على وزن القاضي من سجل الكارما
             weight = 1.0
@@ -98,50 +147,54 @@ class CouncilSession:
             # القوة = الثقة * وزن القاضي
             power = vote.confidence * weight
             
-            # Mapping Futures terms to Council terms
+            # Mapping Futures terms to Council terms (Sovereign Alignment)
             direction = vote.direction.upper()
-            if direction == 'LONG': direction = 'BUY'
-            if direction == 'SHORT': direction = 'SELL'
-            
-            if direction == 'BUY':
+            if direction in ['LONG', 'BUY']:
                 total_score_buy += power
-            elif direction == 'SELL':
+            elif direction in ['SHORT', 'SELL']:
                 total_score_sell += power
+            elif direction == 'EXIT':
+                total_score_exit += power
                 
             # نجمع الوزن فقط إذا كان القاضي قد شارك برأي (Buy/Sell/Wait)
             # لكن Wait لا تضيف لـ score_x ولكن تضيف للوزن الكلي (تخفف حدة القرار)
             total_weight += weight
             
         if total_weight == 0:
-            return {'action': 'WAIT', 'size': 0, 'score': 0, 'details': 'No valid votes'}
+            return {'action': 'WAIT_there_is_hack', 'size': 0, 'score': 0, 'details': 'No valid votes'}
 
         # التطبيع (Normalization)
         avg_buy = total_score_buy / total_weight
         avg_sell = total_score_sell / total_weight
+        avg_exit = total_score_exit / total_weight
         
-        # النتيجة الصافية (Net Score)
-        # إذا كان avg_buy 60 و avg_sell 10 -> الصافي 50 لصالح الشراء
-        net_score = avg_buy - avg_sell 
-        
+        # المنطق السيادي لاختيار القرار
         action = 'WAIT'
         size = 0.0
-        final_score = abs(net_score)
+        final_score = 0.0
         
-        # عتبة التنفيذ السيادية (50%)
-        if final_score >= 50.0:
-            if net_score > 0:
-                action = 'BUY'
-            else:
-                action = 'SELL'
+        # 1. الأولوية للخروج (EXIT) إذا كان الإجماع قوياً
+        if avg_exit >= 50.0:
+            action = 'EXIT'
+            final_score = avg_exit
+            size = 100.0 # إغلاق كامل المركز دائماً
+        
+        # 2. إذا لم يكن هناك خروج، نفحص الدخول (Directional Bias)
+        else:
+            net_score = avg_buy - avg_sell 
+            final_score = abs(net_score)
             
-            # قانون التخصيص الحكيم:
-            # قوة 50 = 50% من المحفظة
-            # قوة 100 = 100% من المحفظة
-            size = final_score
+            if final_score >= 50.0:
+                if net_score > 0:
+                    action = 'LONG' # نستخدم المصطلحات السيادية
+                else:
+                    action = 'SHORT'
+                
+                size = final_score # نسبة مئوية تستخدم في بوابة الحجم
             
         return {
             'action': action,
             'size': size,
             'score': final_score,
-            'details': f"Buy Power: {avg_buy:.1f}, Sell Power: {avg_sell:.1f}, Total Weight: {total_weight:.1f}"
+            'details': f"L: {avg_buy:.1f}, S: {avg_sell:.1f}, E: {avg_exit:.1f}, W: {total_weight:.1f}"
         }

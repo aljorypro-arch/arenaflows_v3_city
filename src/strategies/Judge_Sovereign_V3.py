@@ -1,6 +1,6 @@
-
 import asyncio
 from typing import Any, Dict, Optional, List
+from datetime import datetime as dt, timedelta
 import numpy as np
 
 # 🏰 IMPORTS (JOKERS ONLY)
@@ -333,7 +333,7 @@ class Judge_Sovereign_V3(BaseAgent):
         
         self.logger.info(f'[Judge_Sovereign_V3] MONOLITH READY | ⏳ Chronos Active')
 
-    async def get_verdict(self, symbol: Optional[str] = None) -> Dict[str, Any]:
+    async def get_verdict(self, symbol: Optional[str] = None, my_pos: Optional[Any] = None) -> Dict[str, Any]:
         try:
             # 1. Get Data
             df = self.get_df()
@@ -345,9 +345,11 @@ class Judge_Sovereign_V3(BaseAgent):
             is_in_trade = (my_pos.size > 0)
             
             # 🕒 CHRONOS GATE V3 (TIME SOVEREIGNTY)
-            # We check time strictly unless we are ALREADY in a trade (to manage exits).
+            # We check time strictly using simulation time.
             if not is_in_trade:
-                chronos_status = self.chronos.check_access()
+                last_ts = df['timestamp'].iloc[-1]
+                sim_time = dt.fromisoformat(last_ts) if isinstance(last_ts, str) else last_ts
+                chronos_status = self.chronos.check_access(sim_time)
                 if chronos_status['status'] == "CLOSED":
                     return await self.can_i_vote({
                         'direction': 'WAIT', 
