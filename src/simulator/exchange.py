@@ -23,7 +23,7 @@ except ImportError:
 class LocalOrder:
     order_id: str
     symbol: str
-    side: str  # BUY / SELL
+    side: str  # LONG / SHORT / EXIT
     order_type: str  # LIMIT / MARKET
     price: float
     amount: float
@@ -322,24 +322,18 @@ class SovereignExchange(BaseAgent):
 
     async def create_order(self, symbol: str, type: str, side: str, amount: float, price: float = None, stop_loss: float = None, take_profit: float = None) -> Dict[str, Any]:
         """
-        إنشاء طلب جديد مع دعم للمفاهيم السيادية:
-        - LONG -> BUY
-        - SHORT -> SELL
-        - EXIT -> إغلاق المركز الحالي
+        إنشاء طلب جديد مع دعم مصطلحات Binance Futures:
+        - LONG = فتح/إضافة مركز شراء
+        - SHORT = فتح/إضافة مركز بيع
+        - EXIT = إغلاق المركز الحالي
         """
-        original_side = side.upper()
-        target_side = original_side
+        target_side = side.upper()
         
-        # 1. ترجمة المفاهيم
-        if target_side == 'LONG': target_side = 'BUY'
-        if target_side == 'SHORT': target_side = 'SELL'
-        
-        # 2. منطق الخروج الموحد (Unified EXIT Logic)
+        # منطق الخروج الموحد (Unified EXIT Logic)
         if target_side == 'EXIT':
             current_pos = self.positions.get(symbol, 0)
             if abs(current_pos) > 1e-10:
                 amount = abs(current_pos)
-                # نترك target_side كما هو 'EXIT' ليتصرف _process_fill بذكاء
             else:
                 logger.warning(f"⚠️ محاولة EXIT لـ {symbol} ولكن لا يوجد مركز مفتوح.")
                 return {"status": "REJECTED", "reason": "No position to exit"}
@@ -427,8 +421,8 @@ class SovereignExchange(BaseAgent):
                      order.price = current_price
                      await self._process_fill(order)
                      self.orders.remove(order)
-                elif (order.side == "BUY" and current_price <= order.price) or \
-                     (order.side == "SELL" and current_price >= order.price):
+                elif (order.side == "LONG" and current_price <= order.price) or \
+                     (order.side == "SHORT" and current_price >= order.price):
                      await self._process_fill(order)
                      self.orders.remove(order)
 
@@ -474,7 +468,7 @@ class SovereignExchange(BaseAgent):
         cost = execution_price * order.amount
         fee = cost * self.fee_rate  # حساب الرسوم
         
-        if order.side == "BUY":
+        if order.side == "LONG":
             total_cost = cost + fee
             buying_power = self.balances.get("USDT", 0) * self.leverage
             
@@ -508,13 +502,13 @@ class SovereignExchange(BaseAgent):
                 order.pnl = 0
                 self._persist_order(order)
                 
-                logger.info(f"✅ Executed BUY: {order.amount} {order.symbol} @ {execution_price:.2f} | Fee: {fee:.2f} USDT")
+                logger.info(f"✅ Executed LONG: {order.amount} {order.symbol} @ {execution_price:.2f} | Fee: {fee:.2f} USDT")
             else:
                 logger.error("❌ Execution Failed: Insufficient Buying Power")
                 order.status = "REJECTED"
                 self._persist_order(order)
         
-        elif order.side == "SELL":
+        elif order.side == "SHORT":
             current_amount = self.positions.get(order.symbol, 0)
             fee = (execution_price * order.amount) * self.fee_rate
             
@@ -525,7 +519,7 @@ class SovereignExchange(BaseAgent):
                 self.balances["USDT"] += realized_pnl - fee
                 self.positions[order.symbol] = current_amount - order.amount
                 if self.positions[order.symbol] <= 0: self.entry_prices[order.symbol] = 0
-                logger.info(f"✅ Executed SELL (Close/Reduce Long): {order.amount} {order.symbol} @ {execution_price:.2f} | PNL: {realized_pnl:+.2f}")
+                logger.info(f"✅ Executed SHORT (Close/Reduce Long): {order.amount} {order.symbol} @ {execution_price:.2f} | PNL: {realized_pnl:+.2f}")
             else:
                 # Opening or adding to a SHORT position
                 self.balances["USDT"] -= fee
@@ -537,7 +531,7 @@ class SovereignExchange(BaseAgent):
                     self.entry_prices[order.symbol] = (old_cost + new_cost) / (abs(current_amount) + order.amount)
                 else:
                     self.entry_prices[order.symbol] = execution_price
-                logger.info(f"✅ Executed SELL (Open/Add Short): {order.amount} {order.symbol} @ {execution_price:.2f}")
+                logger.info(f"✅ Executed SHORT (Open/Add Short): {order.amount} {order.symbol} @ {execution_price:.2f}")
 
             self._persist_balance("USDT", self.balances["USDT"])
             self._persist_position(order.symbol, self.positions[order.symbol], self.entry_prices.get(order.symbol, 0))

@@ -21,6 +21,9 @@ from plotly.subplots import make_subplots
 # Setup Path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
+from src.core.anti_spaghetti_guard import activate_guard
+activate_guard()
+
 from src.core.bus_v2_multisymbol import MultiSymbolMessageBus as MessageBus
 from src.agents.SovereignReplay_Vector import SovereignReplay_Vector as SovereignReplay
 from src.court.council import CouncilSession
@@ -48,17 +51,26 @@ async def generate_visual_story():
     
     print("\n" + "="*80)
     print("👑⚡ FLASHBACK V5 - SOVEREIGN VISUAL STORY")
+    print("="*80)
+    
+    # Announce output files
+    print("\n📁 OUTPUT FILES:")
+    print(f"   📊 HTML Report:  reports/flashback/sovereign_story_v5_[timestamp].html")
+    print(f"   📈 Karma Ledger: data/karma_ledger_flashback.json")
+    print(f"   🗄️  Case Database: data/court_flashback/flashback_v5.db")
     print("="*80 + "\n")
     
     # 1. Initialize Bus
     bus = MessageBus()
-    karma = KarmaLedger()
     
-    # 2. Load Judge_Sovereign_SwingMACD
-    strategies_path = "src/strategies"
-    all_judges = JudgeLoader.load_judges_from_folder(strategies_path, bus)
+    # 2. Setup Karma & Judges
+    # ⚠️ CRITICAL: استخدام ملفات منفصلة للـ Flashback لتجنب تلويث بيانات Live
+    karma = KarmaLedger(storage_path="data/karma_ledger_flashback.json")
     
-    sovereign_judge_name = "Judge_Sovereign_SwingMACD"
+    all_judges = JudgeLoader.load_judges_from_folder("src/strategies", bus)
+    
+    # Select Judge Strategy
+    sovereign_judge_name = "Judge_Sovereign_SeedGI"
     judges = [j for j in all_judges if j.name == sovereign_judge_name]
     
     if not judges:
@@ -70,8 +82,9 @@ async def generate_visual_story():
             logger.error("❌ No judges available!")
             return
         
-        # Upgrade trinity to Sovereign engine
-        from src.lab.SwingMACD_Sovereign import SwingMACD_Sovereign
+    # Upgrade judges with Sovereign Engine if needed
+    if sovereign_judge_name != "Judge_Sovereign_SwingMACD":
+        from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sovereign
         for j in judges:
             if hasattr(j, 'engine'):
                 j.engine = SwingMACD_Sovereign()
@@ -85,11 +98,13 @@ async def generate_visual_story():
     simulator = SovereignExchange("Simulator", bus, initial_balance=3000.0)
     await simulator.reset(initial_usdt=3000.0)
     gate = SovereignGate(bus, executor_live=None, executor_sim=simulator, mode="DEMO", leverage=5.0)
-    recorder = JudicialRecorderDB()
+    
+    # ⚠️ CRITICAL: قاعدة بيانات منفصلة للـ Flashback
+    recorder = JudicialRecorderDB(db_path="data/court_flashback/flashback_v5.db")
     council = CouncilSession(judges, gate, karma, bus=bus, recorder=recorder)
     
     # 4. Setup Replay Engine
-    replay = SovereignReplay("Chronos_Sovereign", bus, symbol="BTCUSDT", timeframe="5m")
+    replay = SovereignReplay("Chronos_Sovereign", bus, symbol="BTCUSDT", timeframe="15m")
     
     # 5. Data Collection
     trade_events = []
@@ -362,9 +377,10 @@ async def generate_visual_story():
     fig.update_yaxes(title_text="Confidence (%)", row=3, col=1)
     fig.update_xaxes(title_text="Time", row=3, col=1)
     
-    # Save to HTML
+    # Save to HTML in organized directory
+    os.makedirs("reports/flashback", exist_ok=True)
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    output_file = f"sovereign_story_v5_{timestamp}.html"
+    output_file = f"reports/flashback/sovereign_story_v5_{timestamp}.html"
     fig.write_html(output_file)
     
     # Print Summary
@@ -385,10 +401,22 @@ async def generate_visual_story():
     print(f"   Final Balance:   ${final_balance:.2f}")
     print(f"   PnL:             ${pnl:+.2f} ({pnl_pct:+.2f}%)")
     
-    print(f"\n✨ INTERACTIVE CHART SAVED TO:")
-    print(f"   {os.path.abspath(output_file)}")
-    print("   Open this file in your browser to explore the story!")
+    # Display all created files with absolute paths
+    print("\n" + "="*80)
+    print("📁 CREATED FILES:")
     print("="*80)
+    print(f"\n📊 HTML Report:")
+    print(f"   {os.path.abspath(output_file)}")
+    print(f"   → Open in browser to explore the interactive story!")
+    
+    print(f"\n📈 Karma Ledger:")
+    print(f"   {os.path.abspath('data/karma_ledger_flashback.json')}")
+    print(f"   → Judge weights updated based on performance")
+    
+    print(f"\n🗄️  Case Database:")
+    print(f"   {os.path.abspath('data/court_flashback/flashback_v5.db')}")
+    print(f"   → SQLite database with all case records")
+    print("\n" + "="*80)
 
 
 if __name__ == "__main__":

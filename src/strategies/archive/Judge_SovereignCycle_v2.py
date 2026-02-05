@@ -2,7 +2,7 @@
 import asyncio
 from typing import Any, Dict, Optional, List
 from src.core.agent import BaseAgent
-from src.lab.SwingWaves_v2 import SwingWaves_v2
+from src.libraries.waves.swing_waves_v2 import SwingWaves_v2
 from src.lab.SwingSovereignCorrection import SwingSovereignCorrection
 
 class Judge_SovereignCycle_v2(BaseAgent):

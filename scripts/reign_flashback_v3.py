@@ -143,7 +143,8 @@ async def main():
     # 1. المكونات الأساسية
     bus = MessageBus()
     scheduler = SovereignScheduler(interval_minutes=1)
-    karma = KarmaLedger() # يستخدم نفس سجل الكارما لرؤية تأثير الماضي على الأوزان
+    # ⚠️ FLASHBACK: ملفات منفصلة عن Live (تم التصحيح)
+    karma = KarmaLedger(storage_path="data/karma_ledger_flashback.json")
     reaper = VisualReaper(symbol="BTCUSDT")
 
     
@@ -168,7 +169,8 @@ async def main():
     # بوابة السيادة في وضع DEMO دائماً أثناء الوميض
     gate = SovereignGate(bus, executor_live=None, executor_sim=simulator, mode="DEMO", leverage=5.0)
     
-    recorder = JudicialRecorderDB()
+    # ⚠️ FLASHBACK: قاعدة بيانات منفصلة
+    recorder = JudicialRecorderDB(db_path="data/court_flashback/flashback_v3.db")
     council = CouncilSession(judges, gate, karma, bus=bus, recorder=recorder)
     
     # 4. مدير المراكز (Position Manager)
@@ -305,7 +307,7 @@ async def main():
     
     # 🌊 استخراج أرجوحات SwingMACD (طبقة بصرية إضافية)
     try:
-        from src.lab.SwingMACD_v10 import SwingMACD_v10
+        from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10
         import pandas as pd
         
         # تحويل الشموع المجموعة إلى DataFrame

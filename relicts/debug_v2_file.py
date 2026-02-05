@@ -12,7 +12,7 @@ log("DEBUG: Starting File-Based Import Test...")
 
 try:
     log("DEBUG: Importing SwingWaves_v2...")
-    from src.lab.SwingWaves_v2 import SwingWaves_v2
+    from src.libraries.waves.swing_waves_v2 import SwingWaves_v2
     log("DEBUG: SwingWaves_v2 Imported Successfully.")
 except Exception as e:
     log(f"ERROR: SwingWaves_v2 Failed: {e}")

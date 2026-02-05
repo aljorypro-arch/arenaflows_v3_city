@@ -6,6 +6,10 @@ from datetime import datetime
 import json
 from collections import defaultdict
 from src.core.iron_dome import IronDome
+from src.core.anti_spaghetti_guard import activate_guard
+
+# Activate protection immediately
+activate_guard()
 
 logger = logging.getLogger("ArenaFlows.Core.Bus")
 

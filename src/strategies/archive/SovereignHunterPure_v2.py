@@ -1,6 +1,6 @@
 import asyncio
 from src.core.agent import BaseAgent
-from src.lab.SwingMACD_v10 import SwingMACD_v10
+from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10
 import pandas as pd
 
 class Strategy_SovereignHunterPure_v2(BaseAgent):

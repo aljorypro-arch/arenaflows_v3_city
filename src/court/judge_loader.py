@@ -30,15 +30,20 @@ class JudgeLoader:
         if abs_path not in sys.path:
             sys.path.append(abs_path)
 
+        # اكتشاف جذر المشروع بناءً على موقع هذا الملف (src/court/judge_loader.py)
+        current_file_dir = os.path.dirname(os.path.abspath(__file__))
+        project_root = os.path.abspath(os.path.join(current_file_dir, "..", ".."))
+        
+        rel_folder = os.path.relpath(abs_path, project_root)
+        module_prefix = rel_folder.replace(os.sep, ".")
+        
         for filename in os.listdir(abs_path):
             if filename.endswith(".py") and not filename.startswith("__"):
                 module_name = filename[:-3]
-                full_module_path = f"src.strategies.{module_name}" # افتراض الهيكل القياسي
+                full_module_path = f"{module_prefix}.{module_name}"
                 
                 try:
                     # محاولة الاستيراد الديناميكي
-                    # ملاحظة: نستخدم المسار النسبي للحزمة إذا كنا داخل الباقة، أو المسار المباشر
-                    # هنا نفترض نمط src.strategies.NAME
                     module = importlib.import_module(full_module_path)
                     
                     # البحث عن الكلاسات داخل الملف

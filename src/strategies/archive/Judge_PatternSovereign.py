@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any, Dict, Optional, List
 from src.core.agent import BaseAgent
 # نستخدم النسخة المعتمدة v11 كما طلب المستخدم
-from src.lab.SwingMACD_v11 import SwingMACD_v11
+from src.libraries.indicators.swingmacd.swingmacd_v11 import SwingMACD_v11
 
 class Judge_PatternSovereign(BaseAgent):
     """

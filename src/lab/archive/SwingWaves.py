@@ -5,7 +5,7 @@
 # PURPOSE: Translating Market Geometry into Wave Logic (Impulse vs Correction)
 # ==============================================================================
 
-from src.lab.SwingMACD_v10 import SwingMACD_v10
+from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10
 import numpy as np
 
 class SwingWaves(SwingMACD_v10):

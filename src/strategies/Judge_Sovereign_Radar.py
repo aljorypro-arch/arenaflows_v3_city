@@ -1,6 +1,6 @@
 from typing import Any, Dict, Optional
 from src.core.agent import BaseAgent
-from src.lab.SwingMACD_v10 import SwingMACD_v10
+from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10
 import pandas as pd
 
 class Judge_Sovereign_Radar(BaseAgent):

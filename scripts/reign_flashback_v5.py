@@ -18,6 +18,9 @@ from tqdm import tqdm
 # إضافة مسار المشروع
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 
+from src.core.anti_spaghetti_guard import activate_guard
+activate_guard()
+
 from src.core.bus_v2_multisymbol import MultiSymbolMessageBus as MessageBus
 from src.agents.SovereignReplay_Vector import SovereignReplay_Vector as SovereignReplay
 from src.court.council import CouncilSession
@@ -46,7 +49,8 @@ async def main():
     TIME_WARP_SPEED = 10000  # 100x faster than V3
     
     bus = MessageBus()
-    karma = KarmaLedger()
+    # ⚠️ FLASHBACK: ملفات منفصلة عن Live
+    karma = KarmaLedger(storage_path="data/karma_ledger_flashback.json")
     reaper = VisualReaper(symbol="BTCUSDT")
     
     # 1. تحميل القاضي السيادي الجديد
@@ -68,7 +72,7 @@ async def main():
             return
         
         # ترقية القضاة القدامى للمحرك السيادي
-        from src.lab.SwingMACD_Sovereign import SwingMACD_Sovereign
+        from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sovereign
         for j in judges:
             if hasattr(j, 'engine'):
                 j.engine = SwingMACD_Sovereign()
@@ -80,7 +84,8 @@ async def main():
     simulator = SovereignExchange("Simulator", bus, initial_balance=3000.0)
     await simulator.reset(initial_usdt=3000.0)
     gate = SovereignGate(bus, executor_live=None, executor_sim=simulator, mode="DEMO", leverage=5.0)
-    recorder = JudicialRecorderDB()
+    # ⚠️ FLASHBACK: قاعدة بيانات منفصلة
+    recorder = JudicialRecorderDB(db_path="data/court_flashback/flashback_v5_main.db")
     council = CouncilSession(judges, gate, karma, bus=bus, recorder=recorder)
     
     # 3. محرك البث المتجه
@@ -147,7 +152,15 @@ async def main():
     print("=" * 80)
     print("👑⚡ FLASHBACK V5 - SOVEREIGN EDITION")
     print("=" * 80)
-    print(f"📊 Configuration:")
+    
+    # Announce output files
+    print("\n📁 OUTPUT FILES:")
+    print(f"   📊 JSON Reports: docs/REPORTS/flashback_v5_*_[timestamp].json")
+    print(f"   📈 Karma Ledger: data/karma_ledger_flashback.json")
+    print(f"   🗄️  Case Database: data/court_flashback/flashback_v5_main.db")
+    print("=" * 80)
+    
+    print(f"\n📊 Configuration:")
     print(f"   Symbol: BTCUSDT")
     print(f"   Timeframe: 5m")
     print(f"   Start Date: {start_date}")
@@ -205,7 +218,7 @@ async def main():
         "timestamp": timestamp,
         "configuration": {
             "symbol": "BTCUSDT",
-            "timeframe": "5m",
+            "timeframe": "15m",
             "start_date": start_date.isoformat(),
             "total_candles": total_samples,
             "warp_speed": TIME_WARP_SPEED,
@@ -228,9 +241,27 @@ async def main():
     with open(enhanced_report_file, 'w') as f:
         json.dump(enhanced_report, f, indent=2)
     
-    print(f"\n📄 Reports Generated:")
-    print(f"   Detailed: {report_file}")
-    print(f"   Summary:  {enhanced_report_file}")
+    # Display all created files with absolute paths
+    print("\n" + "=" * 80)
+    print("📁 CREATED FILES:")
+    print("=" * 80)
+    
+    print(f"\n📊 Detailed Report:")
+    print(f"   {os.path.abspath(report_file)}")
+    print(f"   → Full simulation data with all judgments")
+    
+    print(f"\n📊 Summary Report:")
+    print(f"   {os.path.abspath(enhanced_report_file)}")
+    print(f"   → Quick overview with key metrics")
+    
+    print(f"\n📈 Karma Ledger:")
+    print(f"   {os.path.abspath('data/karma_ledger_flashback.json')}")
+    print(f"   → Judge weights updated based on performance")
+    
+    print(f"\n🗄️  Case Database:")
+    print(f"   {os.path.abspath('data/court_flashback/flashback_v5_main.db')}")
+    print(f"   → SQLite database with all case records")
+    
     print("\n🏁 FLASHBACK V5 COMPLETED SUCCESSFULLY!")
     print("=" * 80)
     

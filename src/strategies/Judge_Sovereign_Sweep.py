@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.agent import BaseAgent
-from src.lab.SwingMACD_v10 import SwingMACD_v10
+from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10
 
 class Judge_Sovereign_Sweep(BaseAgent):
     """

@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from types import SimpleNamespace
 from src.court.stare_decisis import StareDecisis
 from src.plugins.wave_agent.wave_engine import WaveCounterAdapter
+from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sovereign
 
 logger = logging.getLogger("ArenaFlows.Core.AI")
 
@@ -361,3 +362,46 @@ class TAInterface:
         # Use pandas rolling
         val = df['close'].rolling(int(real_length)).std().iloc[-1]
         return float(val)
+
+    async def sovereign_analysis(self, df: pd.DataFrame) -> dict:
+        """
+        👑 التحليل السيادي المتطور (The Ultimate Sovereign Analysis).
+        يدعم الآن منطق "البذرة": Trap Detection & Micro Attempts.
+        """
+        if df.empty or len(df) < 50:
+            return {
+                "trend": "UNKNOWN", "wave": "FLAT", "market_intent": "INITIALIZING",
+                "confidence": 0.0, "trap": False, "micro_attempt": False
+            }
+        
+        engine = SwingMACD_Sovereign()
+        # نطلب التحليل المتقدم مع الموجات
+        results = engine.calculate(df, output_format='dataclass', include_waves=True)
+        
+        ctx = results.get("market_context")
+        waves = results.get("waves", [])
+        
+        if not ctx:
+            return {"trend": "UNKNOWN", "confidence": 0.0, "trap": False, "micro_attempt": False}
+            
+        # استخراج حالة المصيدة (Trap) من آخر موجتين
+        recent_trap = False
+        if waves:
+            recent_waves = waves[-2:]
+            recent_trap = any(w.is_trap_candidate for w in recent_waves)
+            
+        # محاكاة منطق محاولة المايكرو (Micro Attempt) 
+        # تعتمد على وجود نية انتقال (TRANSITION) أو تصحيح (CORRECTION) مع ضعف الزخم
+        micro_attempt = (ctx.market_intent in ["TRANSITION", "CORRECTION"]) and (ctx.momentum == "WEAK")
+
+        return {
+            "trend": ctx.trend,
+            "wave": ctx.wave,
+            "momentum": ctx.momentum,
+            "market_intent": ctx.market_intent,
+            "confidence": ctx.confidence,
+            "bars_since_change": ctx.bars_since_change,
+            "trap": recent_trap,
+            "micro_attempt": micro_attempt,
+            "reliability": ctx.reliability
+        }

@@ -14,6 +14,9 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 if sys.platform == 'win32':
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
+from src.core.anti_spaghetti_guard import activate_guard
+activate_guard()
+
 from src.core.bus_v2_multisymbol import MultiSymbolMessageBus as MessageBus
 from src.agents.binance_live import BinanceLiveAgent
 from src.agents.binance_executor_v3 import BinanceExecutorV3

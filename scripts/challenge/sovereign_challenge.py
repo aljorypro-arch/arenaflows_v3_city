@@ -19,7 +19,7 @@ from src.agents.SovereignReplay_Vector import SovereignReplay_Vector
 from src.simulator.exchange import SovereignExchange
 from src.execution.gate import SovereignGate
 from src.court.judicial_db import JudicialRecorderDB
-from src.lab.SwingMACD_Vector import SwingMACD_Vector
+from src.libraries.indicators.swingmacd.swingmacd_vector import SwingMACD_Vector
 
 # VisualReaper is usually local in scripts or lib
 # We will use the one from reign_flashback_v3 as per v4 script

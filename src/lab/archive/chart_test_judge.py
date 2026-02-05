@@ -172,7 +172,7 @@ async def run_visual_simulation(judge_class_name: str, symbol: str, timeframe: s
     
     # 4. حساب SwingMACD_v10
     print("🌊 جاري تحليل الموجات (SwingMACD_v10)...")
-    from src.lab.SwingMACD_v10 import SwingMACD_v10
+    from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10
     sm = SwingMACD_v10()
     
     # تحويل البيانات التاريخية لـ DF يتوافق مع المؤشر

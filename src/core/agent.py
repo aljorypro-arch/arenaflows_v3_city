@@ -19,9 +19,9 @@ if root_dir not in sys.path:
     sys.path.append(root_dir)
 
 try:
-    from src.lab.SwingMACD_v11 import SwingMACD_v11 as SwingMACD_Engine
+    from src.libraries.indicators.swingmacd.swingmacd_v11 import SwingMACD_v11 as SwingMACD_Engine
 except ImportError:
-    from src.lab.SwingMACD_v10 import SwingMACD_v10 as SwingMACD_Engine
+    from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10 as SwingMACD_Engine
 
 from dataclasses import dataclass,field
 
@@ -72,6 +72,10 @@ class BaseAgent(ABC):
         
         # الفريمات الزمنية المطلوبة للوكيل (مهم للتشغيل الحي)
         self.required_timeframes: list[str] = ["1m"]
+        
+        # 🧠 ذاكرة السيادة (Global Signal Memory)
+        # لتجنب تكرار الإشارة لنفس الشمعة الزمنية
+        self.last_signal_ts: Optional[str] = None
 
     def _init_ai(self):
         """تهيئة AI بناءً على وضع المحاكاة"""
@@ -103,19 +107,20 @@ class BaseAgent(ABC):
             self._init_ai()
             self.logger.info(f"Simulation mode changed to: {value}")
 
-    async def run(self) -> None:
-        """بدء تشغيل الوكيل وتسجيله في النظام."""
-        self.logger.info(f"الوكيل [{self.name}] في وضع التشغيل.")
-        self.subscribe("market.ohlcv", self.on_market_ohlcv_sync)
-        await self.setup()
+    async def setup(self) -> None:
+        """تهيئة الاشتراكات والروابط الخاصة بالوكيل."""
+        pass
 
-    async def on_market_ohlcv_sync(self, event: ArenaEvent):
-        """تحديث بيانات السوق المحلية للوكيل بكفاءة."""
-        p = event.payload
-        for k in self.ohlcv_data:
-            if k in p:
-                # deque تقوم بإخراج القديم تلقائياً بفضل maxlen
-                self.ohlcv_data[k].appendleft(p[k])
+    def is_new_signal(self, current_ts: str) -> bool:
+        """
+        🛡️ فحص سيادي: هل هذه إشارة جديدة لشمعة جديدة؟
+        تستخدم لمنع تكرار الإشارات لنفس الشمعة.
+        """
+        if self.last_signal_ts == current_ts:
+            return False
+            
+        self.last_signal_ts = current_ts
+        return True
 
     def get_df(self) -> pd.DataFrame:
         """تحويل البيانات المخزنة إلى DataFrame متوافق مع pandas_ta."""
@@ -158,10 +163,18 @@ class BaseAgent(ABC):
             return MockTestimony()
         return None
 
-    @abstractmethod
-    async def setup(self) -> None:
-        """تهيئة الاشتراكات والروابط الخاصة بالوكيل."""
-        pass
+    async def run(self) -> None:
+        """بدء تشغيل الوكيل وتسجيله في النظام."""
+        self.logger.info(f"الوكيل [{self.name}] في وضع التشغيل.")
+        self.subscribe("market.ohlcv", self.on_market_ohlcv_sync)
+        await self.setup()
+
+    async def on_market_ohlcv_sync(self, event: ArenaEvent):
+        """تحديث بيانات السوق المحلية للوكيل بكفاءة."""
+        p = event.payload
+        for k in self.ohlcv_data:
+            if k in p:
+                self.ohlcv_data[k].appendleft(p[k])
 
     async def emit(self, topic: str, payload: Any, priority: int = 1) -> None:
         """إرسال رسالة عبر الناقل المركزي."""

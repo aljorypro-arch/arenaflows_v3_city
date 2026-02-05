@@ -126,6 +126,77 @@
             opacity: 1;
             color: var(--accent-neon);
         }
+
+        /* أنماط نبض الوكيل المتطورة */
+        .status-indicator {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            transition: all 0.5s ease;
+        }
+
+        .status-offline {
+            background: #ff4b2b;
+            /* أحمر سيادي ثابت */
+            box-shadow: 0 0 10px rgba(255, 75, 43, 0.3);
+            animation: none;
+        }
+
+        .status-online {
+            background: #00f2ff;
+            /* أخضر/سيان نابض */
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.5);
+            animation: statusPulse 2s infinite;
+        }
+
+        @keyframes statusPulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+            }
+
+            50% {
+                transform: scale(1.2);
+                box-shadow: 0 0 25px rgba(0, 242, 255, 0.8);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+            }
+        }
+
+        /* أنماط الكتاب المقدس */
+        #bible-section::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #bible-section::-webkit-scrollbar-thumb {
+            background: var(--accent-gold);
+            border-radius: 10px;
+        }
+
+        .bible-gem {
+            padding: 10px;
+            border-right: 2px solid rgba(0, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.01);
+            transition: all 0.3s ease;
+        }
+
+        .bible-gem:hover {
+            border-right: 2px solid var(--accent-neon);
+            background: rgba(0, 252, 255, 0.03);
+            transform: translateX(-5px);
+        }
+
+        code {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: var(--accent-gold);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+        }
     </style>
 </head>
 
@@ -134,14 +205,19 @@
         <div class="header-actions">
             <a href="/" class="nav-home">◀ العودة للساحة</a>
             <h2 style="color:var(--accent-gold)">المصنع السيادي</h2>
-            <button class="forge-btn" id="btn-audit">🛡️ تدقيق الكود</button>
+            <div style="display:flex; gap:10px;">
+                <button class="forge-btn" id="btn-audit" style="background:var(--accent-gold); color:black;">🛡️ تدقيق
+                    الكود</button>
+            </div>
         </div>
 
-        <div id="editor-container" contenteditable="true" spellcheck="false"># اكتب استراتيجيتك هنا أو اطلب من الـ Forge
-            Master مساعدتك...
-            class MyStrategy(BaseAgent):
-            async def on_tick(self, event):
-            pass</div>
+        <div id="editor-container" contenteditable="true" spellcheck="false">Strategy 'NewAgent_01'
+            Timeframe: 1m, 5m
+
+            analysis := ta.sovereign_analysis()
+
+            if analysis.micro_attempt and analysis.trap then
+            intent({'action': 'WAIT', 'basis': 'Found logic'})</div>
 
         <div id="chat-window" class="glass-effect">
             <div id="chat-messages">
@@ -156,21 +232,76 @@
     </div>
 
     <div id="forge-sidebar" class="glass-effect">
-        <div style="padding:20px;">
-            <h3 style="margin-bottom:15px; border-bottom:1px solid var(--glass-border); padding-bottom:5px;">هوية الوكيل
-                الجديد</h3>
-            <div style="margin-bottom:15px;">
-                <label style="display:block; font-size:0.8rem; opacity:0.6;">اسم الوكيل</label>
-                <input type="text" value="NewAgent_01"
-                    style="width:100%; background:none; border:1px solid var(--glass-border); color:white; padding:8px; border-radius:5px;">
+        <div style="padding:15px; display:flex; flex-direction:column; height:100%;">
+            <!-- هوية الوكيل -->
+            <div style="margin-bottom:20px; border-bottom:1px solid var(--glass-border); padding-bottom:10px;">
+                <h3 style="margin-bottom:10px; font-size:1.1rem; color:var(--accent-neon)">👤 هوية الوكيل</h3>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block; font-size:0.75rem; opacity:0.6; margin-bottom:4px;">اسم الوكيل
+                        السيادي</label>
+                    <input type="text" value="NewAgent_01"
+                        style="width:100%; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); color:white; padding:8px; border-radius:6px; font-family:'Outfit';">
+                </div>
+                <div id="agent-preview"
+                    style="height:120px; background:rgba(255,75,43,0.02); border:1px dashed var(--glass-border); border-radius:10px; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+                    <div id="status-dot" class="status-indicator status-offline" style="margin-bottom:8px;"></div>
+                    <span id="status-text" style="font-size:0.7rem; opacity:0.5; color:#ff4b2b;">محمل كمسودة</span>
+                </div>
             </div>
-            <div id="agent-preview"
-                style="height:200px; background:rgba(255,255,255,0.02); border:1px dashed var(--glass-border); border-radius:12px; display:flex; align-items:center; justify-content:center; flex-direction:column;">
-                <div class="status-indicator ripple" style="width:20px; height:20px; margin-bottom:10px;"></div>
-                <span style="font-size:0.8rem; opacity:0.5;">سيظهر تصوير الوكيل هنا</span>
+
+            <!-- الكتاب المقدس (Reference Bible) -->
+            <div style="flex-grow:1; overflow-y:auto; padding-right:5px;" id="bible-section">
+                <h3
+                    style="margin-bottom:15px; color:var(--accent-gold); border-bottom:1px solid var(--accent-gold); padding-bottom:5px;">
+                    📖 الكتاب المقدس (ArenaScript)</h3>
+
+                <div class="bible-gem">
+                    <h4 style="color:var(--accent-neon); font-size:0.85rem;">🏗️ الهيكل الأساسي</h4>
+                    <p style="font-size:0.75rem; opacity:0.8; line-height:1.4;">
+                        <code>Strategy "Name"</code><br>
+                        <code>Timeframe: 1m, 15m</code>
+                    </p>
+                </div>
+
+                <div class="bible-gem" style="margin-top:15px;">
+                    <h4 style="color:var(--accent-neon); font-size:0.85rem;">📊 الوصول للبيانات</h4>
+                    <ul style="font-size:0.75rem; opacity:0.8; list-style:none; padding:0;">
+                        <li>• <code>close[0]</code> : السعر الحالي</li>
+                        <li>• <code>close[1]</code> : الإغلاق السابق</li>
+                        <li>• <code>high</code>, <code>low</code>, <code>volume</code></li>
+                    </ul>
+                </div>
+
+                <div class="bible-gem" style="margin-top:15px;">
+                    <h4 style="color:var(--accent-neon); font-size:0.85rem;">🛠️ المؤشرات (ta.)</h4>
+                    <ul style="font-size:0.75rem; opacity:0.8; list-style:none; padding:0;">
+                        <li>• <code>ta.rsi(src, len)</code></li>
+                        <li>• <code>ta.ema(src, len)</code></li>
+                        <li>• <code>ta.atr(len)</code></li>
+                    </ul>
+                </div>
+
+                <div class="bible-gem"
+                    style="margin-top:15px; background:rgba(212, 175, 55, 0.05); padding:8px; border-radius:6px;">
+                    <h4 style="color:var(--accent-gold); font-size:0.85rem;">👑 المحرك السيادي</h4>
+                    <p style="font-size:0.7rem; opacity:0.9;">
+                        <code>analysis := ta.sovereign_analysis()</code><br>
+                        • <code>analysis.trend</code> (BULLISH/BEARISH)<br>
+                        • <code>analysis.confidence</code> (0 to 1.0)<br>
+                        • <code>analysis.wave</code> (IMPULSE/CORRECTION)
+                    </p>
+                </div>
+
+                <div class="bible-gem" style="margin-top:15px;">
+                    <h4 style="color:var(--accent-neon); font-size:0.85rem;">⚖️ إصدار النوايا</h4>
+                    <p style="font-size:0.7rem; opacity:0.8;">
+                        <code>intent({"action": "BUY", "confidence": 0.9})</code>
+                    </p>
+                </div>
             </div>
-            <p style="font-size:0.75rem; margin-top:20px; color:var(--accent-gold);">⚠️ القواعد السيادية: يُحظر الوصول
-                للمناطق المقفلة (RULE-060).</p>
+
+            <p style="font-size:0.7rem; margin-top:15px; color:var(--accent-gold); text-align:center; opacity:0.7;">⚠️
+                قواعد سيادية: RULE-060 مفعلة.</p>
         </div>
     </div>
 
@@ -180,17 +311,24 @@
         const chatInput = document.getElementById('chat-input');
         const btnSend = document.getElementById('btn-send');
         const btnAudit = document.getElementById('btn-audit');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
 
-        // وظيفة إضافة رسالة للدردشة
-        function addMessage(text, isAi = true) {
-            const div = document.createElement('div');
-            div.className = `message ${isAi ? 'ai-msg' : 'user-msg'}`;
-            div.innerText = text;
-            chatMessages.appendChild(div);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
+        // استماع للتغييرات في المحرر لإعادة الوكيل لحالة المسودة عند التعديل
+        editor.addEventListener('input', () => {
+            statusDot.classList.remove('status-online');
+            statusDot.classList.add('status-offline');
+            statusText.innerText = "محمل كمسودة";
+            statusText.style.color = "#ff4b2b";
 
-        // إرسال طلب لـ Ollama (Forge Master)
+            // مزامنة الاسم
+            const content = editor.innerText;
+            const match = content.match(/Strategy\s+['"]?(\w+)['"]?/);
+            if (match && match[1]) {
+                document.querySelector('input[style*="width:100%"]').value = match[1];
+            }
+        });
+
         async function sendToForgeMaster() {
             const prompt = chatInput.value.trim();
             if (!prompt) return;
@@ -198,14 +336,12 @@
             addMessage(prompt, false);
             chatInput.value = '';
 
-            // إظهار حالة "جاري التفكير"
             const typingDiv = document.createElement('div');
             typingDiv.className = 'message ai-msg';
             typingDiv.innerText = 'جاري صياغة الكود السيادي...';
             chatMessages.appendChild(typingDiv);
 
             try {
-                // سيتم ربط هذا بالمسار الحقيقي في web_server.py
                 const response = await fetch('/forge/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -214,20 +350,24 @@
 
                 const data = await response.json();
                 typingDiv.remove();
-                addMessage(data.reply);
 
-                if (data.suggested_code) {
-                    editor.innerText = data.suggested_code;
+                const replyHtml = data.reply.replace(/\n/g, '<br>');
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message ai-msg';
+                msgDiv.innerHTML = replyHtml;
+                chatMessages.appendChild(msgDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                const codeMatch = data.reply.match(/```(?:arenascript|python)?\n([\s\S]*?)```/);
+                if (codeMatch && codeMatch[1]) {
+                    editor.innerText = codeMatch[1];
+                    editor.dispatchEvent(new Event('input'));
                 }
             } catch (e) {
                 typingDiv.innerText = "❌ خطأ في الاتصال بالمصنع. تأكد من تشغيل Ollama.";
             }
         }
 
-        btnSend.onclick = sendToForgeMaster;
-        chatInput.onkeypress = (e) => { if (e.key === 'Enter') sendToForgeMaster(); };
-
-        // منطق التدقيق
         btnAudit.onclick = async () => {
             btnAudit.innerText = "🔍 جاري التدقيق...";
             btnAudit.disabled = true;
@@ -241,28 +381,49 @@
                 const data = await response.json();
 
                 if (data.safe) {
-                    const confirmSave = confirm("✅ التدقيق اكتمل بنجاح. هل أنت موافق على إنشاء هذا الوكيل/الاستراتيجية وتفعيله في النظام؟");
+                    const confirmSave = confirm("✅ التدقيق اكتمل بنجاح. هل أنت موافق على صهر وتحويل هذا الوكيل ونشره في النظام؟");
                     if (confirmSave) {
-                        await fetch('/forge/save', {
+                        const saveResp = await fetch('/forge/save', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 code: editor.innerText,
-                                filename: document.querySelector('input[type="text"]').value
+                                filename: document.querySelector('input[style*="width:100%"]').value
                             })
                         });
-                        alert("🚀 تم إنشاء الوكيل السيادي بنجاح!");
+                        const saveData = await saveResp.json();
+
+                        if (saveData.status === "success" && saveData.ready) {
+                            statusDot.classList.remove('status-offline');
+                            statusDot.classList.add('status-online');
+                            statusText.innerText = "جاهز وبانتظار النزال";
+                            statusText.style.color = "#00f2ff";
+                            alert("🚀 تم صهر وتحويل الوكيل بنجاح! هو الآن ينبض بالحياة وجاهز للاستخدام.");
+                        } else {
+                            alert("⚠️ تم الحفظ ولكن هناك خطأ في التحويل: " + (saveData.message || "خطأ غير معروف"));
+                        }
                     }
                 } else {
                     alert("🚫 الفشل في التدقيق: " + data.reason);
                 }
             } catch (e) {
-                alert("❌ فشل عملية التدقيق.");
+                alert("❌ فشل عملية التدقيق أو الحفظ.");
             } finally {
                 btnAudit.innerText = "🛡️ تدقيق الكود";
                 btnAudit.disabled = false;
             }
         };
+
+        function addMessage(text, isAi = true) {
+            const div = document.createElement('div');
+            div.className = `message ${isAi ? 'ai-msg' : 'user-msg'}`;
+            div.innerText = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        btnSend.onclick = sendToForgeMaster;
+        chatInput.onkeypress = (e) => { if (e.key === 'Enter') sendToForgeMaster(); };
     </script>
 </body>
 

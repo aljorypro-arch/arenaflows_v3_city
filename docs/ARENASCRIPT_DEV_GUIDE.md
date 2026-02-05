@@ -65,7 +65,29 @@ intent({
 
 ---
 
-## 3. كيفية التحويل (Compilation)
+## 3. محركات التحليل السيادي (Sovereign Engines) - [HOT]
+
+يمكنك الآن الوصول إلى أقوى محركات التحليل في النظام مباشرة:
+
+### 👑 التحليل السيادي الشامل (`ta.sovereign_analysis`)
+يستخدم محرك `SwingMACD_Sovereign` فائق السرعة لتحليل الاتجاه والموجات والثقة في آن واحد.
+
+```arenascript
+analysis := ta.sovereign_analysis()
+
+// الخصائص المتاحة:
+// analysis.trend          -> الاتجاه (BULLISH / BEARISH)
+// analysis.market_intent  -> نية السوق (TREND_CONTINUATION / CORRECTION / RANGE)
+// analysis.confidence     -> درجة الثقة (0.0 إلى 1.0)
+// analysis.wave           -> نوع الموجة الحالية (IMPULSE / CORRECTION)
+
+if analysis.trend == "BULLISH" and analysis.confidence > 0.8 then
+    intent({"action": "BUY", "confidence": 0.9, "basis": "ثقة سيادية عالية"})
+```
+
+---
+
+## 4. كيفية التحويل (Compilation)
 
 بعد كتابة ملف الاستراتيجية في مجلد `src/strategies/`:
 

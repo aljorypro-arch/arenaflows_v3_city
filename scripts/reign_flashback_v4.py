@@ -30,7 +30,8 @@ async def main():
     TIME_WARP_SPEED = 5000 
     
     bus = MessageBus()
-    karma = KarmaLedger()
+    # ⚠️ FLASHBACK: ملفات منفصلة عن Live
+    karma = KarmaLedger(storage_path="data/karma_ledger_flashback.json")
     reaper = VisualReaper(symbol="BTCUSDT")
     
     # 1. تحميل قضاة مجلس الوميض الجديد (The Tri-Council)
@@ -46,7 +47,7 @@ async def main():
         return
     
     # تحويل القاضي لاستخدام محرك Vector الحارق
-    from src.lab.SwingMACD_Vector import SwingMACD_Vector
+    from src.libraries.indicators.swingmacd.swingmacd_vector import SwingMACD_Vector
     for j in judges:
         if hasattr(j, 'engine'):
             j.engine = SwingMACD_Vector()
@@ -56,7 +57,8 @@ async def main():
     simulator = SovereignExchange("Simulator", bus, initial_balance=3000.0)
     await simulator.reset(initial_usdt=3000.0)
     gate = SovereignGate(bus, executor_live=None, executor_sim=simulator, mode="DEMO", leverage=5.0)
-    recorder = JudicialRecorderDB()
+    # ⚠️ FLASHBACK: قاعدة بيانات منفصلة
+    recorder = JudicialRecorderDB(db_path="data/court_flashback/flashback_v4.db")
     council = CouncilSession(judges, gate, karma, bus=bus, recorder=recorder)
     
     # 3. محرك البث المتجه

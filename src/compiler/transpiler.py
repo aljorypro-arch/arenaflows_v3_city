@@ -137,7 +137,10 @@ class ArenascriptTranspiler:
             
             for var in defined_vars:
                 if f'self.vars["{var}"] =' not in processed_line:
-                    processed_line = re.sub(rf'\b{var}\b(?!")', f'self.vars["{var}"]', processed_line)
+                    # تعديل Regex للسماح بالوصول للخصائص مثل var.property
+                    processed_line = re.sub(rf'\b{var}\b(?!["\.])', f'self.vars["{var}"]', processed_line)
+                    # دعم الوصول للخصائص في الديكشنري المحول
+                    processed_line = re.sub(rf'self\.vars\["{var}"\]\.(\w+)', f'self.vars["{var}"].get("\\1")', processed_line)
 
             # 3.5. معالجة تحويل الأنواع عند الجمع مع النصوص (Fix TypeError)
             # إذا وجدنا + بين نص ومتغير، نغلف المتغير بـ str()

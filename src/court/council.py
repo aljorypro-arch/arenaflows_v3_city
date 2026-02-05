@@ -32,6 +32,7 @@ class CouncilSession:
         self.recorder = recorder
         self.last_judgment = "WAIT"
         self.last_votes: List[Verdict] = []
+        self.last_mandate: Dict[str, Any] = None # ذاكرة المجلس لمنع تكرار نفس الأمر
 
     async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None):
         """
@@ -108,8 +109,23 @@ class CouncilSession:
             }
             await self.bus.publish("court.session_report", session_info, "Council")
 
-        # 3. التنفيذ
+        # 3. التنفيذ بالاعتماد على الحافة (Edge-Triggered Execution)
+        should_execute = False
+        
         if final_decision['action'] in ['LONG', 'SHORT', 'EXIT', 'BUY', 'SELL']:
+            # إذا لم يكن هناك مرسوم سابق، نفذ فوراً
+            if self.last_mandate is None:
+                should_execute = True
+            else:
+                # فحص التغير في الحالة (Edge Detection)
+                action_changed = final_decision['action'] != self.last_mandate['action']
+                size_changed = abs(final_decision['size'] - self.last_mandate['size']) > 1.0 # تغير أكثر من 1%
+                
+                if action_changed or size_changed:
+                    should_execute = True
+        
+        if should_execute:
+            self.last_mandate = final_decision
             msg = f"📜 SOVEREIGN DECREE: {final_decision['action']} | Size: {final_decision['size']}% | Score: {final_decision['score']:.1f}"
             if hasattr(logger, 'console'):
                 logger.console(msg)
@@ -120,8 +136,10 @@ class CouncilSession:
             
             if self.execution:
                 await self.execution.execute_mandate(final_decision)
+        elif final_decision['action'] in ['LONG', 'SHORT', 'EXIT', 'BUY', 'SELL']:
+            logger.info(f"🛡️ EDGE FILTER: {final_decision['action']} quorum reached ({final_decision['score']:.1f}) but suppressed (Redundant Signal)")
         else:
-            logger.info("🧘 Council Decision: WAIT (Quorum not reached)")
+            logger.info(f"🧘 Council Decision: WAIT (Quorum not reached - Score: {final_decision['score']:.1f})")
 
         # 4. الأرشفة
         if self.recorder:

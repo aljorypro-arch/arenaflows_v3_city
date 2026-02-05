@@ -13,9 +13,9 @@
 
 لتشغيل النظام بذكائه الكامل (Auto-Pilot):
 ```bash
-python scripts/live_mission.py
+cmd /d /c python scripts/live_mission.py
 ```
-*(سيقوم تلقائياً باكتشاف العملات والفريمات المطلوبة من الاستراتيجيات)*
+*(تم تعميم استخدام `cmd /d /c` لضمان الاستقرار في بيئة ويندوز)*
 
 ---
 
@@ -26,7 +26,7 @@ python scripts/live_mission.py
 ### 1. تحديد العملات (`--symbols`)
 لتشغيل النظام على عملات محددة فقط:
 ```bash
-python scripts/live_mission.py --symbols "SOLUSDT,XRPUSDT"
+cmd /d /c python scripts/live_mission.py --symbols "SOLUSDT,XRPUSDT"
 ```
 
 ### 2. تحديد الفريمات (`--intervals`)
@@ -64,5 +64,10 @@ python scripts/live_mission.py --symbols "BTCUSDT" --intervals "5m,1h"
 
 **لإيقاف النظام:**
 - اضغط `Ctrl+C` في الترمينال. سيقوم النظام بإغلاق الاتصالات بأمان وحفظ السجلات.
+
+---
+
+> [!TIP]
+> **ملاحظة فنية:** لمزيد من التفاصيل حول أوامر التشغيل الطرفي، راجع **[TERMINAL_SOP.md](file:///d:/SovereignCanvas/arenaflows_v2_city/docs/TERMINAL_SOP.md)**.
 
 </div>

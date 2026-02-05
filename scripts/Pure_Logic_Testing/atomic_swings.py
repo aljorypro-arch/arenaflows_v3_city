@@ -8,7 +8,7 @@ from datetime import datetime
 # إضافة مسار المشروع
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
-from src.lab.SwingMACD_v10 import SwingMACD_v10
+from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10
 
 class AtomicRadar:
     def __init__(self, symbol="BTCUSDT"):

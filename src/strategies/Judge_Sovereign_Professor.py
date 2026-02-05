@@ -1,7 +1,7 @@
 from typing import Any
 from src.core.agent import BaseAgent
 from src.agents.chronos_v3 import ChronosGate_V3
-from src.lab.SwingMACD_v10 import SwingMACD_v10
+from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10
 import pandas as pd
 
 class Judge_Sovereign_Professor(BaseAgent):

@@ -5,7 +5,7 @@ from typing import Any, Dict, Optional
 # إضافة المسار لضمان الاستيراد الصحيح
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
-from src.strategies.Judge_Sovereign_V3 import Judge_Sovereign_V3, SwingWaves_V3
+from src.strategies.active.Judge_Sovereign_V3 import Judge_Sovereign_V3, SwingWaves_V3
 
 # ==============================================================================
 # 🗣️ القاضي المتحدث (Sovereign Extended)

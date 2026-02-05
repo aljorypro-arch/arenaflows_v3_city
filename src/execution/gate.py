@@ -77,22 +77,25 @@ class SovereignGate:
             current_price = self.executor_sim.current_prices.get(symbol, 0)
 
         # 2. جلب الرصيد المتوفر
+        # 2. جلب الرصيد والمركز الحالي
         usdt_balance = 0.0
-        if self.mode == "LIVE":
-            # TODO: جلب الرصيد الحقيقي من بينانس
-            logger.warning("🚨 وضع LIVE: جلب الرصيد الحقيقي غير مكتمل حالياً.")
-            # للاختبار سنستخدم رصيد المحاكي كمؤشر
-            usdt_balance = self.executor_sim.balances.get("USDT", 0.0)
-        else:
-            usdt_balance = self.executor_sim.balances.get("USDT", 0.0)
-            logger.info(f"usdt_balance = {usdt_balance}")
+        current_position = 0.0
+        
+        # دائماً نستخدم المحاكي في وضع DEMO، وفي LIVE قد نحتاج وسيلة لجلب المراكز الحقيقية
+        executor = self.executor_sim # حالياً المحاكي هو المرجع الوحيد للمراكز
+        if executor:
+            usdt_balance = executor.balances.get("USDT", 0.0)
+            current_position = executor.positions.get(symbol, 0.0)
+            
+        logger.info(f"💰 Balance: {usdt_balance} | Current Position: {current_position}")
 
-        # 3. حساب الكمية (Quantity) عبر المنسق
+        # 3. حساب الكمية (Quantity) عبر المنسق - دعم الفجوة (Delta)
         quantity = self.sizer.calculate_quantity(
             symbol=symbol,
             size_percentage=size_percentage,
             current_price=current_price,
-            usdt_balance=usdt_balance
+            usdt_balance=usdt_balance,
+            current_position=current_position
         )
         logger.info(f"quantity = {quantity}")
         if quantity <= 0:
