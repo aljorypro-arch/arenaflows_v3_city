@@ -122,6 +122,14 @@
 
     <div id="sovereign-hud">
         <div class="hud-card">
+            <span class="hud-label">Sovereign Asset</span>
+            <select id="asset-selector" onchange="changeSovereignSymbol(this.value)"
+                style="background: #1a1d23; color: var(--accent-gold); border: 1px solid var(--border); border-radius: 4px; padding: 2px 5px; font-weight: 800; cursor: pointer; outline: none;">
+                <option value="BTCUSDT">BTCUSDT ₿</option>
+                <option value="ETHUSDT">ETHUSDT Ξ</option>
+            </select>
+        </div>
+        <div class="hud-card">
             <span class="hud-label">Sovereign Balance</span>
             <span id="hud-balance" class="hud-value color-neon">...</span>
         </div>
@@ -375,15 +383,17 @@
         }
 
         async function updateHUD() {
-            console.log("💓 [HUD] Heartbeat...");
             try {
                 const response = await fetch('/api/sovereign/monitor');
-                if (!response.ok) {
-                    console.error("❌ [HUD] API Error:", response.status);
-                    return;
-                }
+                if (!response.ok) return;
                 const data = await response.json();
-                console.log("📦 [HUD] Data received:", data);
+
+                if (data.active_symbol) {
+                    const selector = document.getElementById('asset-selector');
+                    if (selector.value !== data.active_symbol) {
+                        selector.value = data.active_symbol;
+                    }
+                }
 
                 if (data.balance && data.balance.length > 0) {
                     const lastBal = data.balance[data.balance.length - 1].usdt;
@@ -402,9 +412,23 @@
             }
         }
 
+        async function changeSovereignSymbol(symbol) {
+            console.log(`🔄 [SYSTEM] Requesting Sovereign Shift to ${symbol}...`);
+            try {
+                const response = await fetch(`/api/sovereign/select_symbol/${symbol}`, { method: 'POST' });
+                if (response.ok) {
+                    console.log("✅ [SYSTEM] Symbol shifted. Reloading Canvas...");
+                    location.reload();
+                }
+            } catch (e) {
+                console.error("❌ [SYSTEM] Symbol shift failed:", e);
+            }
+        }
+
         async function injectSovereignWaves() {
             console.log("🌊 [WAVES] Injecting SwingMACD V14 Analysis...");
-            const sym = 'BTCUSDT';
+            const selector = document.getElementById('asset-selector');
+            const sym = selector ? selector.value : 'BTCUSDT';
             const tf = '15m';
 
             try {
@@ -454,7 +478,8 @@
 
         async function injectSovereignDecisions() {
             console.log("⚖️ [DECISIONS] Indexing Court Verdicts...");
-            const sym = 'BTCUSDT';
+            const selector = document.getElementById('asset-selector');
+            const sym = selector ? selector.value : 'BTCUSDT';
             try {
                 const chart = sovereignInternalChart;
                 if (!chart) return;

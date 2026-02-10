@@ -237,7 +237,29 @@ async def get_sovereign_monitor():
     try:
         with open(monitor_path, "r") as f:
             data = json.load(f)
+        
+        # إضافة العملة النشطة الحالية للبيانات ليعرف الـ UI ما تم اختياره
+        sym_file = os.path.join(ROOT_DIR, "data", "active_symbol.json")
+        active_sym = "BTCUSDT"
+        if os.path.exists(sym_file):
+            with open(sym_file, "r") as f:
+                active_sym = json.load(f).get("active_symbol", "BTCUSDT")
+        
+        data["active_symbol"] = active_sym
         return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/sovereign/select_symbol/{symbol}")
+async def select_sovereign_symbol(symbol: str):
+    """تغيير العملة النشطة التي يراقبها النظام"""
+    sym_file = os.path.join(ROOT_DIR, "data", "active_symbol.json")
+    try:
+        os.makedirs(os.path.dirname(sym_file), exist_ok=True)
+        with open(sym_file, "w") as f:
+            json.dump({"active_symbol": symbol}, f)
+        print(f"🔄 [SYMBOL_SHIFT]: Active monitor changed to {symbol}")
+        return {"status": "success", "active_symbol": symbol}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

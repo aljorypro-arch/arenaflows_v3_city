@@ -163,6 +163,30 @@ async def main():
         
     logger.info(f"📺 تم ضبط تردد البث إلى لوحة القيادة: {monitor_path}")
 
+    # --- Sovereign Dynamic Symbol Control ---
+    active_symbol_file = os.path.abspath(os.path.join(os.path.dirname(__file__), "../data/active_symbol.json"))
+    current_active_symbol = "BTCUSDT"
+
+    def refresh_active_symbol():
+        nonlocal current_active_symbol
+        try:
+            if os.path.exists(active_symbol_file):
+                with open(active_symbol_file, "r") as f:
+                    new_sym = json.load(f).get("active_symbol", "BTCUSDT")
+                    if new_sym != current_active_symbol:
+                        logger.console(f"🔄 Sovereign Shift: Switching Monitor to {new_sym}")
+                        # Clear old history for a clean start on the new symbol
+                        monitor_data["history"] = []
+                        monitor_data["balance"] = []
+                        for k in monitor_data["weights"]:
+                            monitor_data["weights"][k] = []
+                        current_active_symbol = new_sym
+        except Exception as e:
+            logger.debug(f"Failed to refresh active symbol: {e}")
+
+    # Initial load
+    refresh_active_symbol()
+
     # --- Real-Time Stream Logic ---
     async def monitor_feed(event):
         """تحديث بيانات لوحة القيادة في الوقت الحقيقي."""
@@ -175,8 +199,12 @@ async def main():
                 return
 
             symbol = payload.get("symbol")
-            # 🛡️ تصفية: عرض عملة القيادة فقط (BTCUSDT) لمنع التذبذب بين العملات في الـ HUD
-            if symbol != "BTCUSDT":
+            
+            # 🔄 Sovereign Dynamic Refresh
+            refresh_active_symbol()
+
+            # 🛡️ تصفية: عرض العملة النشطة المختارة فقط لمنع التذبذب في الـ HUD
+            if symbol != current_active_symbol:
                 return
 
             # 1. Filter: Visualize ONLY the 5m timeframe for consistency
