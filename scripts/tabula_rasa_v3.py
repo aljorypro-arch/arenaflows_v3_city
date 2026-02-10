@@ -27,8 +27,8 @@ def execute_tabula_rasa_v3():
     print("   3. سمعة القضاة (Karma Weights) - سيعود الجميع لنقطة الصفر.")
     print("="*60 + "\n")
 
-    confirm = input("هل أنت متأكد؟ اكتب 'CONFIRM' للمتابعة: ")
-    if confirm != "CONFIRM":
+    confirm = input("هل أنت متأكد؟ اكتب 'OK' للمتابعة: ")
+    if confirm != "OK":
         print("❌ تم إلغاء العملية.")
         return
 

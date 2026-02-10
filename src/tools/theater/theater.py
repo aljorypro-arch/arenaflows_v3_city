@@ -86,40 +86,55 @@ if page == "🎭 Live Theater":
                 name='Price'
             ))
             
-            # --- SwingMACD Logic ---
+            # --- SwingMACD Logic (Sovereign V14) ---
             try:
-                from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10
-                sm = SwingMACD_v10()
-                # We need a copy with OHLC for calculation
-                sm_results = sm.calculate(prices_df)
+                # Lazy import to avoid circular issues
+                import sys
+                import os
+                # Path to libraries (Centralized fix for Sovereign City structure)
+                current_dir = os.path.dirname(os.path.abspath(__file__))
+                # theater is at src/tools/theater -> we need src/libraries
+                project_root = os.path.abspath(os.path.join(current_dir, "../../../"))
+                lib_path = os.path.join(project_root, 'src/libraries/indicators/swingmacd/14')
                 
-                # Filter results for valid swings
-                swings = [r for r in sm_results if r['price_at_swing'] is not None]
+                if lib_path not in sys.path: 
+                    sys.path.append(lib_path)
+                
+                from swingmacd_v14_sovereign import SwingMACD_v14_Sovereign
+                
+                sm = SwingMACD_v14_Sovereign()
+                # 1. Get DataFrame with indicators
+                df_calc = sm.calculate(prices_df)
+                
+                # 2. Extract Swings for Plotting
+                # We use the internal helper because Theater needs raw swing points for visualization
+                swings = sm._extract_swings(df_calc)
                 
                 if swings:
-                    swing_times = [s['timestamp'] for s in swings]
+                    swing_times = [s['time'] for s in swings]
                     swing_prices = [s['price_at_swing'] for s in swings]
-                    # Since Plotly doesn't easily support variable segment colors in a single trace for line points,
-                    # we'll use a trick: Plot the points and discrete lines if needed, or just the connecting line with markers.
-                    # Actually, the user asked for "the line between them with the same color".
-                    # This implies segments.
                     
                     for i in range(len(swings) - 1):
                         s1 = swings[i]
                         s2 = swings[i+1]
-                        # Use the color of s2 (the one that 'ended' the move) or s1
-                        # Typically the color reflects the move TO s2.
+                        
+                        # Determine color based on swing type of s2 (if High, move was UP? No, High means top of Up move)
+                        # V14 Swing: 'type': 'HIGH' or 'LOW'
+                        # If s2 is HIGH, line s1->s2 is UP (Green)
+                        color = 'green' if s2['type'] == 'HIGH' else 'red'
+                        
                         fig.add_trace(go.Scatter(
-                            x=[s1['timestamp'], s2['timestamp']],
+                            x=[s1['time'], s2['time']],
                             y=[s1['price_at_swing'], s2['price_at_swing']],
                             mode='lines+markers',
-                            line=dict(color=s2['color'], width=2),
+                            # Use hex colors or standard names
+                            line=dict(color=color, width=2),
                             marker=dict(size=8, symbol='diamond'),
-                            name=f"Swing {s2['swing_type']}",
+                            name=f"Swing {s2['type']}",
                             showlegend=False
                         ))
             except Exception as e:
-                st.error(f"SwingMACD Error: {e}")
+                st.error(f"SwingMACD V14 Error: {e}")
             
             fig.update_layout(xaxis_rangeslider_visible=False)
         else:

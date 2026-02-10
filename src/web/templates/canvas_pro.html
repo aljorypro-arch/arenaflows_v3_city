@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Canvas Pro | كانفاس السيادة المحترف</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Kufi+Arabic:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- KLineCharts Base & Pro -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@klinecharts/pro@latest/dist/klinecharts-pro.css">
+    <script src="https://cdn.jsdelivr.net/npm/klinecharts@latest/dist/klinecharts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@klinecharts/pro@latest/dist/klinecharts-pro.umd.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #07080a;
+            --panel-bg: rgba(13, 15, 20, 0.95);
+            --accent-gold: #c5a059;
+            --accent-neon: #00f2ff;
+            --text-main: #e6edf3;
+            --text-dim: #7d8590;
+            --border: rgba(197, 160, 89, 0.2);
+            --buy-green: #39ff14;
+            --sell-red: #ff3131;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Outfit', 'Noto Kufi Arabic', sans-serif;
+            overflow: hidden;
+        }
+
+        #error-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--sell-red);
+            text-align: center;
+            padding: 20px;
+        }
+
+        #sovereign-hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            pointer-events: none;
+        }
+
+        .hud-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            min-width: 150px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .hud-label {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hud-value {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .color-gold {
+            color: var(--accent-gold);
+        }
+
+        .color-neon {
+            color: var(--accent-neon);
+        }
+
+        #chart-container {
+            width: 100%;
+            height: 100vh;
+            background: var(--bg-dark);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="error-overlay">
+        <h1 dir="rtl">⚠️ خطأ في تحميل المحرك السيادي</h1>
+        <p id="error-msg"></p>
+        <button onclick="location.reload()"
+            style="padding: 10px 20px; background: var(--accent-gold); color: white; border: none; border-radius: 5px; cursor: pointer;">إعادة
+            التحميل</button>
+    </div>
+
+    <div id="sovereign-hud">
+        <div class="hud-card">
+            <span class="hud-label">Sovereign Balance</span>
+            <span id="hud-balance" class="hud-value color-neon">...</span>
+        </div>
+        <div class="hud-card">
+            <span class="hud-label">Market Pulse</span>
+            <span id="hud-price" class="hud-value color-gold">...</span>
+        </div>
+        <div class="hud-card">
+            <span class="hud-label">Sovereign State</span>
+            <span id="hud-status" class="hud-value" style="color: var(--buy-green);">ACTIVE 🛰️</span>
+        </div>
+    </div>
+
+    <div id="chart-container"></div>
+
+    <script>
+        function showError(msg) {
+            console.error("Sovereign Error:", msg);
+            document.getElementById('error-overlay').style.display = 'flex';
+            document.getElementById('error-msg').innerText = msg;
+        }
+
+        window.onerror = function (message, source, lineno, colno, error) {
+            showError(`Runtime Error: ${message} at line ${lineno}`);
+            return true;
+        };
+
+        class SovereignDatafeed {
+            async searchSymbols(search) {
+                return [
+                    { ticker: 'BTCUSDT', name: 'Bitcoin / USDT', shortName: 'BTC', market: 'crypto', exchange: 'Binance', priceCurrency: 'USDT', type: 'spot' },
+                    { ticker: 'ETHUSDT', name: 'Ethereum / USDT', shortName: 'ETH', market: 'crypto', exchange: 'Binance', priceCurrency: 'USDT', type: 'spot' }
+                ];
+            }
+
+            async getHistoryKLineData(symbol, period, from, to) {
+                try {
+                    const timeframe = this._mapPeriod(period);
+                    console.log(`📡 [DATAFEED] Fetching: ${symbol.ticker} @ ${timeframe}`);
+                    const response = await fetch(`/api/data/${symbol.ticker}/${timeframe}`);
+                    if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+                    const data = await response.json();
+                    console.log(`✅ [DATAFEED] Received ${data.length} candles`);
+
+                    if (data.length === 0) {
+                        console.warn("⚠️ [DATAFEED] No candles found in backend!");
+                    }
+
+                    return data.map(d => ({
+                        timestamp: d.timestamp,
+                        open: d.open, high: d.high, low: d.low, close: d.close,
+                        volume: d.volume, turnover: d.close * d.volume
+                    }));
+                } catch (e) {
+                    console.error("❌ [DATAFEED] Error:", e);
+                    return [];
+                }
+            }
+
+            subscribe(symbol, period, callback) {
+                console.log(`🔔 [DATAFEED] Subscribing to: ${symbol.ticker}`);
+                const timeframe = this._mapPeriod(period);
+
+                // Polling for new candles every 10 seconds
+                const interval = setInterval(async () => {
+                    try {
+                        const response = await fetch(`/api/data/${symbol.ticker}/${timeframe}`);
+                        if (!response.ok) return;
+                        const data = await response.json();
+                        if (data.length > 0) {
+                            const last = data[data.length - 1];
+                            callback({
+                                timestamp: last.timestamp,
+                                open: last.open, high: last.high, low: last.low, close: last.close,
+                                volume: last.volume, turnover: last.close * last.volume
+                            });
+                        }
+                    } catch (e) {
+                        console.warn("⚠️ [DATAFEED] Subscription Poll Failed:", e);
+                    }
+                }, 10000);
+
+                this._subscriptions = this._subscriptions || {};
+                this._subscriptions[`${symbol.ticker}_${timeframe}`] = interval;
+            }
+
+            unsubscribe(symbol, period) {
+                const timeframe = this._mapPeriod(period);
+                const key = `${symbol.ticker}_${timeframe}`;
+                if (this._subscriptions && this._subscriptions[key]) {
+                    clearInterval(this._subscriptions[key]);
+                    delete this._subscriptions[key];
+                    console.log(`🔕 [DATAFEED] Unsubscribed from: ${key}`);
+                }
+            }
+
+            _mapPeriod(period) {
+                if (period.timespan === 'minute') return `${period.multiplier}m`;
+                if (period.timespan === 'hour') return `${period.multiplier}h`;
+                if (period.timespan === 'day') return '1d';
+                return '15m';
+            }
+        }
+
+        // --- SOVEREIGN INTERCEPTOR ---
+        // KLineCharts Pro hides the internal instance. We intercept it here.
+        let sovereignInternalChart = null;
+        const originalKlineInit = klinecharts.init;
+        klinecharts.init = function (container, options) {
+            const instance = originalKlineInit(container, options);
+            sovereignInternalChart = instance;
+            console.log("🕵️‍♂️ [SYSTEM] Sovereign Interceptor captured internal chart instance.");
+            return instance;
+        };
+
+        /**
+         * SovereignWaves: Custom Overlay for SwingMACD V14
+         * Draws the wave lines and diamonds
+         */
+        function registerSovereignWaves() {
+            console.log("🛡️ [SYSTEM] Registering SovereignWaves Overlay Engine...");
+            klinecharts.registerOverlay({
+                name: 'sovereignWaves',
+                needDefaultPointFigure: false,
+                needDefaultXAxisFigure: false,
+                needDefaultYAxisFigure: false,
+                createPointFigures: ({ overlay, coordinates }) => {
+                    const figures = [];
+                    const swings = overlay.extendData || [];
+
+                    if (coordinates.length === 0) return [];
+
+                    console.log(`🎨 [WAVES_RENDER] Drawing ${coordinates.length} points on canvas`);
+
+                    for (let i = 0; i < coordinates.length - 1; i++) {
+                        const swing = swings[i] || { color: '#c5a059' };
+
+                        // Drawn Line (Solid Sovereign Gold)
+                        figures.push({
+                            type: 'line',
+                            attrs: { coordinates: [coordinates[i], coordinates[i + 1]] },
+                            styles: { style: 'solid', color: '#c5a059', size: 3, alpha: 0.8 }
+                        });
+
+                        // Detection Point (Diamond Beacon)
+                        figures.push({
+                            type: 'circle',
+                            attrs: { x: coordinates[i].x, y: coordinates[i].y, r: 6 },
+                            styles: { style: 'fill', color: swing.color || '#c5a059' }
+                        });
+
+                        // Border for the circle to make it pop
+                        figures.push({
+                            type: 'circle',
+                            attrs: { x: coordinates[i].x, y: coordinates[i].y, r: 7 },
+                            styles: { style: 'stroke', color: '#FFFFFF', size: 1 }
+                        });
+                    }
+
+                    // Render final point in stream
+                    const lastIdx = coordinates.length - 1;
+                    const lastSwing = swings[lastIdx] || { color: '#c5a059' };
+                    figures.push({
+                        type: 'circle',
+                        attrs: { x: coordinates[lastIdx].x, y: coordinates[lastIdx].y, r: 6 },
+                        styles: { style: 'fill', color: lastSwing.color || '#c5a059' }
+                    });
+
+                    return figures;
+                }
+            });
+        }
+
+        /**
+         * SovereignDecisions: Custom Overlay for Court Verdicts
+             * Draws Arrows for LONG/SHORT and markers for EXIT
+             */
+        function registerSovereignDecisions() {
+            console.log("⚖️ [SYSTEM] Registering SovereignDecisions Overlay Engine...");
+            klinecharts.registerOverlay({
+                name: 'sovereignDecisions',
+                needDefaultPointFigure: false,
+                needDefaultXAxisFigure: false,
+                needDefaultYAxisFigure: false,
+                createPointFigures: ({ overlay, coordinates }) => {
+                    const figures = [];
+                    const decisions = overlay.extendData || [];
+
+                    if (coordinates.length === 0) return [];
+
+                    for (let i = 0; i < coordinates.length; i++) {
+                        const d = decisions[i] || {};
+                        const coord = coordinates[i];
+                        const isBuy = d.action === 'BUY';
+                        const isSell = d.action === 'SELL';
+                        const color = isBuy ? '#39ff14' : (isSell ? '#ff3131' : '#ffea00');
+                        const label = isBuy ? 'LONG' : (isSell ? 'SHORT' : 'EXIT');
+
+                        // 1. Symbol Maker (Arrow for Buy/Sell, Circle for Exit)
+                        if (isBuy) {
+                            // Up Arrow
+                            figures.push({
+                                type: 'polygon',
+                                attrs: {
+                                    coordinates: [
+                                        { x: coord.x, y: coord.y - 10 },
+                                        { x: coord.x - 8, y: coord.y + 10 },
+                                        { x: coord.x + 8, y: coord.y + 10 }
+                                    ]
+                                },
+                                styles: { style: 'fill', color: color }
+                            });
+                        } else if (isSell) {
+                            // Down Arrow
+                            figures.push({
+                                type: 'polygon',
+                                attrs: {
+                                    coordinates: [
+                                        { x: coord.x, y: coord.y + 10 },
+                                        { x: coord.x - 8, y: coord.y - 10 },
+                                        { x: coord.x + 8, y: coord.y - 10 }
+                                    ]
+                                },
+                                styles: { style: 'fill', color: color }
+                            });
+                        } else {
+                            // Exit / Other
+                            figures.push({
+                                type: 'circle',
+                                attrs: { x: coord.x, y: coord.y, r: 8 },
+                                styles: { style: 'fill', color: color }
+                            });
+                        }
+
+                        // 2. Text Label
+                        figures.push({
+                            type: 'text',
+                            attrs: {
+                                x: coord.x,
+                                y: isBuy ? coord.y + 15 : (isSell ? coord.y - 25 : coord.y - 20),
+                                text: label,
+                                align: 'center',
+                                baseline: 'middle'
+                            },
+                            styles: { color: '#FFFFFF', size: 10, weight: 'bold' }
+                        });
+                    }
+                    return figures;
+                }
+            });
+        }
+
+        async function updateHUD() {
+            console.log("💓 [HUD] Heartbeat...");
+            try {
+                const response = await fetch('/api/sovereign/monitor');
+                if (!response.ok) {
+                    console.error("❌ [HUD] API Error:", response.status);
+                    return;
+                }
+                const data = await response.json();
+                console.log("📦 [HUD] Data received:", data);
+
+                if (data.balance && data.balance.length > 0) {
+                    const lastBal = data.balance[data.balance.length - 1].usdt;
+                    document.getElementById('hud-balance').innerText = `$${lastBal.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+                }
+
+                if (data.history && data.history.length > 0) {
+                    const lastEntry = data.history[data.history.length - 1];
+                    const price = lastEntry.price || lastEntry.close;
+                    if (price) {
+                        document.getElementById('hud-price').innerText = `$${price.toLocaleString()}`;
+                    }
+                }
+            } catch (e) {
+                console.warn("⚠️ [HUD] Pulse Failed:", e);
+            }
+        }
+
+        async function injectSovereignWaves() {
+            console.log("🌊 [WAVES] Injecting SwingMACD V14 Analysis...");
+            const sym = 'BTCUSDT';
+            const tf = '15m';
+
+            try {
+                // Use the intercepted instance
+                const chart = sovereignInternalChart;
+                if (!chart) {
+                    console.warn("⚠️ [WAVES] Internal chart not yet captured. Retrying...");
+                    return;
+                }
+
+                const response = await fetch(`/api/sovereign/waves/${sym}/${tf}`);
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                const r = await response.json();
+
+                if (r.status === 'success' && r.swings.length > 0) {
+                    console.log(`✅ [WAVES] Received ${r.swings.length} swing points`);
+
+                    const points = r.swings.map(s => ({
+                        timestamp: s.timestamp,
+                        value: s.price
+                    }));
+
+                    const overlayId = chart.createOverlay({
+                        name: 'sovereignWaves',
+                        id: 'sovereign_waves_main',
+                        points: points,
+                        extendData: r.swings,
+                        visible: true,
+                        zLevel: 999
+                    });
+
+                    console.log(`🎨 [WAVES] Overlay created with ID: ${overlayId}`);
+
+                    // --- SYNC DIAGNOSTIC ---
+                    const lastSwing = points[points.length - 1];
+                    console.log(`🔬 [SYNC] Last Swing TS: ${lastSwing.timestamp} (${new Date(lastSwing.timestamp).toISOString()}) Price: ${lastSwing.value}`);
+
+                    // Reset view to end to see latest waves
+                    // chart.scrollToTime(lastSwing.timestamp);
+                } else {
+                    console.warn("⚠️ [WAVES] Empty payload from waves API.");
+                }
+            } catch (e) {
+                console.error("❌ [WAVES] Sync Failed:", e);
+            }
+        }
+
+        async function injectSovereignDecisions() {
+            console.log("⚖️ [DECISIONS] Indexing Court Verdicts...");
+            const sym = 'BTCUSDT';
+            try {
+                const chart = sovereignInternalChart;
+                if (!chart) return;
+
+                const response = await fetch(`/api/sovereign/decisions/${sym}`);
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                const r = await response.json();
+
+                if (r.status === 'success' && r.decisions.length > 0) {
+                    console.log(`⚖️ [DECISIONS] Syncing ${r.decisions.length} Court Decisions`);
+
+                    const points = r.decisions.map(d => ({
+                        timestamp: d.timestamp,
+                        value: d.price // It will auto-snap to candle if price is null or weird
+                    }));
+
+                    chart.createOverlay({
+                        name: 'sovereignDecisions',
+                        id: 'sovereign_decisions_main',
+                        points: points,
+                        extendData: r.decisions,
+                        visible: true,
+                        zLevel: 1000
+                    });
+                }
+            } catch (e) {
+                console.error("❌ [DECISIONS] Sync Failed:", e);
+            }
+        }
+
+        window.onload = function () {
+            console.log("Sovereign Canvas Hub Initializing...");
+
+            // Check libraries
+            if (typeof klinechartspro === 'undefined') {
+                showError("KLineCharts Pro library not loaded. Check your internet or CDN link.");
+                return;
+            }
+
+            registerSovereignWaves();
+            registerSovereignDecisions();
+
+            try {
+                const chartPro = new klinechartspro.KLineChartPro({
+                    container: document.getElementById('chart-container'),
+                    datafeed: new SovereignDatafeed(),
+                    symbol: { ticker: 'BTCUSDT', name: 'Bitcoin / USDT', shortName: 'BTC', market: 'crypto', exchange: 'Binance', priceCurrency: 'USDT', type: 'spot' },
+                    period: { multiplier: 15, timespan: 'minute', text: '15m' },
+                    theme: 'dark'
+                });
+                console.log("Chart initialization successful.");
+
+                // Inject waves after a short delay
+                setTimeout(() => {
+                    injectSovereignWaves();
+                    injectSovereignDecisions();
+                }, 3000);
+
+                // Sovereign Heartbeat: Periodic Wave Update (every 30s)
+                setInterval(() => {
+                    console.log("💓 [SYSTEM] Sovereign Heartbeat: Refreshing Logic...");
+                    injectSovereignWaves();
+                    injectSovereignDecisions();
+                }, 30000);
+
+            } catch (e) {
+                showError(`Chart Init Failed: ${e.message}`);
+            }
+
+            setInterval(updateHUD, 3000);
+            updateHUD();
+        };
+    </script>
+</body>
+
+</html>

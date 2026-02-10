@@ -12,16 +12,7 @@ from types import SimpleNamespace
 import os
 import sys
 
-# إضافة مسار src.lab للوصول لـ SwingMACD
-# current file is src/core/agent.py
-root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-if root_dir not in sys.path:
-    sys.path.append(root_dir)
-
-try:
-    from src.libraries.indicators.swingmacd.swingmacd_v11 import SwingMACD_v11 as SwingMACD_Engine
-except ImportError:
-    from src.libraries.indicators.swingmacd.swingmacd_v10 import SwingMACD_v10 as SwingMACD_Engine
+# Legacy SwingMACD imports removed. Core now uses v14 Sovereign via lazy import.
 
 from dataclasses import dataclass,field
 
@@ -187,11 +178,22 @@ class BaseAgent(ABC):
     # ==========================================
     # ⚖️ SOVEREIGN CONSENSUS & TREND LOGIC
     # ==========================================
+    # ==========================================
+    # ⚖️ SOVEREIGN CONSENSUS & TREND LOGIC
+    # ==========================================
     def get_swing_analysis(self) -> Dict[str, Any]:
         """
-        🌊 تحليل سيادي للاتجاه باستخدام SwingMACD_v11 مع ذاكرة مؤقتة (Caching).
+        🌊 تحليل سيادي للاتجاه باستخدام SwingMACD_v14_Sovereign مع ذاكرة مؤقتة (Caching).
         """
-        if SwingMACD_Engine is None:
+         # Lazy Import to avoid circular dependency issues during initialization if any
+        try:
+            # Fix import path if needed (logic from previous Strategy fixes)
+            swingmacd_dir_14 = os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'libraries/indicators/swingmacd/14'))
+            if swingmacd_dir_14 not in sys.path:
+                sys.path.append(swingmacd_dir_14)
+            from swingmacd_v14_sovereign import SwingMACD_v14_Sovereign
+        except ImportError:
+            self.logger.error("Failed to import SwingMACD_v14_Sovereign")
             return {
                 "market_intent": "UNKNOWN",
                 "trend": "UNKNOWN",
@@ -199,7 +201,7 @@ class BaseAgent(ABC):
             }
 
         df = self.get_df()
-        if len(df) < 35:
+        if len(df) < 50:
             return {
                 "market_intent": "INITIALIZING",
                 "trend": "UNKNOWN",
@@ -210,10 +212,15 @@ class BaseAgent(ABC):
         if hasattr(self, '_swing_cache') and self._swing_cache.get('ts') == current_ts:
             return self._swing_cache['result']
 
-        sm = SwingMACD_Engine()
-        results = sm.calculate(df)
+        engine = SwingMACD_v14_Sovereign()
+        # v14 returns a DataFrame
+        try:
+            results_df = engine.calculate(df)
+        except Exception as e:
+            self.logger.error(f"Engine Calculation Error: {e}")
+            return {"market_intent": "ERROR", "trend": "ERROR", "bars_since_change": 0}
 
-        if not results:
+        if results_df.empty:
             res = {
                 "market_intent": "UNKNOWN",
                 "trend": "UNKNOWN",
@@ -222,23 +229,40 @@ class BaseAgent(ABC):
             self._swing_cache = {'ts': current_ts, 'result': res}
             return res
 
-        latest = results[-1]
-        market_state = latest.get("market_state")
+        last = results_df.iloc[-1]
+        
+        # --- DERIVE v10-Like State from v14 Data ---
+        
+        # 1. Trend (MACD > Signal)
+        macd = last.get('macd', 0)
+        signal = last.get('signal', 0)
+        trend = "BULLISH" if macd > signal else "BEARISH"
+        
+        # 2. Market Intent (from Pattern)
+        pattern = last.get('ew_pattern', 'UNKNOWN')
+        market_intent = "RANGE"
+        if pattern == "IMPULSE":
+            market_intent = "TRENDING" # or IMPULSE
+        elif pattern == "CORRECTIVE":
+            market_intent = "CORRECTION"
+            
+        # 3. Bars Since Change (Iterate backwards)
+        # We count how many bars the trend has been consistent
+        bars_since_change = 0
+        # Iterate backwards from second to last item
+        # limit lookback to 100 to stay fast
+        for i in range(len(results_df) - 2, max(-1, len(results_df) - 100), -1):
+            row = results_df.iloc[i]
+            prev_trend = "BULLISH" if row['macd'] > row['signal'] else "BEARISH"
+            if prev_trend == trend:
+                bars_since_change += 1
+            else:
+                break
 
-        if not market_state:
-            res = {
-                "market_intent": "UNKNOWN",
-                "trend": "UNKNOWN",
-                "bars_since_change": 0
-            }
-            self._swing_cache = {'ts': current_ts, 'result': res}
-            return res
-
-        # ✅ المصدر الوحيد للحقيقة
         res = {
-            "market_intent": market_state["market_intent"],
-            "trend": market_state["trend"],
-            "bars_since_change": market_state["bars_since_change"]
+            "market_intent": market_intent,
+            "trend": trend,
+            "bars_since_change": bars_since_change
         }
 
         self._swing_cache = {'ts': current_ts, 'result': res}

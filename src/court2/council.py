@@ -1,0 +1,255 @@
+import asyncio, time
+import logging
+from typing import Any, Dict, List
+from datetime import datetime
+from .config import ROUND1_TIMEOUT_SEC, RISK_DISCOUNT_ON_TIMEOUT, REQUIRED_JUDGES, DEGRADED_POSITION_REDUCTION
+from .types import CourtVerdict, Mode, JudgeVote, Decision
+from .mizan import decide
+
+logger = logging.getLogger("ArenaFlows.Court.V2")
+
+class CouncilSession:
+    def __init__(self, judges: list, execution_engine: Any = None, karma_ledger: Any = None, bus: Any = None, recorder: Any = None):
+        self.judges = judges
+        self.execution = execution_engine
+        self.karma = karma_ledger
+        self.bus = bus
+        self.recorder = recorder
+        self.last_mandate = None
+
+    async def _consult_judge_safe(self, judge: Any, market_data: Any) -> JudgeVote:
+        """
+        Wrapper to talk to both Sovereign V2 Judges and Legacy V1 Judges.
+        Handles both sync and async protocols safely.
+        """
+        judge_id = getattr(judge, "name", "Unknown")
+        judge_weight = getattr(judge, "weight", 1.0)
+
+        if self.karma:
+            try:
+                judge_weight = await self.karma.get_judge_weight(judge_id)
+            except: pass
+
+        try:
+            # 1. Attempt V2 Protocol (vote)
+            if hasattr(judge, "vote"):
+                if asyncio.iscoroutinefunction(judge.vote):
+                    # If it's async, await it. The judge internal logic should yield or use threads if heavy.
+                    result = await judge.vote(market_data)
+                else:
+                    # If it's sync, run in thread to avoid blocking loop
+                    result = await asyncio.to_thread(judge.vote, market_data)
+                
+                if isinstance(result, JudgeVote):
+                    result.weight = judge_weight
+                    return result
+                else:
+                    logger.warning(f"Judge {judge_id} vote method returned unexpected type: {type(result)}. Expected JudgeVote.")
+                    return JudgeVote(judge_id, "WAIT", 0.0, 0.0, justification="Invalid vote return type")
+            
+            # 2. Attempt V1 Protocol (get_verdict)
+            elif hasattr(judge, "get_verdict"):
+                # Legacy expects (symbol, my_pos). We assume BTCUSDT for now as per legacy code.
+                # The instruction implies passing market_data directly, but V1 judges expect specific args.
+                # Reverting to original V1 call signature for compatibility.
+                if asyncio.iscoroutinefunction(judge.get_verdict):
+                    verdict_data = await judge.get_verdict("BTCUSDT", my_pos=None)
+                else:
+                    verdict_data = await asyncio.to_thread(judge.get_verdict, "BTCUSDT", my_pos=None)
+                
+                # Normalize Decision
+                raw_dir = verdict_data.get("direction", "WAIT").upper()
+                decision: Decision = "WAIT"
+                if raw_dir in ["BUY", "LONG"]: decision = "BUY"
+                elif raw_dir in ["SELL", "SHORT"]: decision = "SELL"
+                
+                # Normalize Confidence: Force 0.0 to 1.0 range
+                conf_raw = float(verdict_data.get("confidence", 0.0))
+                if conf_raw > 1.0:
+                    conf_raw /= 100.0  # Safe assumption for 0-100 scale
+                confidence = max(0.0, min(1.0, conf_raw))
+                
+                return JudgeVote(
+                    judge_id=judge_id,
+                    decision=decision,
+                    confidence=confidence,
+                    weight=judge_weight,
+                    justification=verdict_data.get("comment", "")
+                )
+            
+            return JudgeVote(judge_id, "WAIT", 0.0, 0.0)
+
+        except Exception as e:
+            logger.error(f"⚠️ Judge {judge_id} failed: {e}")
+            return JudgeVote(judge_id, "WAIT", 0.0, 0.0)
+
+    async def _round1(self, market):
+        # We wrap the consult call to handle both types of judges
+        tasks = [self._consult_judge_safe(j, market) for j in self.judges]
+        return await asyncio.wait_for(asyncio.gather(*tasks), timeout=ROUND1_TIMEOUT_SEC)
+
+    async def run(self, market, active_judges_ids: set[str], market_snapshot: dict) -> tuple[CourtVerdict, List[JudgeVote]]:
+        start = time.time()
+
+        mode: Mode = "NORMAL"
+        if not REQUIRED_JUDGES.issubset(active_judges_ids):
+            mode = "DEGRADED"
+
+        votes = []
+        try:
+            votes = await self._round1(market)
+            valid_votes = [v for v in votes if v.weight > 0]
+            decision, conf, sc = decide(valid_votes)
+        except asyncio.TimeoutError:
+            # Fail-Fast
+            decision, conf, sc = "WAIT", 0.0, False
+            if self.bus:
+                 await self.bus.publish("court.timeout", {"time": time.time()}, "Council")
+
+        if mode == "DEGRADED":
+            conf *= DEGRADED_POSITION_REDUCTION
+
+        verdict = CourtVerdict(
+            decision=decision,
+            confidence=conf,
+            consensus_ratio=conf,
+            strong_conflict=sc,
+            mode=mode,
+            timestamp=time.time(),
+        )
+        return verdict, votes
+
+    async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None):
+        """
+        Legacy Interface Compatibility Layer.
+        Orchestrates the V2 logic + Execution Side Effects + Archiving.
+        """
+        from .data_warehouse import warehouse
+        from .types import MarketVector
+        
+        # 0. Protection: Stop if price is missing or zero (Data Crime Prevention)
+        symbol = "BTCUSDT"
+        current_price = prices.get(symbol, 0.0) if prices else 0.0
+        if current_price <= 0:
+            logger.warning(f"🚫 Aborting Council Session: Zero Price Detected for {symbol}")
+            return
+
+        # 1. Setup Context
+        active_ids = {getattr(j, "name", "Unknown") for j in self.judges}
+        
+        # Fetch historical DFA for Trend/MarketMaker
+        df_15m = warehouse.get_df(symbol, "15m")
+        df_5m = warehouse.get_df(symbol, "5m")
+        
+        # Choose the most relevant DF for the general session
+        # Fusion engine usually likes 15m, but we can pass 5m if 15m is empty
+        main_df = df_15m if not df_15m.empty else df_5m
+        
+        market = MarketVector(
+            trend=0.0, # Will be calculated by judges
+            volatility=0.0,
+            liquidity=0.0,
+            funding_rate=0.0,
+            news_risk=0.0,
+            df=main_df,
+            candles=None # df preferred
+        )
+        
+        # 3. Run the Court Logic (Pure)
+        verdict, votes = await self.run(market, active_ids, {})
+
+        # 3. Log & Publish (Side Effects)
+        self._log_verdict(verdict)
+        
+        if self.bus:
+            await self.bus.publish("court.verdict", {
+                "decision": verdict.decision,
+                "confidence": verdict.confidence, # verdict.confidence is already 0-1
+                "mode": verdict.mode,
+                "conflict": verdict.strong_conflict
+            }, "Council")
+
+        # 4. Execute (The Mandate)
+        await self._execute_mandate(verdict)
+
+        # 5. Archive (The Memory)
+        if self.recorder:
+            try:
+                session_id = datetime.now().strftime("CASE-%Y%m%d-%H%M")
+                # Map Verdict to Legacy Dict
+                legacy_decision = {
+                    "action": verdict.decision,
+                    "score": verdict.confidence,
+                    "details": f"Mode: {verdict.mode}"
+                }
+                # Map Votes to Legacy List[Verdict] (best effort)
+                # The recorder expects objects with .judge_name, .direction, etc.
+                # Our JudgeVote has .judge_id, .decision.
+                # We can wrap them dynamically or change recorder.
+                # For safety, we use a simple adapter class or struct.
+                legacy_votes = []
+                now_str = datetime.now().isoformat()
+                for v in votes:
+                    legacy_votes.append(type("LegacyVote", (object,), {
+                        "judge_id": v.judge_id, # Handle naming mismatch
+                        "judge_name": v.judge_id,
+                        "direction": v.decision,
+                        "confidence": float(v.confidence * 100), # Legacy used 0-100
+                        "execution_time": 0.0,
+                        "comment": v.justification or "",
+                        "verdict_id": str(session_id), # Ensure string
+                        "timestamp": now_str,
+                        "signature": "V2_SIG",
+                        "entry_price": float(current_price) if current_price else 0.0,
+                        "stop_loss": 0.0,
+                        "take_profit": 0.0
+                    }))
+                
+                # Check recorder column names (it uses .comment for reason)
+                # Adapter for JudicialRecorderDB which expects .comment
+                for lv in legacy_votes:
+                    lv.comment = lv.comment # Just in case
+
+                self.recorder.record_session(session_id, "BTCUSDT", legacy_decision, legacy_votes)
+            except Exception as e:
+                logger.error(f"⚠️ Failed to record session: {e}", exc_info=True)
+
+    def _log_verdict(self, v: CourtVerdict):
+        icon = "🟢" if v.decision == "BUY" else "🔴" if v.decision == "SELL" else "⚪"
+        msg = f"{icon} Sovereign Decree: {v.decision} | Conf: {v.confidence * 100:.1f}% | Mode: {v.mode}"
+        if v.strong_conflict:
+            msg += " | ⚔️ CONFLICT DETECTED"
+        logger.info(msg)
+        if hasattr(logger, "console"):
+            logger.console(msg)
+
+    async def _execute_mandate(self, v: CourtVerdict):
+        if not self.execution: return
+
+        # Map Verdict to Legacy Mandate Dict
+        action = v.decision 
+        if action == "BUY": action = "LONG"
+        elif action == "SELL": action = "SHORT"
+        
+        # Size Logic (Basic Mapping)
+        size = v.confidence # Use confidence as size percentage basis
+        
+        mandate = {
+            "action": action,
+            "size": size,
+            "score": v.confidence,
+            "details": f"Mode: {v.mode}"
+        }
+
+        # Edge Trigger Logic (Simple)
+        should_execute = False
+        if action in ["LONG", "SHORT", "EXIT"]:
+            if self.last_mandate is None:
+                should_execute = True
+            elif self.last_mandate["action"] != action:
+                should_execute = True
+        
+        if should_execute:
+            self.last_mandate = mandate
+            await self.execution.execute_mandate(mandate)
+

@@ -32,43 +32,62 @@ class SovereignReplay_Vector(BaseAgent):
         """ربط المجلس مباشرة لحقن البيانات والقفز فوق الناقل."""
         self.direct_target = target
 
-    async def start_warp(self, speed=1000, start_date=None, max_candles=None, council=None):
+    async def start_warp(self, speed=1000, start_date=None, max_candles=None, on_candle_sync=None):
+        """
+        🚀 محرك الوميض المسرع (Optimized Warp Drive - Stage 2)
+        
+        Args:
+            speed: سرعة الضخ (0 لآقصى سرعة)
+            start_date: تاريخ البدء
+            max_candles: عدد الشموع الأقصى
+            on_candle_sync: دالة الـ Callback للمزامنة الصفرية (Direct Injection)
+        """
         if self.data is None: await self.setup()
         
         view = self.data.copy()
         if start_date: view = view[view.index >= start_date]
         if max_candles: view = view.head(max_candles)
         
-        records = view.reset_index().to_dict('records')
-        total = len(records)
-        delay = 1.0 / speed if speed > 0 else 0
-        
-        self.logger.info(f"🏎️ VECTOR WARP: Starting simulation with {total} candles...")
+        total = len(view)
+        if total == 0:
+            self.logger.error("❌ No candles to replay!")
+            return
 
-        for idx, row in enumerate(records):
-            ts_iso = row['timestamp'].isoformat()
+        # Phase 1 Optimization: Use NumPy arrays
+        timestamps = view.index.values
+        opens = view['open'].values
+        highs = view['high'].values
+        lows = view['low'].values
+        closes = view['close'].values
+        volumes = view['volume'].values
+
+        delay = 1.0 / speed if speed > 0 else 0
+        self.logger.info(f"🏎️ VECTOR WARP: Starting simulation with {total} candles (Optimized Stage 2 - Sovereign Pipeline)...")
+
+        for i in range(total):
+            # Efficiently convert timestamp to ISO format
+            ts_iso = pd.Timestamp(timestamps[i]).isoformat()
             
-            # 1. Publish to Bus (for other generic subscribers)
+            # Prepare payload
             payload = {
                 "symbol": self.symbol, "timeframe": self.timeframe, "timestamp": ts_iso,
-                "open": row['open'], "high": row['high'], "low": row['low'],
-                "close": row['close'], "volume": row['volume']
+                "open": float(opens[i]), "high": float(highs[i]), "low": float(lows[i]),
+                "close": float(closes[i]), "volume": float(volumes[i])
             }
             
-            # Dispatch to Bus (Classic Path)
-            await self.bus.publish("market.ohlcv", payload, sender=self.name)
+            # 1. Direct Injection (Sovereign Pipeline)
+            if on_candle_sync:
+                # نمرر البيانات مباشرة للدالة المتزامنة (المجلس)
+                await on_candle_sync(payload)
+            else:
+                # Dispatch to Bus (Classic Path - fallback)
+                await self.bus.publish("market.ohlcv", payload, sender=self.name)
             
-            # 2. Direct Injection (Turbo Path)
-            # If target provided, we call it directly avoiding event loop overhead
-            if council:
-                # We simulate the tick by calling the session runner
-                # This makes it BLAZING FAST as we don't wait for the bus.
-                pass # Already handled in main script logically but this is for future decoupling
-                
+            # 2. Performance Throttle
             if delay > 0:
                 await asyncio.sleep(delay)
-            elif idx % 500 == 0:
-                await asyncio.sleep(0)
+            elif i % 500 == 0:
+                await asyncio.sleep(0) # Yield for other tasks every 500 candles
 
         self.logger.info("🏁 VECTOR WARP COMPLETE.")
 

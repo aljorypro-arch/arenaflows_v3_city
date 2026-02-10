@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOVEREIGN SYSTEM MANUAL V4</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-color: #e0e0e0;
+            --accent-color: #d4af37;
+            /* Gold */
+            --secondary-color: #1a1a1a;
+            --border-color: #333;
+            --code-bg: #111;
+            --success-color: #4caf50;
+            --danger-color: #f44336;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            height: 100vh;
+            width: 250px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            background-color: var(--secondary-color);
+            border-left: 1px solid var(--border-color);
+            padding-top: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            padding: 10px 20px;
+            text-decoration: none;
+            font-size: 16px;
+            color: var(--text-color);
+            display: block;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover {
+            color: var(--accent-color);
+            background-color: #333;
+        }
+
+        .sidebar .brand {
+            font-size: 24px;
+            text-align: center;
+            color: var(--accent-color);
+            margin-bottom: 30px;
+            font-weight: bold;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        /* Main Content */
+        .main {
+            margin-right: 250px;
+            /* Same as sidebar width */
+            padding: 40px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: var(--accent-color);
+        }
+
+        h1 {
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            margin-top: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        /* Code Blocks */
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            direction: ltr;
+            /* Code is always LTR */
+            text-align: left;
+        }
+
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            color: #bd93f9;
+        }
+
+        .cmd {
+            color: var(--success-color);
+        }
+
+        .flag {
+            color: #ffb86c;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .alert-info {
+            background-color: #0c5460;
+            border-color: #117a8b;
+            color: #d1ecf1;
+        }
+
+        .alert-warning {
+            background-color: #856404;
+            border-color: #ffeeba;
+            color: #fff3cd;
+        }
+
+        .alert-danger {
+            background-color: #721c24;
+            border-color: #f5c6cb;
+            color: #f8d7da;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: right;
+        }
+
+        th {
+            background-color: var(--secondary-color);
+            color: var(--accent-color);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        /* Flex containers for cards */
+        .card-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background-color: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">👑 SOVEREIGN V4</div>
+        <a href="#intro">1. المقدمة (Introduction)</a>
+        <a href="#architecture">2. الهيكلية (Architecture)</a>
+        <a href="#intelligence">3. المخابرات (Intelligence)</a>
+        <a href="#factory">4. المصنع (The Factory)</a>
+        <a href="#operations">5. العمليات (Operations)</a>
+        <a href="#lab">6. المختبر (The Lab)</a>
+        <a href="#troubleshooting">7. استكشاف الأخطاء</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <!-- 1. Introduction -->
+        <section id="intro">
+            <h1>1. الدستور السيادي الرابع (The Sovereign Manifesto)</h1>
+            <p>
+                مرحباً بك في <strong>ArenaFlows V2 City</strong>، النظام السيادي المحدث لإدارة التداول الآلي.
+                هذا النظام ليس مجرد "بوت تداول"، بل هو <strong>كيان حي</strong> يتكون من:
+            </p>
+            <ul>
+                <li><strong>عقل (Oracle & Architect):</strong> يفكر، يحلل، ويبني.</li>
+                <li><strong>قلب (Diamond Bus):</strong> يضخ المعلومات لجميع الأطراف.</li>
+                <li><strong>جسد (Agents & Judges):</strong> ينفذ الأوامر بدقة متناهية.</li>
+            </ul>
+            <div class="alert alert-info">
+                <strong>الفلسفة الجديدة:</strong> النظام لا يعمل بالفوضى. كل شيء يبدأ بـ "نية" (Intent)، ثم "تصميم"
+                (Draft)، ثم "تصنيع" (Build)، وأخيراً "تنفيذ" (Execute).
+            </div>
+        </section>
+
+        <!-- 2. Architecture -->
+        <section id="architecture">
+            <h2>2. الهيكلية العظمى (System Architecture)</h2>
+            <p>يعتمد النظام على معمارية <strong>Event-Driven Micro-Agents</strong>.</p>
+
+            <div class="card-container">
+                <div class="card">
+                    <h3>💎 The Diamond Bus</h3>
+                    <p>ناقل الرسائل المركزي (`src/core/bus.py`). هو العمود الفقري الذي يربط الجميع. لا يتحدث وكيل مع
+                        وكيل آخر مباشرة، بل عبر الناقل.</p>
+                </div>
+                <div class="card">
+                    <h3>🤖 The Agents</h3>
+                    <p>وحدات مستقلة (`src/agents/`). لكل وكيل وظيفة واحدة (مثل `OracleAgent` للتحليل، أو
+                        `BinanceExecutor` للتنفيذ).</p>
+                </div>
+                <div class="card">
+                    <h3>⚖️ The Court (V3)</h3>
+                    <p>نظام القضاء (`src/court/`). حيث تجتمع الاستراتيجيات (القضاة) للتصويت على القرارات. الديمقراطية
+                        الرقمية.</p>
+                </div>
+            </div>
+
+            <h3>دورة حياة البيانات (Data Flow)</h3>
+            <pre><code>Binance (Live) -> Bus -> Oracle (Analysis) -> Bus -> Judges (Strategies) -> Court (Voting) -> Executor (Trade)</code></pre>
+        </section>
+
+        <!-- 3. Intelligence -->
+        <section id="intelligence">
+            <h2>3. المخابرات المركزية (Intelligence Agency)</h2>
+            <p>تم استعادة وتحديث أقوى عميلين في النظام:</p>
+
+            <h3>🔮 العراف (The Oracle Agent)</h3>
+            <ul>
+                <li><strong>المسار:</strong> `src/agents/oracle_agent.py`</li>
+                <li><strong>الوظيفة:</strong> تحليل السوق تقنياً.</li>
+                <li><strong>القدرات:</strong>
+                    <ul>
+                        <li>اكتشاف السيولة (Liquidity Sweeps).</li>
+                        <li>رصد الكتل الطلبية (Order Blocks).</li>
+                        <li>تحديد تغيير هيكل السوق (MSS).</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h3>🏗️ المعماري (The Architect Agent)</h3>
+            <ul>
+                <li><strong>المسار:</strong> `src/agents/architect_agent.py`</li>
+                <li><strong>الوظيفة:</strong> مهندس الاستراتيجيات.</li>
+                <li><strong>القدرات:</strong>
+                    <ul>
+                        <li>يستقبل طلبك باللغة الطبيعية (مثلاً: "اصنع استراتيجية تشتري عند تقاطع RSI").</li>
+                        <li>يكتب الكود بلغة <strong>ArenaScript</strong>.</li>
+                        <li>يستدعي "المصنع" لتحويله إلى بايثون.</li>
+                    </ul>
+                </li>
+            </ul>
+        </section>
+
+        <!-- 4. The Factory -->
+        <section id="factory">
+            <h2>4. المصنع ولغة ArenaScript (The Factory)</h2>
+            <p>المصنع هو القلب النابض للتطوير. لا نكتب استراتيجيات بايثون يدوياً بعد الآن.</p>
+
+            <h3>🏭 سير العمل (Workflow)</h3>
+            <ol>
+                <li><strong>التصميم:</strong> المعماري يكتب ملف `.arena` في `src/strategies/codeArena`.</li>
+                <li><strong>التصنيع:</strong> يتم تشغيل `scripts/compile_strats.py`.</li>
+                <li><strong>الإنتاج:</strong> يخرج ملف `.py` جاهز في `src/strategies`.</li>
+            </ol>
+
+            <h3>📜 الكتاب المقدس (ArenaScript Bible V2)</h3>
+            <p>لغة مبسطة تعتمد على الإزاحة (Python-Style).</p>
+            <pre><code class="language-arenascript">Strategy MoonWalker
+Timeframe: 15m, 1h
+
+// المتغيرات
+rsi_val := ta.rsi(close, 14)
+ema_200 := ta.ema(close, 200)
+
+// المنطق
+if rsi_val < 30 and close > ema_200:
+    verdict(action="BUY", confidence=0.9, basis="Trend Pullback")
+
+if rsi_val > 70:
+    verdict(action="SELL", confidence=0.8, basis="Overbought")</code></pre>
+        </section>
+
+        <!-- 5. Operations -->
+        <section id="operations">
+            <h2>5. عمليات التشغيل (Operations Guide)</h2>
+
+            <div class="alert alert-warning">
+                <strong>تحذير:</strong> تأكد دائماً من تنشيط البيئة الافتراضية قبل التشغيل.
+            </div>
+
+            <h3>🎞️ الوميض المرتد (Flashback V5) - المحاكاة</h3>
+            <p>لاختبار استراتيجياتك على بيانات تاريخية بسرعة البرق.</p>
+            <pre><code>python -m scripts.reign_flashback_v5</code></pre>
+            <p><strong>المخرجات:</strong> تقرير HTML تفاعلي في `outputs/`.</p>
+
+            <h3>🔴 التشغيل الحي (Live Mission) - التداول الحقيقي</h3>
+            <p>للاتصال بـ Binance والتداول بأموال حقيقية (أو Paper Trading).</p>
+            <pre><code>python -m scripts.live_mission --symbols BTCUSDT,ETHUSDT</code></pre>
+            <ul>
+                <li><strong>المراقبة:</strong> افتح `logs/live_mission.log` لمتابعة الأحداث.</li>
+                <li><strong>الإيقاف:</strong> اضغط `Ctrl+C` وانتظر الإغلاق الآمن.</li>
+            </ul>
+
+            <h3>🎛️ وحدة التحكم (Sovereign CLI)</h3>
+            <p>لوحة تحكم نصية للمراقبة السريعة.</p>
+            <pre><code>python -m scripts.sovereign_cli</code></pre>
+        </section>
+
+        <!-- 6. The Lab -->
+        <section id="lab">
+            <h2>6. المختبر (The Lab)</h2>
+            <p>قبل نشر أي شيء، يجب اختباره هنا.</p>
+
+            <h3>🧬 اختبار العراف (Oracle Test)</h3>
+            <p>للتأكد من أن `OracleAgent` يرى السوق بشكل صحيح.</p>
+            <pre><code>python -u -m tests.oracle_test</code></pre>
+
+            <h3>🏗️ اختبار المعماري (Architect Test)</h3>
+            <p>للتأكد من أن `ArchitectAgent` قادر على بناء وتجميع الاستراتيجيات.</p>
+            <pre><code>python -u -m tests.architect_test</code></pre>
+        </section>
+
+        <!-- 7. Troubleshooting -->
+        <section id="troubleshooting">
+            <h2>7. استكشاف الأخطاء وإصلاحها (Troubleshooting)</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>المشكلة</th>
+                        <th>السبب المحتمل</th>
+                        <th>الحل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Ollama Connection Refused</td>
+                        <td>Ollama لا يعمل في الخلفية.</td>
+                        <td>تأكد من تشغيل تطبيق Ollama.</td>
+                    </tr>
+                    <tr>
+                        <td>ModuleNotFoundError</td>
+                        <td>أنت تشغل السكربت من مجلد خاطئ.</td>
+                        <td>شغل دائماً من الجذر: `d:\SovereignCanvas\arenaflows_v2_city`</td>
+                    </tr>
+                    <tr>
+                        <td>Test Hangs (تعليق الاختبار)</td>
+                        <td>MessageBus لم يغلق بشكل نظيف.</td>
+                        <td>تم حل هذه المشكلة بـ "Poison Pill"، تأكد من استخدام `bus.stop()`.</td>
+                    </tr>
+                    <tr>
+                        <td>Strategy Not Compiling</td>
+                        <td>خطأ في Syntax ملف `.arena`.</td>
+                        <td>راجع `logs/compiler.log` أو مخرجات التيرمينال.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>تم التوثيق بواسطة <strong>Antigravity</strong> - العقل السيادي | 2026</p>
+        <p><em>"من لا يوثق ملكه، لا يملكه."</em></p>
+    </footer>
+
+</body>
+
+</html>

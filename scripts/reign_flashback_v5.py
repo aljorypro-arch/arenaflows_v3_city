@@ -53,59 +53,75 @@ async def main():
     karma = KarmaLedger(storage_path="data/karma_ledger_flashback.json")
     reaper = VisualReaper(symbol="BTCUSDT")
     
-    # 1. تحميل القاضي السيادي الجديد
+    # 1. تحميل مجلس القضاة السيادي (The Council)
     strategies_path = "src/strategies"
     all_judges = JudgeLoader.load_judges_from_folder(strategies_path, bus)
     
-    # استخدام القاضي الجديد فقط للاختبار المركز
-    sovereign_judge_name = "Judge_Sovereign_SwingMACD"
-    judges = [j for j in all_judges if j.name == sovereign_judge_name]
+    # تفعيل الفريق الخاص (The Spec Ops Team)
+    target_judges = ["Judge_Sovereign_SeedGI", "Judge_Sovereign_Math", "Judge_Sovereign_SwingMACD"]
+    judges = [j for j in all_judges if j.name in target_judges]
     
     if not judges:
-        logger.warning(f"⚠️ {sovereign_judge_name} not found, falling back to trinity...")
-        # Fallback to trinity
+        logger.warning("⚠️ Spec Ops judges not found, falling back to trinity...")
         trinity_names = ["Judge_Sovereign_Radar", "Judge_Sovereign_Geometry", "Judge_Sovereign_Quality"]
         judges = [j for j in all_judges if j.name in trinity_names]
         
         if not judges:
             logger.error("❌ No judges available!")
             return
-        
-        # ترقية القضاة القدامى للمحرك السيادي
-        from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sovereign
-        for j in judges:
-            if hasattr(j, 'engine'):
-                j.engine = SwingMACD_Sovereign()
-                logger.info(f"⚔️ Judge {j.name} upgraded with SOVEREIGN ENGINE.")
-    else:
-        logger.info(f"👑 Using {sovereign_judge_name} with built-in Sovereign engine!")
     
+    # ترقية القضاة للمحرك السيادي (Vectorized Pipeline)
+    from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sovereign
+    for j in judges:
+        if j.name != "Judge_Sovereign_SwingMACD" and hasattr(j, 'engine'):
+            j.engine = SwingMACD_Sovereign()
+            logger.info(f"⚔️ Judge {j.name} upgraded with SOVEREIGN ENGINE.")
+    
+    # 🎯 المرحلة الحاسمة: الحساب المسبق للمؤشرات (Vectorized Pre-computation)
+    # هذا يضمن سرعة لحظية أثناء المحاكاة
+    replay = SovereignReplay("Chronos_Sovereign", bus, symbol="BTCUSDT", timeframe="5m")
+    # تحميل البيانات أولاً للحساب
+    await replay.load_data(start_date=datetime(2026, 1, 24), max_candles=1000)
+    
+    for j in judges:
+        if hasattr(j, 'pre_compute_indicators'):
+            logger.info(f"🧬 Vectorizing indicators for {j.name}...")
+            j.pre_compute_indicators(replay.data)
+
     # 2. المحاكي والبوابات
     simulator = SovereignExchange("Simulator", bus, initial_balance=3000.0)
     await simulator.reset(initial_usdt=3000.0)
     gate = SovereignGate(bus, executor_live=None, executor_sim=simulator, mode="DEMO", leverage=5.0)
+    
     # ⚠️ FLASHBACK: قاعدة بيانات منفصلة
     recorder = JudicialRecorderDB(db_path="data/court_flashback/flashback_v5_main.db")
     council = CouncilSession(judges, gate, karma, bus=bus, recorder=recorder)
     
-    # 3. محرك البث المتجه
-    replay = SovereignReplay("Chronos_Sovereign", bus, symbol="BTCUSDT", timeframe="5m")
-    
-    # 4. Enhanced trigger with detailed logging
+    # 4. Enhanced trigger with Bus Bypass Fix (Manual Injection)
     candle_count = 0
     signal_count = {'LONG': 0, 'SHORT': 0, 'WAIT': 0, 'EXIT': 0}
     
     async def sovereign_trigger(event):
         nonlocal candle_count
-        p = event.payload
+        # دعم الإدخال المباشر والرسائل
+        p = event.payload if hasattr(event, 'payload') else event
         current_sim_time = datetime.fromisoformat(p['timestamp'])
         current_price = float(p['close'])
         
         # تسجيل البيانات للرؤية
         reaper.add_kline(p)
         
-        # مزامنة السعر والحكم اللحظي
+        # مزامنة السعر
         simulator.current_prices["BTCUSDT"] = current_price
+        
+        # ⚔️ Manual Data Injection (Bus Bypass Fix)
+        # نغذي القضاة يدوياً لأن نمط Warp يتجاوز ناقل الرسائل لترشيد الأداء
+        from src.core.bus import ArenaEvent
+        fake_event = ArenaEvent(priority=1, topic="market.ohlcv", payload=p, sender="Chronos_Sovereign")
+        for j in judges:
+            await j.on_market_ohlcv_sync(fake_event)
+            
+        # انعقاد المجلس لإصدار الحكم
         await council.convene({"BTCUSDT": current_price}, position=None)
         
         # التقاط القرار للتقرير

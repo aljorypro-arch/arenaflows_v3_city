@@ -67,35 +67,24 @@ async def generate_visual_story():
     # ⚠️ CRITICAL: استخدام ملفات منفصلة للـ Flashback لتجنب تلويث بيانات Live
     karma = KarmaLedger(storage_path="data/karma_ledger_flashback.json")
     
-    all_judges = JudgeLoader.load_judges_from_folder("src/strategies", bus)
+    # IMPORT & SETUP SOVEREIGN SWING JUDGE
+    try:
+        from src.agents.Judge_Sovereign_Swing import Judge_Sovereign_Swing
+        judge_swing = Judge_Sovereign_Swing("Judge_Sovereign_Swing", bus)
+        print("✅ Judge_Sovereign_Swing (The Scientific Judge) Loaded Successfully.")
+    except ImportError as e:
+        logger.error(f"❌ Failed to load Judge_Sovereign_Swing: {e}")
+        return
+
+    # Select Judge Strategies (The Spec Ops Council)
+    # We override the existing loading to focus on the New Judge
+    judges = [judge_swing]
     
-    # Select Judge Strategy
-    sovereign_judge_name = "Judge_Sovereign_SeedGI"
-    judges = [j for j in all_judges if j.name == sovereign_judge_name]
-    
-    if not judges:
-        logger.warning(f"⚠️ {sovereign_judge_name} not found, falling back to trinity...")
-        trinity_names = ["Judge_Sovereign_Radar", "Judge_Sovereign_Geometry", "Judge_Sovereign_Quality"]
-        judges = [j for j in all_judges if j.name in trinity_names]
-        
-        if not judges:
-            logger.error("❌ No judges available!")
-            return
-        
-    # Upgrade judges with Sovereign Engine if needed
-    if sovereign_judge_name != "Judge_Sovereign_SwingMACD":
-        from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sovereign
-        for j in judges:
-            if hasattr(j, 'engine'):
-                j.engine = SwingMACD_Sovereign()
-                logger.info(f"⚔️ Judge {j.name} upgraded with SOVEREIGN ENGINE.")
-    else:
-        logger.info(f"👑 Using {sovereign_judge_name} with built-in Sovereign engine!")
-    
-    print(f"📊 Active Judges: {', '.join([j.name for j in judges])}")
+    # Upgrade standard judges with Sovereign Engine (Not needed for new judge, but kept for compatibility flow)
+    print(f"📊 Active Council: {', '.join([j.name for j in judges])}")
     
     # 3. Setup Simulator & Gate
-    simulator = SovereignExchange("Simulator", bus, initial_balance=3000.0)
+    simulator = SovereignExchange("Simulator", bus, initial_balance=3000.0, silent_mode=True)
     await simulator.reset(initial_usdt=3000.0)
     gate = SovereignGate(bus, executor_live=None, executor_sim=simulator, mode="DEMO", leverage=5.0)
     
@@ -125,12 +114,19 @@ async def generate_visual_story():
     
     async def sovereign_trigger(event):
         """Enhanced trigger with judgment tracking"""
-        p = event.payload
+        # Handle both Event objects (from bus) and direct dicts (from Stage 2 Direct Injection)
+        p = event.payload if hasattr(event, 'payload') else event
         current_sim_time = datetime.fromisoformat(p['timestamp'])
         current_price = float(p['close'])
         
         # Sync price
         simulator.current_prices["BTCUSDT"] = current_price
+        
+        # Parce that payload into ArenaEvent format for BaseAgent
+        from src.core.bus import ArenaEvent
+        fake_event = ArenaEvent(priority=1, topic="market.ohlcv", payload=p, sender="Chronos_Sovereign")
+        for j in judges:
+            await j.on_market_ohlcv_sync(fake_event)
         
         # Get judgment
         await council.convene({"BTCUSDT": current_price}, position=None)
@@ -173,15 +169,18 @@ async def generate_visual_story():
         logger.error("❌ No data available in replay engine!")
         return
     
+    # 🎯 Stage 2 Optimization: Pre-compute indicators for all judges
+    # This allows for instant decision making during the loop
+    for j in judges:
+        if hasattr(j, 'pre_compute_indicators'):
+            j.pre_compute_indicators(replay.data)
+    
     # ═══════════════════════════════════════════════════════════════
     # 📅 SIMULATION PERIOD CONFIGURATION
     # ═══════════════════════════════════════════════════════════════
     # Option 1: Use preset periods (uncomment one)
     # ------------------------------------------------------------
-    # PERIOD = "6h"      # Last 6 hours
-    # PERIOD = "24h"     # Last 24 hours (1 day)
-    # PERIOD = "72h"     # Last 3 days
-    PERIOD = "168h"    # Last 7 days
+    PERIOD = "720h"    # 30 Days (Full Month Verification)
     # PERIOD = "all"     # All available data
     
     # Option 2: Specify exact date range (uncomment to use)
@@ -228,7 +227,7 @@ async def generate_visual_story():
         tasks.append(asyncio.create_task(j.run()))
     
     # Run simulation
-    await replay.start_warp(start_date=start_date, speed=100, max_candles=candles_count)
+    await replay.start_warp(start_date=start_date, speed=0, max_candles=candles_count, on_candle_sync=sovereign_trigger)
     
     print("\n✅ SIMULATION COMPLETE.")
     
@@ -328,6 +327,20 @@ async def generate_visual_story():
             else:
                 colors_conf.append('#888888')
         
+        # Prepare hover text with detailed votes
+        hover_items = []
+        for _, row in judgment_df.iterrows():
+            votes_str = "<br>⚖️ <b>Detailed Votes:</b>"
+            for v in row['votes']:
+                icon = "🟢" if v['direction'] == "LONG" else "🔴" if v['direction'] == "SHORT" else "⚪"
+                votes_str += f"<br>{icon} {v['judge']}: {v['direction']} ({v['confidence']}%)"
+            
+            hover_items.append(
+                f"<b>Decision: {row['direction']}</b><br>"
+                f"Confidence: {row['confidence']:.1f}%"
+                f"{votes_str}"
+            )
+
         fig.add_trace(go.Scatter(
             x=judgment_df['timestamp'],
             y=judgment_df['confidence'],
@@ -339,10 +352,8 @@ async def generate_visual_story():
                 color=colors_conf,
                 line=dict(width=1, color='white')
             ),
-            hovertext=[
-                f"Direction: {row['direction']}<br>Confidence: {row['confidence']:.1f}%"
-                for _, row in judgment_df.iterrows()
-            ],
+            hovertext=hover_items,
+            hoverinfo="text",
             showlegend=True
         ), row=3, col=1)
         
@@ -350,11 +361,43 @@ async def generate_visual_story():
         fig.add_hline(y=60, line_dash="dash", line_color="yellow", 
                      annotation_text="Min Confidence (60%)", row=3, col=1)
     
+    # --- Advanced Metrics Calculation ---
+    # Filter for orders that actually realized PnL (EXIT or partial closes)
+    # We look at orders in simulator.orders that are FILLED and have pnl != 0
+    # Note: This might miss break-even trades (pnl=0), so we might want to check side='EXIT' or similar if pnl is 0.
+    # For now, let's assume a trade is closing if it has pnl recorded.
+    closed_trades = [o for o in simulator.orders if o.status == "FILLED" and o.pnl != 0]
+    
+    total_closed_trades = len(closed_trades)
+    winning_trades = [o for o in closed_trades if o.pnl > 0]
+    losing_trades = [o for o in closed_trades if o.pnl <= 0]
+    
+    count_win = len(winning_trades)
+    count_loss = len(losing_trades)
+    
+    win_rate = (count_win / total_closed_trades * 100) if total_closed_trades > 0 else 0.0
+    
+    gross_profit = sum(o.pnl for o in winning_trades)
+    gross_loss = sum(o.pnl for o in losing_trades) # This will be negative
+    
+    profit_factor = (gross_profit / abs(gross_loss)) if gross_loss != 0 else (gross_profit if gross_profit > 0 else 0.0)
+    
+    final_balance = simulator.balances.get('USDT', 3000.0)
+    net_pnl = final_balance - 3000.0
+    pnl_pct = (net_pnl / 3000.0) * 100
+
+    # Update Chart Title with Metrics
+    chart_title = (
+        f'👑 Flashback V5 Sovereign Story ({PERIOD if PERIOD else "Custom Period"})<br>'
+        f'<sub>Net PnL: ${net_pnl:+.2f} ({pnl_pct:+.2f}%) | '
+        f'Win Rate: {win_rate:.1f}% | PF: {profit_factor:.2f} | '
+        f'Trades: {total_closed_trades}</sub>'
+    )
+
     # Layout Styling
     fig.update_layout(
         title={
-            'text': f'👑 Flashback V5 Sovereign Story ({PERIOD if PERIOD else "Custom Period"})<br>' +
-                    f'<sub>Judges: {", ".join([j.name for j in judges])}</sub>',
+            'text': chart_title,
             'x': 0.5,
             'xanchor': 'center'
         },
@@ -384,22 +427,24 @@ async def generate_visual_story():
     fig.write_html(output_file)
     
     # Print Summary
-    print("\n" + "="*80)
+    print(f"\n" + "="*80)
     print("📊 SIMULATION RESULTS")
     print("="*80)
-    print(f"✅ Candles Processed: {len(df)}")
-    print(f"📈 Trades Executed: {len(final_trades)}")
-    print(f"   BUY:  {sum(1 for t in final_trades if t['action'] == 'BUY')}")
-    print(f"   SELL: {sum(1 for t in final_trades if t['action'] == 'SELL')}")
     
-    final_balance = simulator.balances.get('USDT', 3000.0)
-    pnl = final_balance - 3000.0
-    pnl_pct = (pnl / 3000.0) * 100
+
+    print(f"✅ Candles Processed: {len(df)}")
+    print(f"📉 Total Closed Trades: {total_closed_trades}")
+    print(f"   Win Rate:      {win_rate:.2f}% ({count_win} W / {count_loss} L)")
+    print(f"   Profit Factor: {profit_factor:.2f}")
+    print(f"   Gross Profit:  ${gross_profit:.2f}")
+    print(f"   Gross Loss:    ${gross_loss:.2f}")
     
     print(f"\n💰 Financial Results:")
     print(f"   Initial Balance: $3,000.00")
     print(f"   Final Balance:   ${final_balance:.2f}")
-    print(f"   PnL:             ${pnl:+.2f} ({pnl_pct:+.2f}%)")
+    print(f"   Net PnL:         ${net_pnl:+.2f} ({pnl_pct:+.2f}%)")
+    
+
     
     # Display all created files with absolute paths
     print("\n" + "="*80)

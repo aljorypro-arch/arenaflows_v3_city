@@ -12,7 +12,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 sys.path.append(ROOT_DIR)
 
 from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from typing import List, Dict, Any
@@ -31,6 +31,12 @@ os.makedirs(STATIC_DIR, exist_ok=True)
 os.makedirs(TEMPLATES_DIR, exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+# Mount pro-repo to serve assets directly if needed
+PRO_REPO_DIR = os.path.join(ROOT_DIR, "src", "web", "pro-repo")
+if os.path.exists(PRO_REPO_DIR):
+    app.mount("/pro-repo", StaticFiles(directory=PRO_REPO_DIR), name="pro-repo")
+
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 
 # تهيئة خزينة البيانات
@@ -58,6 +64,10 @@ async def get_index(request: Request):
         "timeframes": timeframes, # ترتيب محدد في DataVault
         "strategies": sorted(strategies)
     })
+
+@app.get("/canvas-pro", response_class=HTMLResponse)
+async def get_canvas_pro(request: Request):
+    return templates.TemplateResponse("canvas_pro.html", {"request": request})
 
 @app.get("/api/data/{symbol}/{timeframe}")
 async def get_ohlcv(symbol: str, timeframe: str):
@@ -217,6 +227,164 @@ async def scan_strategy(data: Dict[str, Any]):
         traceback.print_exc()
         return {"status": "error", "message": str(e)}
 
+@app.get("/api/sovereign/monitor")
+async def get_sovereign_monitor():
+    """جلب بيانات المراقبة الحية من ملف monitor.json"""
+    monitor_path = os.path.join(ROOT_DIR, "src", "lab", "monitor.json")
+    if not os.path.exists(monitor_path):
+        return {"status": "waiting", "message": "Simulation not started"}
+    
+    try:
+        with open(monitor_path, "r") as f:
+            data = json.load(f)
+        return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/sovereign/decisions/{symbol}")
+async def get_sovereign_decisions(symbol: str):
+    """جلب قرارات المحكمة بصيغة قابلة للرسم على الشارت"""
+    db_path = os.path.join(ROOT_DIR, "data", "court_live", "sovereign_court.db")
+    if not os.path.exists(db_path):
+        return {"status": "error", "message": "Database not found"}
+    
+    try:
+        import sqlite3
+        conn = sqlite3.connect(db_path)
+        # جلب الجلسات مع متوسط سعر الدخول المقترح من القضاة
+        query = """
+        SELECT s.timestamp, s.final_action, s.final_score, AVG(v.entry_price) as avg_price
+        FROM sessions s
+        JOIN votes v ON s.id = v.session_id
+        WHERE s.symbol = ?
+        GROUP BY s.id
+        ORDER BY s.timestamp DESC
+        LIMIT 100
+        """
+        db_df = pd.read_sql_query(query, conn, params=(symbol,))
+        conn.close()
+        
+        if db_df.empty:
+            return {"status": "success", "decisions": []}
+
+        # جلب بيانات السوق للمطابقة (نأخذ آخر 1000 شمعة)
+        market_df = vault.get_data(symbol, timeframe="15m") # نفترض 15د كمقياس افتراضي للقرار
+        
+        decisions = []
+        for _, row in db_df.iterrows():
+            action = row['final_action']
+            if action == 'WAIT': continue 
+            
+            # تحويل التوقيت إلى Timestamp للبحث
+            dt = pd.to_datetime(row['timestamp'])
+            ts_val = int(dt.timestamp() * 1000)
+            
+            # محاولة جلب السعر من بيانات السوق إذا كان 0 في الداتا بيز
+            price = row['avg_price']
+            if price <= 0 and not market_df.empty:
+                # البحث عن أقرب توقيت في بيانات السوق
+                # نقوم بتقريب التوقيت لأقرب شمعة 15 دقيقة سابقة
+                target_ts = dt.floor('15T')
+                if target_ts in market_df.index:
+                    price = market_df.loc[target_ts, 'close']
+                else:
+                    # إذا لم نجد الشمعة بالضبط، نأخذ السعر الذي يسبق هذا التوقيت مباشرة
+                    past_data = market_df[market_df.index <= dt]
+                    if not past_data.empty:
+                        price = past_data.iloc[-1]['close']
+
+            if price is not None and price > 0:
+                decisions.append({
+                    "timestamp": ts_val,
+                    "action": action, # BUY/SELL/EXIT
+                    "price": float(price),
+                    "score": row['final_score']
+                })
+            
+        return {"status": "success", "decisions": decisions}
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/sovereign/archive")
+async def get_sovereign_archive():
+    """جلب سجلات المحكمة من قاعدة البيانات"""
+    db_path = os.path.join(ROOT_DIR, "data", "court_live", "sovereign_court.db")
+    if not os.path.exists(db_path):
+        return {"status": "error", "message": "Database not found"}
+    
+    try:
+        import sqlite3
+        conn = sqlite3.connect(db_path)
+        sessions_df = pd.read_sql_query("SELECT * FROM sessions ORDER BY id DESC LIMIT 50", conn)
+        conn.close()
+        return sessions_df.to_dict(orient="records")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/sovereign/waves/{symbol}/{timeframe}")
+async def get_sovereign_waves(symbol: str, timeframe: str):
+    """جلب بيانات الموجات (SwingMACD Vector) للشارت المحترف"""
+    try:
+        # 1. جلب البيانات من الخزينة
+        df = vault.get_data(symbol, timeframe=timeframe)
+        if df.empty:
+            return {"status": "error", "message": "No data found"}
+
+        # 2. استدعاء محرك الموجات السيادي (النسخة النخبوية - Ultimate)
+        lib_path = os.path.join(ROOT_DIR, 'src/libraries/indicators/swingmacd')
+        if lib_path not in sys.path:
+            sys.path.append(lib_path)
+        
+        from swingmacd_sovereign import SwingMACD_Sovereign
+        
+        sm = SwingMACD_Sovereign()
+        # المحرك يقبل DF ويعيد قائمة قواميس (Records) بشكل افتراضي
+        results = sm.calculate(df)
+        
+        # 3. استخراج الموجات وتجهيزها للـ HTML بطريقة مقاومة للأخطاء
+        formatted_swings = []
+        for r in results:
+            # التحقق من وجود "نوع سوينق" وقيمة سعرية
+            s_type_raw = r.get('swing_type')
+            s_price = r.get('price_at_swing')
+            
+            if s_type_raw and s_price is not None and not pd.isna(s_price):
+                # تحديد الرابط الزمني
+                ts = r.get('time') or r.get('timestamp') or r.get('index')
+                
+                if ts is None:
+                    continue 
+                    
+                try:
+                    ts_val = int(pd.to_datetime(ts).timestamp() * 1000)
+                except:
+                    continue
+                
+                s_type = "HIGH" if "High" in str(s_type_raw) else "LOW"
+                
+                formatted_swings.append({
+                    "timestamp": ts_val,
+                    "price": float(s_price),
+                    "type": s_type,
+                    "color": "#39ff14" if s_type == "HIGH" else "#ff3131"
+                })
+            
+        return {
+            "status": "success",
+            "symbol": symbol,
+            "timeframe": timeframe,
+            "engine": "SOVEREIGN_ULTIMATE",
+            "swings": formatted_swings
+        }
+    except Exception as e:
+        import traceback
+        print(f"❌ [WAVES_VECTOR ERROR]: {str(e)}")
+        traceback.print_exc()
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8015)
+    # تم تفعيل الـ reload التلقائي لتسهيل التطوير البرمجي السيادي
+    uvicorn.run("main:app", host="0.0.0.0", port=8015, reload=True)

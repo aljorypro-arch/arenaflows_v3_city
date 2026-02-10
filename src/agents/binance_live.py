@@ -86,36 +86,60 @@ class BinanceLiveAgent(BaseAgent):
                 await asyncio.sleep(self._reconnect_delay)
 
     async def _fetch_and_broadcast_history(self):
-        """جلب آخر 500 شمعة من REST API وبثها للنظام."""
+        """جلب آخر 200 شمعة من REST API وبثها للنظام (Parallel & Optimized)."""
+        limit = 200
+        tasks = []
+
+        async with httpx.AsyncClient() as client:
+            # 1. Prepare all requests
+            for symbol in self.symbols:
+                for interval in self.intervals:
+                    url = f"https://api.binance.com/api/v3/klines?symbol={symbol.upper()}&interval={interval}&limit={limit}"
+                    tasks.append(self._fetch_single_history(client, symbol, interval, url))
+            
+            # 2. Execute in parallel
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            
+            # 3. Process results
+            for res in results:
+                if isinstance(res, Exception):
+                    self.logger.error(f"❌ خطأ أثناء جلب التاريخ: {res}")
+
+    async def _fetch_single_history(self, client, symbol, interval, url):
+        """Helper for parallel fetch."""
         try:
-            async with httpx.AsyncClient() as client:
-                for symbol in self.symbols:
-                    for interval in self.intervals:
-                        limit = 500 # يكفي لبناء المؤشرات
-                        url = f"https://api.binance.com/api/v3/klines?symbol={symbol.upper()}&interval={interval}&limit={limit}"
-                        
-                        resp = await client.get(url)
-                        if resp.status_code == 200:
-                            klines = resp.json()
-                            self.logger.info(f"📥 تم جلب {len(klines)} شمعة تاريخية لـ {symbol} {interval}")
-                            
-                            for k in klines:
-                                ts = datetime.fromtimestamp(k[0] / 1000.0)
-                                candle_data = {
-                                    "symbol": symbol.upper(),
-                                    "timeframe": interval,
-                                    "timestamp": ts.isoformat(),
-                                    "open": float(k[1]), "high": float(k[2]), "low": float(k[3]), "close": float(k[4]), "volume": float(k[5]),
-                                    "is_closed": True,
-                                    "is_history": True
-                                }
-                                self._current_prices[symbol.upper()] = candle_data['close']
-                                await self.bus.publish(topic="market.ohlcv", payload=candle_data, sender=self.name, priority=1)
-                        else:
-                            self.logger.error(f"❌ فشل جلب التاريخ لـ {symbol}: {resp.status_code}")
-                            
+            resp = await client.get(url, timeout=10.0)
+            if resp.status_code == 200:
+                klines = resp.json()
+                self.logger.info(f"📥 تم جلب {len(klines)} شمعة تاريخية لـ {symbol} {interval}")
+                
+                # Optimization: Do NOT broadcast 500 events per symbol.
+                # Instead, just update the internal state and let agents query it or send a single "HISTORY_LOADED" event.
+                # BUT, since Judges rely on 'market.ohlcv' to build their buffer, we must send them.
+                # We will send them, but we can do it faster or in a way that doesn't choke the bus.
+                
+                # Current approach: Publish all. 
+                # To speed up, we don't await each publish individually in a blocking way if not needed.
+                # The bus.publish is async, so we just fire them.
+                
+                for k in klines:
+                    ts = datetime.fromtimestamp(k[0] / 1000.0)
+                    candle_data = {
+                        "symbol": symbol.upper(),
+                        "timeframe": interval,
+                        "timestamp": ts.isoformat(),
+                        "open": float(k[1]), "high": float(k[2]), "low": float(k[3]), "close": float(k[4]), "volume": float(k[5]),
+                        "is_closed": True,
+                        "is_history": True
+                    }
+                    self._current_prices[symbol.upper()] = candle_data['close']
+                    # Use a lower priority for history to let heartbeat/status pass through
+                    await self.bus.publish(topic="market.ohlcv", payload=candle_data, sender=self.name, priority=0)
+                    
+            else:
+                self.logger.error(f"❌ فشل جلب التاريخ لـ {symbol}: {resp.status_code}")
         except Exception as e:
-            self.logger.error(f"⚠️ خطأ في تحميل البيانات التاريخية: {e}")
+            self.logger.error(f"⚠️ تفشل جلب {symbol} {interval}: {e}")
 
     async def _handle_message(self, message: str):
         """معالجة الرسالة الواردة من WebSocket"""

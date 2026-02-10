@@ -21,7 +21,11 @@ from src.core.bus_v2_multisymbol import MultiSymbolMessageBus as MessageBus
 from src.agents.binance_live import BinanceLiveAgent
 from src.agents.binance_executor_v3 import BinanceExecutorV3
 from src.core.scheduler import SovereignScheduler
-from src.court.council import CouncilSession
+# from src.court.council import CouncilSession # Legacy
+from src.court2.council import CouncilSession # Sovereign V2
+from src.court2.judges.trend import Judge_Trend
+from src.court2.judges.market_maker import Judge_MarketMaker
+from src.court2.data_warehouse import warehouse
 from src.court.karma_ledger import KarmaLedger
 from src.court.judicial_db import JudicialRecorderDB
 from src.agents.wave_judge import WaveJudge
@@ -97,20 +101,25 @@ async def main():
     # 2. استدعاء القضاة (ديناميكياً عبر المحمل)
     logger.info("🧩 جاري استدعاء القضاة عبر نظام الملحقات (Plugin System)...")
     # FIX: Use relative path from scripts/ folder
-    strategies_path = os.path.join(os.path.dirname(__file__), "..", "src", "strategies")
-    judges = JudgeLoader.load_judges_from_folder(strategies_path, bus)
+    strategies_path = os.path.join(os.path.dirname(__file__), "..", "src", "strategies", "active")
+    plugin_judges = JudgeLoader.load_judges_from_folder(strategies_path, bus)
     
     # -- Spec Ops Selection --
-    target_judges = [
-        "Judge_Sovereign_Math" # 📐 The Mathematician (Full Authority Mode)
+    target_judges_names = [
+        "Judge_Sovereign_Fusion" # ⚖️ The Fusion Executive (Legacy/Plugin style)
     ]
     
     # Debug: Print all available judge names
-    all_names = [j.name for j in judges]
-    logger.info(f"Available Judges: {all_names}")
+    all_names = [j.name for j in plugin_judges]
+    logger.info(f"Available Plugin Judges: {all_names}")
     
-    judges = [j for j in judges if j.name in target_judges]
-    logger.console(f"⚔️ Spec Ops Team Activated: {[j.name for j in judges]}")
+    judges = [j for j in plugin_judges if j.name in target_judges_names]
+    
+    # 🏛️ Adding the NEW Sovereign V2 Core Judges
+    judges.append(Judge_Trend(weight=4.5))
+    judges.append(Judge_MarketMaker(weight=3.5))
+    
+    logger.console(f"⚔️ Spec Ops Team Activated: {[getattr(j, 'name', 'CoreJudge') for j in judges]}")
     
     # 🛑 تم تفعيل قاضي الموجات كناشر للعلم في الخلفية (Background Oracle)
     # لا يشارك في تصويت المجلس ولكن يبث نتائجه عبر الـ WaveInterface
@@ -156,10 +165,20 @@ async def main():
 
     # --- Real-Time Stream Logic ---
     async def monitor_feed(event):
-        """تحديث لوحة القيادة لحظياً مع كل شمعة."""
+        """تحديث بيانات لوحة القيادة في الوقت الحقيقي."""
         try:
             payload = event.payload
             
+            # 🛡️ حماية من الاختناق (I/O Protection)
+            # تخطي البيانات التاريخية لمنع تجميد النظام أثناء الـ Backfill
+            if payload.get("is_history"):
+                return
+
+            symbol = payload.get("symbol")
+            # 🛡️ تصفية: عرض عملة القيادة فقط (BTCUSDT) لمنع التذبذب بين العملات في الـ HUD
+            if symbol != "BTCUSDT":
+                return
+
             # 1. Filter: Visualize ONLY the 5m timeframe for consistency
             if payload.get("timeframe") != "5m":
                 return
@@ -256,7 +275,8 @@ async def main():
 
     # الاشتراك في قناة السوق
     bus.subscribe("market.ohlcv", monitor_feed)
-    logger.info("📡 تم الاشتراك في بث الأسعار (Real-Time Monitor Attached).")
+    bus.subscribe("market.ohlcv", lambda e: warehouse.update_candle(e.payload))
+    logger.info("📡 تم الاشتراك في بث الأسعار (Warehouse & Monitor Attached).")
 
 
     # 4. تسجيل المجلس في الجدول الزمني
@@ -322,8 +342,9 @@ async def main():
     # 5. مصدر البيانات (الواقع)
     # نحتاج لتفعيل الرموز والفريمات
     # 🚀 العملات القيادية (Multi-Symbol Support)
-    symbols = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT"]
-    intervals = ["5m", "15m", "1h"] # تجميع كل الفريمات المطلوبة
+    # symbols = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT"]
+    symbols = ["BTCUSDT", "ETHUSDT"]
+    intervals = ["5m", "15m"] # تجميع كل الفريمات المطلوبة
     
     market_source = BinanceLiveAgent("RealityGate", bus, symbols, intervals)
     
@@ -408,9 +429,17 @@ async def main():
     
     # تشغيل القضاة
     for judge in judges:
-        tasks.append(asyncio.create_task(judge.run()))
+        if hasattr(judge, 'run'):
+            tasks.append(asyncio.create_task(judge.run()))
+        else:
+            logger.info(f"⚖️ Passive Judge Registered: {getattr(judge, 'id', 'Unknown')}")
     
     logger.info("✅ جميع الأنظمة تعمل. المجلس في انتظار الدقة القادمة...")
+    print("\n" + "="*50)
+    print("🚀 SOVEREIGN SYSTEM IS LIVE")
+    print("⏳ Waiting for market data stream...")
+    print("Press Ctrl+C to stop.")
+    print("="*50 + "\n")
     
     try:
         # تشغيل تجريبي لمدة قصيرة أو انتظار الإيقاف

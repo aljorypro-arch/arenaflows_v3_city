@@ -1,0 +1,54 @@
+# ArenaScript The Sovereign Bible (V2 Edition) 📜
+
+## 1. Structure & Syntax (Python-Like)
+ArenaScript V2 is strictly **indentation-based**. No braces `{ }`.
+
+### Header
+Must start with:
+```arenascript
+Strategy Name
+Timeframe: 15m, 1h
+```
+
+### Variables
+Use `:=` for assignment.
+`rsi_val := ta.rsi(close, 14)`
+
+### Logic
+Standard Python-like logic.
+`if condition:`
+    `...`
+
+### The Verdict (The Law)
+Do not use `buy` or `sell` directly. You must return a verdict.
+`verdict(action="BUY", confidence=0.8, basis="Reason")`
+
+- **Actions**: "BUY", "SELL", "WAIT".
+- **Confidence**: 0.0 to 1.0.
+
+## 2. Technical Library (Ta Lib)
+Access indicators via `ta.` prefix.
+
+- `ta.rsi(source, len)`
+- `ta.ema(source, len)`
+- `ta.sma(source, len)`
+- `ta.macd(source)`
+- `ta.crossover(a, b)`
+- `ta.crossunder(a, b)`
+
+## 3. Example
+```arenascript
+Strategy MyBeast
+Timeframe: 1h
+
+rsi_val := ta.rsi(close, 14)
+
+if rsi_val < 30:
+    verdict(action="BUY", confidence=0.9, basis="Oversold")
+
+if rsi_val > 70:
+    verdict(action="SELL", confidence=0.9, basis="Overbought")
+```
+
+---
+*End of Bible. Use this knowledge to construct victory.*

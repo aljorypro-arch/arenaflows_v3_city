@@ -65,42 +65,28 @@ async def broadcast_event(event_dict: dict):
 
 # --- مسارات المصنع السيادي ---
 
+from src.agents.architect_agent import ArchitectAgent
+
+# تهيئة المعماري للخادم
+server_bus = MessageBus()
+architect = ArchitectAgent("ForgeArchitect", server_bus)
+
 @app.post("/forge/chat")
 async def forge_chat(payload: dict = Body(...)):
     prompt = payload.get("prompt")
     try:
-        async with httpx.AsyncClient() as client:
-            # حقل النظام: الدستور الذي لا يمكن للذكاء الاصطناعي تجاهله
-            # بروتوكول المصنع المتوازن: تفضيل ArenaScript مع مرونة برمجية
-            system_instr = (
-                "You are the SOVEREIGN FORGE MASTER. Expert in ArenaScript and ArenaFlows Core.\n\n"
-                "PRIMARY DIRECTIVE: Use ArenaScript for all strategy logic unless Python is explicitly requested.\n"
-                "ARENASCRIPT RULES:\n"
-                "- Use `Strategy 'Name'`, `Timeframe: 1m, 5m`.\n"
-                "- Variables: `val := ta.rsi(close, 14)`.\n"
-                "- Logic: `if condition then ... [elif ... then ...] [else ...] `.\n"
-                "- Action: `intent({'action': 'BUY', 'confidence': 0.9, 'basis': '...'})`.\n"
-                "- Sovereign Analysis: `analysis := ta.sovereign_analysis()` provides .trend, .micro_attempt, and .trap.\n\n"
-                "SEED LOGIC: `if analysis.micro_attempt and analysis.trap then action := analysis.trend == 'BULLISH' ? 'BUY' : 'SELL'`.\n\n"
-                "Reply clearly in Arabic, then provide the code block."
-            )
+        # استخدام المعماري الموحد بدلاً من الاتصال المباشر
+        # هذا يضمن استخدام "الكتاب المقدس" ونفس المنطق في كل النظام
+        reply_text = await architect.ask_architect(prompt, name="ForgeQuery")
+        
+        if not reply_text:
+            reply_text = "⚠️ لم أتمكن من استلهام رد. تأكد من تشغيل Ollama."
             
-            resp = await client.post("http://127.0.0.1:11434/api/generate", json={
-                "model": "arenaflows-code",
-                "prompt": f"{system_instr}\n\nUser Question: {prompt}\n\nForge Master Response:",
-                "options": {
-                    "temperature": 0.2, # لضمان إجابة محددة وسريعة
-                    "num_ctx": 4096,
-                    "stop": ["User:", "Question:"]
-                },
-                "stream": False
-            }, timeout=60.0) # زيادة المهلة لضمان الاستجابة
+        return {"reply": f"**[رد المعماري الموحد]**\n\n{reply_text}", "suggested_code": None}
             
-            result = resp.json()
-            reply_text = result.get("response", "لقد سمعت قولك، وجاري الصهر...")
-            return {"reply": f"**[رد سيد المصنع]**\n\n{reply_text}", "suggested_code": None}
     except Exception as e:
-        return {"reply": f"⚠️ العقل الصناعي (Ollama) غير مستجيب: {str(e)}", "suggested_code": None}
+        logger.error(f"❌ خطأ في المعماري: {e}")
+        return {"reply": f"⚠️ العقل المعماري واجه مشكلة: {str(e)}", "suggested_code": None}
 
 @app.post("/forge/audit")
 async def forge_audit(payload: dict = Body(...)):

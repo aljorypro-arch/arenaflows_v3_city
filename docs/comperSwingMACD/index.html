@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقارنة إصدارات SwingMACD | السيادة</title>
+    <script src="https://cdn.jsdelivr.net/npm/klinecharts@9/dist/klinecharts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="data.js"></script>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>🔬 مختبر السيادة</h2>
+        <div class="control-group">
+            <label>الإطار الزمني (Timeframe)</label>
+            <div class="btn-group" id="tf-buttons">
+                <button class="active" onclick="changeTimeframe('5m')">5m</button>
+                <button onclick="changeTimeframe('15m')">15m</button>
+                <button onclick="changeTimeframe('1m')">1m</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>الإصدار (Version)</label>
+            <div class="btn-group vertical" id="ver-buttons">
+                <button class="active" onclick="changeVersion('v13')">
+                    v13 (السيادة المتقدمة)
+                    <small>موجات إليوت + ذكاء</small>
+                </button>
+                <button onclick="changeVersion('v12')">
+                    v12 (Sovereign)
+                    <small>الأداء الخارق + فيكتور</small>
+                </button>
+                <button onclick="changeVersion('v11')">
+                    v11 (السياق)
+                    <small>إضافة سياق السوق</small>
+                </button>
+                <button onclick="changeVersion('v10')">
+                    v10 (الكلاسيكي)
+                    <small>الأساس الملكي</small>
+                </button>
+            </div>
+        </div>
+
+        <div class="info-panel" id="info-panel">
+            <h3>📊 بيانات الشمعة</h3>
+            <div id="candle-info">----</div>
+            <hr>
+            <h3>🌊 حالة الموجة</h3>
+            <div id="wave-info">----</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="chart-container"></div>
+    </div>
+
+    <script>
+        // --- State (Moved to top) ---
+        let currentTF = '5m';
+        let currentVer = 'v13';
+
+        // --- Setup Chart ---
+        let chart;
+        function initChart() {
+            try {
+                if (typeof klinecharts === 'undefined' || !klinecharts.init) {
+                    throw new Error("KLineCharts not loaded yet");
+                }
+                chart = klinecharts.init('chart-container');
+                // Configure Chart Styles for "Sovereign" Look
+                chart.setStyles({
+                    grid: {
+                        show: true,
+                        horizontal: { color: '#333' },
+                        vertical: { color: '#333' }
+                    },
+                    indicator: {
+                        bars: [{
+                            style: 'fill',
+                            borderStyle: 'solid',
+                            borderSize: 1,
+                            borderDashedValue: [2, 2],
+                            upColor: '#26a69a',
+                            downColor: '#ef5350',
+                            noChangeColor: '#888888'
+                        }],
+                        lines: [{
+                            style: 'solid',
+                            smooth: true,
+                            size: 1,
+                            dashedValue: [2, 2],
+                            color: '#FF9600'
+                        }]
+                    }
+                });
+
+                // --- Zigzag Overlay Registration ---
+                klinecharts.registerOverlay({
+                    name: 'zigzagLine',
+                    totalStep: 3,
+                    needSeriesDataCoordinate: true,
+                    createPointFigures: ({ coordinates }) => {
+                        try {
+                            if (!coordinates || !Array.isArray(coordinates) || coordinates.length < 2) return [];
+
+                            const validCoords = coordinates.filter(c =>
+                                c && typeof c === 'object' &&
+                                typeof c.x === 'number' && isFinite(c.x) &&
+                                typeof c.y === 'number' && isFinite(c.y)
+                            );
+
+                            if (validCoords.length < 2) return [];
+
+                            const figures = [
+                                {
+                                    type: 'line',
+                                    attrs: { coordinates: validCoords },
+                                    styles: { style: 'solid', color: '#FFD700', size: 2 }
+                                }
+                            ];
+
+                            validCoords.forEach(c => {
+                                figures.push({
+                                    type: 'circle',
+                                    attrs: { x: c.x, y: c.y, r: 3 },
+                                    styles: { style: 'fill', color: '#FFFFFF' }
+                                });
+                            });
+
+                            return figures;
+                        } catch (e) {
+                            console.warn("Zigzag render error:", e);
+                            return [];
+                        }
+                    }
+                });
+
+                // Custom Indicator: SwingMACD_Ready
+                klinecharts.registerIndicator({
+                    name: 'SwingMACD_Ready',
+                    shortName: 'SwingMACD',
+                    calc: (kLineDataList) => {
+                        return kLineDataList.map(k => ({
+                            dif: k.macd || 0,
+                            dea: k.signal || 0,
+                            macd: k.histogram || 0
+                        }));
+                    },
+                    series: 'price',
+                    figures: [
+                        { key: 'dif', title: 'MACD: ', type: 'line' },
+                        { key: 'dea', title: 'Signal: ', type: 'line' },
+                        {
+                            key: 'macd',
+                            title: 'Hist: ',
+                            type: 'bar',
+                            baseValue: 0,
+                            styles: (data) => {
+                                const d = data.current;
+                                const color = (d.macd >= 0) ? '#26a69a' : '#ef5350';
+                                return { upColor: color, downColor: color, noChangeColor: color };
+                            }
+                        }
+                    ]
+                });
+
+                return true;
+            } catch (e) {
+                console.error("Failed to initialize chart:", e);
+                document.getElementById('chart-container').innerHTML = `<div style="color:red; padding:20px; text-align:center;">🚩 خطأ في تحميل المحرك الرسومي: ${e.message}</div>`;
+                return false;
+            }
+        }
+
+        // --- Functions ---
+
+        function loadData() {
+            if (!chart) {
+                if (!initChart()) return;
+            }
+
+            if (typeof SWING_MACD_DATA === 'undefined') {
+                alert("لم يتم تحميل ملف البيانات (data.js)!");
+                return;
+            }
+
+            const tfData = SWING_MACD_DATA[currentTF];
+            const verData = tfData ? tfData[currentVer] : null;
+
+            if (!verData) {
+                console.warn("No data for", currentTF, currentVer);
+                return;
+            }
+
+            // 1. Clear Overlays and Indicators BEFORE applying new data
+            // This prevents the rendering engine from trying to draw old points on new timeframe data
+            chart.removeOverlay({ name: 'zigzagLine' });
+
+            // 2. Set Candle Data
+            chart.applyNewData(verData.candles);
+
+            // 3. Defer Drawing Overlays and Indicators until the next animation frame
+            // This ensures KLineCharts has finished indexing the new candles and timestamps
+            requestAnimationFrame(() => {
+                try {
+                    // Update Zigzag Overlay
+                    const zigzagPoints = verData.zigzag;
+                    if (zigzagPoints && zigzagPoints.length > 0) {
+                        const points = zigzagPoints
+                            .filter(p => p && typeof p.price === 'number' && isFinite(p.price))
+                            .map(p => ({
+                                timestamp: p.timestamp,
+                                value: p.price
+                            }));
+
+                        if (points.length > 1) {
+                            chart.createOverlay({
+                                name: 'zigzagLine',
+                                groupId: 'kline',
+                                lock: true,
+                                points: points
+                            });
+                        }
+                    }
+
+                    // Re-create Indicator in its pane
+                    chart.createIndicator('SwingMACD_Ready', false, { id: 'pane_1' });
+                } catch (e) {
+                    console.error("Error in deferred drawing:", e);
+                }
+            });
+        }
+
+        // --- Event Handlers ---
+        function changeTimeframe(tf) {
+            currentTF = tf;
+            updateUI();
+            loadData();
+        }
+
+        function changeVersion(ver) {
+            currentVer = ver;
+            updateUI();
+            loadData();
+        }
+
+        function updateUI() {
+            document.querySelectorAll('#tf-buttons button').forEach(b => {
+                b.classList.remove('active');
+                if (b.innerText.trim() === currentTF) b.classList.add('active');
+            });
+
+            document.querySelectorAll('#ver-buttons button').forEach(b => {
+                b.classList.remove('active');
+                if (b.getAttribute('onclick').includes(`'${currentVer}'`)) b.classList.add('active');
+            });
+        }
+
+        // --- Chart Crosshair Info ---
+        window.onload = () => {
+            if (initChart()) {
+                chart.subscribeAction('crosshair', (data) => {
+                    if (!data.kLineData) return;
+                    const k = data.kLineData;
+
+                    document.getElementById('candle-info').innerHTML = `
+                        <div>Time: ${new Date(k.timestamp).toLocaleTimeString()}</div>
+                        <div>Open: ${k.open}</div>
+                        <div>High: ${k.high}</div>
+                        <div>Low: ${k.low}</div>
+                        <div>Close: ${k.close}</div>
+                    `;
+
+                    if (k.market_state) {
+                        const ms = k.market_state;
+                        document.getElementById('wave-info').innerHTML = `
+                            <div class="tag ${ms.trend}">${ms.trend}</div>
+                            <div class="tag ${ms.momentum}">${ms.momentum}</div>
+                            <div>Wave: ${ms.wave}</div>
+                            <div>Intent: ${ms.market_intent}</div>
+                        `;
+                    } else {
+                        document.getElementById('wave-info').innerHTML = `<small>لا تتوفر بيانات حالة</small>`;
+                    }
+                });
+                loadData();
+                updateUI();
+            }
+        };
+
+    </script>
+</body>
+
+</html>

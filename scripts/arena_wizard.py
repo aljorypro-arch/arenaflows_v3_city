@@ -1,6 +1,7 @@
 """
-🧙‍♂️ معالج الساحة (Arena Wizard)
-أداة سطر أوامر تفاعلية لتوليد استراتيجيات ArenaScript باستخدام الذكاء المحلي.
+🧙‍♂️ معالج الساحة (Arena Wizard) - V2 (Unified)
+أداة سطر أوامر تفاعلية لتوليد استراتيجيات ArenaScript باستخدام "المعماري" (Architect Agent).
+يضمن هذا الإصدار استخدام "الكتاب المقدس" وعدم حدوث تضارب في الكود.
 
 الاستخدام:
   python scripts/arena_wizard.py "استراتيجية تشتري عند تقاطع متوسطين 9 و 21"
@@ -13,7 +14,8 @@ import logging
 # إضافة المسار الجذري
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.intelligence.ollama_bridge import LocalOllamaBridge
+from src.core.bus import MessageBus
+from src.agents.architect_agent import ArchitectAgent
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("ArenaWizard")
@@ -24,25 +26,24 @@ async def main():
         return
 
     description = sys.argv[1]
-    print(f"🧙‍♂️ المعالج يفكر في طلبك: '{description}'...")
+    print(f"🧙‍♂️ المعالج ينقل طلبك للمعماري: '{description}'...")
     
-    bridge = LocalOllamaBridge(model="deepseek-coder:6.7b") # نفترض وجود هذا الموديل أو نستخدم الافتراضي
+    # تهيئة المعماري (يستخدم الناقل الصامت هنا)
+    bus = MessageBus() 
+    architect = ArchitectAgent("WizardBot", bus)
     
-    # محاولة الاتصال
-    print("🔌 جاري الاتصال بـ Ollama المحلي...")
-    
-    # للسرعة في حالة عدم وجود Ollama حقيقي، سنضع Timeout قصير أو نلتقط الخطأ
     try:
-        # هنا سنحاول استدعاء حقيقي، وإذا فشل سنعرض رسالة توجيهية
-        code = await bridge.generate_strategy(description)
+        print("🔌 جاري الاتصال بالمعماري (The Architect)...")
         
-        if code.startswith("Error"):
-            print(f"⚠️ {code}")
-            print("💡 تأكد من تشغيل Ollama محلياً: `ollama run deepseek-coder:6.7b`")
-            print("--- Mock Generation for Demo ---")
-            code = generate_mock_code(description)
+        # استدعاء المعماري مباشرة
+        # سيقوم المعماري بقراءة "الكتاب المقدس" وتوليد كود مطابق للمواصفات
+        code = await architect.ask_architect(description, name="WizardGenerated")
         
-        print("\n✨ تم توليد الاستراتيجية المقترحة:\n")
+        if not code or code.startswith("Error"):
+            print(f"⚠️ فشل المعماري في التوليد: {code}")
+            return
+        
+        print("\n✨ تم استلام المخطط الهندسي من المعماري:\n")
         print("="*40)
         print(code)
         print("="*40)
@@ -51,28 +52,18 @@ async def main():
         save = input("\n💾 هل تريد حفظها؟ (y/n): ")
         if save.lower() == 'y':
             name = input("اسم الملف (مثلاً MyStrat): ")
-            path = f"src/strategies/{name}.arena"
+            path = f"src/strategies/codeArena/{name}.arena"
+            
+            # التأكد من وجود المجلد
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            
             with open(path, "w", encoding="utf-8") as f:
                 f.write(code)
             print(f"✅ تم الحفظ في {path}")
+            print("🚀 يمكنك الآن تجميعها باستخدام المصنع أو عبر Forge.")
             
     except Exception as e:
         print(f"❌ حدث خطأ غير متوقع: {e}")
-
-def generate_mock_code(desc: str) -> str:
-    """توليد كود مزيف للتجربة إذا كان Ollama غير متصل."""
-    return f"""Strategy "WizardGen"
-Timeframe: 5m
-
-// Generated based on: {desc}
-rsi_val := ta.rsi(close, 14)
-ema_fast := ta.ema(close, 9)
-
-if rsi_val < 30 then
-    intent({{"action": "BUY", "confidence": 0.8, "basis": "{desc}"}})
-else
-    intent({{"action": "WAIT", "basis": "Holding"}})
-"""
 
 if __name__ == "__main__":
     asyncio.run(main())

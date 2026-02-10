@@ -1,0 +1,11 @@
+
+Strategy MockBeast
+Timeframe: 1h
+
+// Logic
+val := ta.rsi(close, 14)
+
+if val > 50:
+    verdict(action="BUY", confidence=0.8, basis="Mock Reason")
+else:
+    verdict(action="SELL", confidence=0.8, basis="Mock Exit")

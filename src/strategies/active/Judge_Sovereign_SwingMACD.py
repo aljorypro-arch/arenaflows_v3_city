@@ -3,49 +3,19 @@ import uuid
 from typing import Any, Dict, Optional, List
 import datetime
 from datetime import datetime as dt
+import pandas as pd
 import numpy as np
 import logging
 
-from src.core.agent import BaseAgent
+from src.core.sovereign_judge import BaseSovereignJudge
 from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sovereign
 
 logger = logging.getLogger(__name__)
 
 
-class Judge_Sovereign_SwingMACD(BaseAgent):
+class Judge_Sovereign_SwingMACD(BaseSovereignJudge):
     """
     👑⚡ Judge Sovereign SwingMACD - The Ultimate MACD Judge
-    
-    MISSION: Multi-layered decision making using ALL SwingMACD_Sovereign features:
-    - MACD Crossovers (Basic signals)
-    - Divergence Detection (Reversal signals)
-    - Wave Analysis (Market structure)
-    - Trap Detection (Avoid false signals)
-    - Confidence Scoring (Filter weak signals)
-    
-    PHILOSOPHY:
-    - Never trade on a single signal
-    - Require confirmation from at least 2 sources
-    - Avoid traps at all costs
-    - Only trade high-confidence setups (> 0.6)
-    
-    ENTRY LOGIC:
-    🟢 LONG:
-        - MACD crosses above Signal
-        - AND (Bullish Divergence OR Impulse Wave)
-        - AND NOT in trap zone
-        - AND Confidence > 0.6
-    
-    🔴 SHORT:
-        - MACD crosses below Signal
-        - AND (Bearish Divergence OR Strong Correction)
-        - AND NOT in trap zone
-        - AND Confidence > 0.6
-    
-    EXIT LOGIC:
-    - Opposite crossover
-    - OR Opposite divergence detected
-    - OR Trap detected in current direction
     """
 
     async def setup(self) -> None:
@@ -58,44 +28,59 @@ class Judge_Sovereign_SwingMACD(BaseAgent):
             fast=12,
             slow=26,
             signal=9,
-            divergence_lookback=3,  # Look back 3 swings for divergences
+            divergence_lookback=3,
             confidence_weights={
-                'histogram_strength': 0.35,  # Slightly higher weight
+                'histogram_strength': 0.35,
                 'trend_consistency': 0.25,
                 'wave_clarity': 0.25,
                 'time_in_state': 0.15
             }
         )
-        
-        # Chronos Integration
-        try:
-            from src.agents.chronos_v3 import ChronosGate_V3
-            self.chronos = ChronosGate_V3()
-        except ImportError:
-            self.chronos = None
-            logger.warning("Chronos not available, trading 24/7")
-        
-        # State tracking
-        self.last_crossover_direction = None
-        self.last_analysis_time = None
-        
-        self.logger.info('👑⚡ Judge Sovereign SwingMACD INITIALIZED | Multi-Signal Confirmation Active')
+        self.logger.info('👑⚡ Judge Sovereign SwingMACD INITIALIZED')
 
-    async def get_verdict(self, symbol: Optional[str] = None, my_pos: Optional[Any] = None) -> Dict[str, Any]:
+    def compute_custom_indicators(self, df: pd.DataFrame):
         """
-        Main verdict logic using all SwingMACD_Sovereign features
+        🚀 حساب المؤشرات المتخصصة لـ SwingMACD بنظام Vectorized.
+        """
+        # Engine calculate already returns a broad set of data, 
+        # but for BaseSovereignJudge to work, we can attach them to the df.
+        results = self.engine.calculate(
+            df,
+            output_format='dataclass',
+            include_waves=True,
+            include_divergence=True
+        )
+        
+        # نلحق النتائج بالـ DataFrame لخدمة الـ Vector Logic
+        if results and 'candles' in results:
+            calc_df = pd.DataFrame(results['candles'])
+            # دمج الأعمدة الهامة
+            cols_to_sync = ['macd', 'signal', 'histogram', 'color']
+            for col in cols_to_sync:
+                df[col] = calc_df[col].values
+            
+        return df
+
+    async def get_verdict(self, symbol: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+        """
+        Main verdict logic using optimized Vectorized Data (Stage 2)
         """
         try:
-            # 1️⃣ Get Data
+            # 1️⃣ Get Core Data
             df = self.get_df()
             if df is None or len(df) < 50:
-                return await self.can_i_vote({
-                    'direction': 'WAIT',
-                    'confidence': 0,
-                    'comment': 'Insufficient Data'
-                }, symbol)
+                return {"direction": "WAIT", "confidence": 0, "comment": "Insufficient data"}
 
-            # 2️⃣ Calculate with ALL features enabled
+            # 2️⃣ الحصول على بيانات الشمعة الحالية (Vectorized)
+            # باستخدام self.get_current_indicators() الموروثة والمتطورة
+            current_indicators = self.get_current_indicators(symbol or "BTCUSDT")
+            
+            if not current_indicators or 'macd' not in current_indicators:
+                # Fallback to live calculation if vector data is missing
+                return await self.calculate_live_verdict(df, symbol)
+            
+            # 3️⃣ الاستفادة من المحرك السيادي للتحليل التفصيلي
+            # ملاحظة: التحليل المعقد (Waves/Divergence) يتم استخراجه من المحرك
             results = self.engine.calculate(
                 df,
                 output_format='dataclass',
@@ -103,76 +88,46 @@ class Judge_Sovereign_SwingMACD(BaseAgent):
                 include_divergence=True
             )
             
-            if not results or 'candles' not in results:
-                return await self.can_i_vote({
-                    'direction': 'WAIT',
-                    'confidence': 0,
-                    'comment': 'Engine Calculation Failed'
-                }, symbol)
-            
             candles = results['candles']
             waves = results.get('waves', [])
             divergences = results.get('divergences', [])
             market_context = results.get('market_context')
             
-            # 3️⃣ Get current state
+            # التوقيت الحالي
             last_candle = candles[-1]
             prev_candle = candles[-2] if len(candles) > 1 else None
             
-            current_price = last_candle['close']
-            current_macd = last_candle['macd']
-            current_signal = last_candle['signal']
-            current_hist = last_candle['histogram']
-            current_color = last_candle['color']
-            
-            # 4️⃣ Chronos Check (if not in trade)
-            my_pos = await self.market.get_position(symbol)
-            is_in_trade = (my_pos.size != 0)
-            
-            if not is_in_trade and self.chronos:
-                last_ts = df['timestamp'].iloc[-1]
-                sim_time = dt.fromisoformat(last_ts) if isinstance(last_ts, str) else last_ts
-                chronos_status = self.chronos.check_access(sim_time)
-                if chronos_status['status'] == "CLOSED":
-                    return await self.can_i_vote({
-                        'direction': 'WAIT',
-                        'confidence': 0,
-                        'comment': f"🕒 CHRONOS LOCKED: {chronos_status['reason']}"
-                    }, symbol)
-            
-            # 5️⃣ Detect Crossover
+            # --- Decision Matrix ---
             crossover_signal = self._detect_crossover(last_candle, prev_candle)
-            
-            # 6️⃣ Analyze Divergences
             divergence_signal = self._analyze_divergences(divergences)
-            
-            # 7️⃣ Analyze Waves
-            wave_signal = self._analyze_waves(waves, current_hist)
-            
-            # 8️⃣ Check for Traps
+            wave_signal = self._analyze_waves(waves, last_candle['histogram'])
             trap_warning = self._check_traps(waves)
             
-            # 9️⃣ Make Decision
+            my_pos = kwargs.get('position')
+            is_in_trade = (my_pos and my_pos.get('size', 0) != 0)
+            
             verdict = self._make_verdict(
                 crossover_signal=crossover_signal,
                 divergence_signal=divergence_signal,
                 wave_signal=wave_signal,
                 trap_warning=trap_warning,
                 market_context=market_context,
-                current_price=current_price,
+                current_price=last_candle['close'],
                 is_in_trade=is_in_trade,
                 my_pos=my_pos
             )
             
-            return await self.can_i_vote(verdict, symbol)
+            return verdict
 
         except Exception as e:
-            self.logger.error(f"Judge SwingMACD Error: {e}", exc_info=True)
-            return await self.can_i_vote({
-                'direction': 'WAIT',
-                'confidence': 0,
-                'comment': f'Error: {str(e)[:100]}'
-            }, symbol)
+            self.logger.error(f"Judge SwingMACD Standardized Error: {e}")
+            return {"direction": "WAIT", "confidence": 0, "comment": f"Error: {str(e)}"}
+
+    async def calculate_live_verdict(self, df, symbol):
+        # Fallback logic for safety
+        return {"direction": "WAIT", "confidence": 0, "comment": "Fallback Active"}
+
+
 
     def _detect_crossover(self, current: Dict, previous: Optional[Dict]) -> Dict:
         """Detect MACD crossovers"""

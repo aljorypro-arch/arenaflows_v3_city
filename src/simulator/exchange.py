@@ -46,10 +46,11 @@ class SovereignExchange(BaseAgent):
     المحاكي السيادي (Sovereign Simulator) - الإصدار المحصن (Hardened).
     يحاكي سلوك المنصة وينفذ الطلبات محلياً مع ذاكرة دائمة (SQLite).
     """
-    def __init__(self, name: str, bus: MessageBus, initial_balance: float = 10000.0) -> None:
+    def __init__(self, name: str, bus: MessageBus, initial_balance: float = 10000.0, silent_mode: bool = False) -> None:
         super().__init__(name, bus)
         self.db_path = "data/exchange_state.db"
         self.initial_balance_config = initial_balance
+        self.silent_mode = silent_mode
         
         # Trading Configuration
         self.slippage_enabled = True
@@ -207,12 +208,23 @@ class SovereignExchange(BaseAgent):
 
     def _persist_balance(self, asset: str, amount: float):
         """حفظ الرصيد في القاعدة."""
+        if self.silent_mode:
+            return
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("INSERT OR REPLACE INTO balances (asset, amount) VALUES (?, ?)", (asset, amount))
             conn.commit()
 
     def _persist_position(self, symbol: str, amount: float, entry_price: float, stop_loss: float = None, take_profit: float = None):
         """حفظ المركز في القاعدة مع SL/TP وسعر الدخول."""
+        if self.silent_mode:
+            self.entry_prices[symbol] = entry_price
+            if stop_loss or take_profit:
+                 self.position_stops[symbol] = {'stop_loss': stop_loss, 'take_profit': take_profit}
+            if amount == 0:
+                if symbol in self.position_stops: del self.position_stops[symbol]
+                if symbol in self.entry_prices: del self.entry_prices[symbol]
+            return
+
         with sqlite3.connect(self.db_path) as conn:
             if amount == 0:
                 conn.execute("DELETE FROM positions WHERE symbol = ?", (symbol,))
@@ -230,6 +242,8 @@ class SovereignExchange(BaseAgent):
 
     def _persist_order(self, order: LocalOrder):
         """حفظ أو تحديث الطلب في القاعدة."""
+        if self.silent_mode:
+            return
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
                 INSERT OR REPLACE INTO orders (order_id, symbol, side, type, price, amount, status, timestamp, pnl)

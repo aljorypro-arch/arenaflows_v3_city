@@ -1,4 +1,5 @@
 import logging
+import asyncio
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 from datetime import datetime
@@ -18,6 +19,7 @@ class Verdict:
     entry_price: float = None  # السعر المقترح من القاضي
     stop_loss: float = None  # Stop Loss
     take_profit: float = None  # Take Profit
+    execution_time: float = 0.0  # زمن التفكير (ثانية)
 
 class CouncilSession:
     """
@@ -34,53 +36,84 @@ class CouncilSession:
         self.last_votes: List[Verdict] = []
         self.last_mandate: Dict[str, Any] = None # ذاكرة المجلس لمنع تكرار نفس الأمر
 
+    async def _consult_judge(self, judge: Any, position: Dict[str, Any]) -> Optional[Verdict]:
+        """استجواب قاضٍ واحد مع حساب الزمن والحماية من التأخير."""
+        start_time = datetime.now()
+        try:
+            # تغليف الاستدعاء بمهلة زمنية (Timeout Protection)
+            # نمنح القاضي 2.0 ثانية كحد أقصى للتفكير
+            verdict_data = await asyncio.wait_for(
+                judge.get_verdict("BTCUSDT", my_pos=position),
+                timeout=2.0
+            )
+            
+            # حساب زمن التفكير
+            end_time = datetime.now()
+            duration = (end_time - start_time).total_seconds()
+            
+            return Verdict(
+                direction=verdict_data.get('direction', 'WAIT').upper(),
+                confidence=float(verdict_data.get('confidence', 0.0)),
+                comment=verdict_data.get('comment', ''),
+                judge_name=judge.name,
+                verdict_id=verdict_data.get('verdict_id'),
+                timestamp=verdict_data.get('timestamp'),
+                signature=verdict_data.get('signature'),
+                entry_price=verdict_data.get('entry_price'),
+                stop_loss=verdict_data.get('stop_loss'),
+                take_profit=verdict_data.get('take_profit'),
+                execution_time=duration
+            )
+        except asyncio.TimeoutError:
+            logger.warning(f"⚠️ القاضي {judge.name} تجاوز المهلة المحددة (Timeout)!")
+            return None
+        except Exception as e:
+            logger.error(f"⚠️ فشل القاضي {judge.name} في التصويت: {e}")
+            return None
+
     async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None):
         """
         🔨 عقد الجلسة (The Gavel Bangs).
-        1. جمع الأصوات (Collect Votes).
-        2. حساب الإجماع (Consensus Calculation).
-        3. إصدار المرسوم (Issue Mandate).
+        تستخدم التزامن (Concurrency) لجمع الأصوات بأقصى سرعة.
         """
-        timestamp = datetime.now()
-        session_id = timestamp.strftime("CASE-%Y%m%d-%H%M")
+        session_start = datetime.now()
+        session_id = session_start.strftime("CASE-%Y%m%d-%H%M")
         
         if hasattr(logger, 'console'):
             logger.console(f"⚖️ Council Session Started (Case: {session_id})")
         else:
             logger.info(f"⚖️ Council Session Started (Case: {session_id})")
         
-        votes = []
+        # 1. إطلاق القضاة بشكل متوازي (Release the Kraken!)
+        # نستخدم asyncio.gather لانتظار الجميع في آن واحد
+        tasks = [self._consult_judge(judge, position) for judge in self.judges]
+        results = await asyncio.gather(*tasks)
         
-        # 1. جمع الشهادات من القضاة
-        for judge in self.judges:
-            try:
-                # تمرير الوعي بالمركز للقاضي
-                verdict_data = await judge.get_verdict("BTCUSDT", my_pos=position) 
-                
-                vote = Verdict(
-                    direction=verdict_data.get('direction', 'WAIT').upper(),
-                    confidence=float(verdict_data.get('confidence', 0.0)),
-                    comment=verdict_data.get('comment', ''),
-                    judge_name=judge.name,
-                    # الحقول الجديدة من القاضي
-                    verdict_id=verdict_data.get('verdict_id'),
-                    timestamp=verdict_data.get('timestamp'),
-                    signature=verdict_data.get('signature'),
-                    entry_price=verdict_data.get('entry_price'),
-                    stop_loss=verdict_data.get('stop_loss'),
-                    take_profit=verdict_data.get('take_profit')
-                )
-                
-                votes.append(vote)
-                logger.info(f"🗳️ القاضي {judge.name}: {vote.direction} (ثقة {vote.confidence}%) - {vote.comment}")
-                
-            except Exception as e:
-                logger.error(f"⚠️ فشل القاضي {judge.name} في التصويت: {e}")
+        # تصفية النتائج الصالحة فقط
+        votes = [v for v in results if v is not None]
         
+        # تسجيل مقاييس الأداء (Performance Metrics)
+        if votes:
+            fastest = min(votes, key=lambda x: x.execution_time)
+            slowest = max(votes, key=lambda x: x.execution_time)
+            total_time = (datetime.now() - session_start).total_seconds()
+            
+            perf_msg = (
+                f"⏱️ Session Time: {total_time:.2f}s | "
+                f"⚡ Fastest: {fastest.judge_name} ({fastest.execution_time:.2f}s) | "
+                f"🐢 Slowest: {slowest.judge_name} ({slowest.execution_time:.2f}s)"
+            )
+            logger.info(perf_msg)
+            
+            for vote in votes:
+                logger.info(f"🗳️ {vote.judge_name}: {vote.direction} (ثقة {vote.confidence}%) - {vote.execution_time:.2f}s")
+        else:
+            logger.warning("⚠️ No valid votes received this session!")
+
         # 🛡️ طبقة الشفافية: حفظ الأصوات الراهنة للاطلاع عليها
         self.last_votes = votes
         
-        # 2. حساب الإجماع الموزون
+        # 2. حساب الإجماع الموزون (تبقى كما هي)
         final_decision = await self._calculate_consensus(votes)
         self.last_judgment = final_decision['action']
         
@@ -104,7 +137,7 @@ class CouncilSession:
         if self.bus:
             session_info = {
                 "session_id": session_id,
-                "votes": [{"judge": v.judge_name, "dir": v.direction, "conf": v.confidence, "comment": v.comment} for v in votes],
+                "votes": [{"judge": v.judge_name, "dir": v.direction, "conf": v.confidence, "comment": v.comment, "time": v.execution_time} for v in votes],
                 "result": final_decision
             }
             await self.bus.publish("court.session_report", session_info, "Council")

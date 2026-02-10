@@ -91,6 +91,10 @@ class MessageBus:
     async def stop(self) -> None:
         """إيقاف الناقل وخادم النبض."""
         self._running = False
+        # 🛑 POISON PILL: إيقاظ الحلقة الرئيسية لتنتهي
+        stop_event = ArenaEvent(priority=0, topic="SYSTEM.STOP", payload={}, sender="SYSTEM")
+        await self._queue.put((0, stop_event))
+        
         if self._ipc_server:
             self._ipc_server.close()
             await self._ipc_server.wait_closed()
