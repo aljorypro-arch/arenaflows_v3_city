@@ -1,0 +1,7 @@
+// Library: Math Utils
+// Test for Import System
+
+threshold := 20 + 30 // Constant folding should optimize this to 50
+
+function is_valid(val):
+    return val > threshold

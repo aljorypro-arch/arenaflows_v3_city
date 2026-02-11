@@ -12,6 +12,14 @@ try:
     from src.compiler.function_parser import FunctionParser
     # V8 New Modules
     from src.compiler.macro_processor import MacroProcessor
+    from src.compiler.import_resolver import ImportResolver
+    from src.compiler.macro_processor import MacroProcessor
+    from src.compiler.import_resolver import ImportResolver
+    from src.compiler.macro_processor import MacroProcessor
+    from src.compiler.import_resolver import ImportResolver
+    from src.compiler.loop_parser import LoopParser
+    from src.compiler.match_parser import MatchParser
+    from src.compiler.code_optimizer import CodeOptimizer
 except ImportError as e:
     logger = logging.getLogger("ArenaScript")
     logger.warning(f"Could not import enhanced modules: {e}")
@@ -25,17 +33,10 @@ class ArenascriptTranspilerV8:
     
     التحسينات الجديدة (V8):
     6. ✅ Macro System (Pre-processor)
-    7. [Coming Soon] Import System
-    8. [Coming Soon] Loops Support
-    9. [Coming Soon] Pattern Matching
-    10. [Coming Soon] Code Optimizer
-    
-    التحسينات السابقة (V7):
-    1. ✅ Advanced Pattern Engine
-    2. ✅ Enhanced Error Reporting
-    3. ✅ Type Inference
-    4. ✅ Async Optimization
-    5. ✅ Functions Support
+    7. ✅ Import System (Pre-processor)
+    8. ✅ Loops Support (Transpilation Phase)
+    9. ✅ Pattern Matching (Transpilation Phase)
+    10. ✅ Code Optimizer (Post-processor)
     """
     
     def __init__(self, use_legacy=False):
@@ -54,6 +55,10 @@ class ArenascriptTranspilerV8:
                 
                 # Initialize V8 modules
                 self.macro_processor = MacroProcessor()
+                self.import_resolver = ImportResolver()
+                self.loop_parser = LoopParser()
+                self.match_parser = MatchParser()
+                self.code_optimizer = CodeOptimizer()
                 
                 logger.info("✅ ArenaScript V8 Advanced Mode activated")
             except Exception as e:
@@ -92,16 +97,30 @@ class ArenascriptTranspilerV8:
             self.type_inferencer.reset()
             self.function_parser.reset()
             self.macro_processor.reset()
+            # self.import_resolver.reset() # Keep imports cached? Or reset per file? best reset per strategy build
+            self.import_resolver.reset()
+            self.loop_parser.reset()
+            self.match_parser.reset()
+            self.code_optimizer.reset()
             
             # --- V8 Pre-processing ---
             
-            # Step 0: Expand Macros (New in V8)
-            code_expanded = self.macro_processor.process(code)
+            # Step 0.1: Resolve Imports
+            code_with_imports = self.import_resolver.resolve_imports(code, strategy_name)
+
+            # Step 0.2: Expand Macros
+            code_expanded = self.macro_processor.process(code_with_imports)
+            
+            # Step 0.3: Process Loops (Syntax Transformation)
+            code_loops = self.loop_parser.parse_loops(code_expanded)
+            
+            # Step 0.4: Process Match/Case (Syntax Transformation)
+            code_match = self.match_parser.parse_matches(code_loops)
             
             # --- V7 Pipeline ---
             
             # Step 1: Parse functions
-            functions, code_clean = self.function_parser.parse_functions(code_expanded)
+            functions, code_clean = self.function_parser.parse_functions(code_match)
             
             # Step 2: Extract metadata
             timeframes = self._extract_timeframes(code)
@@ -168,7 +187,13 @@ class ArenascriptTranspilerV8:
             # Add helper methods
             python_lines.extend(self._build_helpers())
             
-            return '\n'.join(python_lines)
+            final_code = '\n'.join(python_lines)
+            
+            # Step 5: Code Optimization (New in V8)
+            # Optimize the generated Python code
+            optimized_code = self.code_optimizer.optimize(final_code)
+            
+            return optimized_code
         
         except Exception as e:
             logger.error(f"V8 Transpilation failed: {e}. Falling back to legacy.")

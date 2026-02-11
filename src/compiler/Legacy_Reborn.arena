@@ -1,0 +1,54 @@
+// Strategy: Legacy Reborn (V8 Grand Test)
+// Tests: Macros, Imports, Loops, Pattern Matching, Optimizer
+
+import math_lib
+
+// 1. Macro Definition
+macro detect_cross(fast, slow, signal):
+    if {fast} > {slow}:
+        signal := "BUY"
+    else:
+        signal := "SELL"
+
+// 2. Main Logic
+rsi_period := 14
+rsi_val := ta.rsi(close, rsi_period)
+
+// 3. Loop (Test Loops Support)
+periods := [10, 20, 50]
+count := 0
+
+for p in periods:
+    ema_val := ta.ema(close, p)
+    if close > ema_val:
+        count := count + 1
+
+// 4. Pattern Matching (Test Match/Case)
+trend_status := "NEUTRAL"
+match count:
+    case 3:
+        trend_status := "STRONG_BULL"
+    case 2:
+        trend_status := "WEAK_BULL"
+    case 0:
+        trend_status := "BEARISH"
+    case _ if rsi_val > 70:
+        trend_status := "OVERBOUGHT"
+    case _:
+        trend_status := "SIDEWAYS"
+
+// 5. Macro Usage
+signal := "WAIT"
+ema_fast := ta.ema(close, 9)
+ema_slow := ta.ema(close, 21)
+
+detect_cross(ema_fast, ema_slow, signal)
+
+// 6. Import Usage
+valid := math_lib.is_valid(count)
+
+// Verdict
+if valid:
+    verdict({"action": signal, "trend": trend_status})
+else:
+    verdict({"action": "WAIT", "reason": "Math check failed"})
