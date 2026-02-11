@@ -165,10 +165,26 @@ class MultiSymbolMessageBus:
         """بدء معالجة الأحداث."""
         self._running = True
         
-        # تشغيل خادم IPC
-        self._ipc_server = await asyncio.start_server(self._handle_ipc, '127.0.0.1', self._ipc_port)
-        asyncio.create_task(self._ipc_server.serve_forever())
-        logger.info(f"🚀 خادم النبض (IPC) متاح على المنفذ {self._ipc_port}")
+        # تشغيل خادم IPC مع معالجة Port already in use
+        ipc_started = False
+        for port_offset in range(10):  # محاولة 10 ports
+            try:
+                test_port = self._ipc_port + port_offset
+                self._ipc_server = await asyncio.start_server(self._handle_ipc, '127.0.0.1', test_port)
+                asyncio.create_task(self._ipc_server.serve_forever())
+                logger.info(f"🚀 خادم النبض (IPC) متاح على المنفذ {test_port}")
+                ipc_started = True
+                break
+            except OSError as e:
+                if e.errno == 10048:  # Port already in use
+                    logger.debug(f"⚪ المنفذ {test_port} مشغول، جاري المحاولة على منفذ آخر...")
+                    continue
+                else:
+                    logger.error(f"❌ خطأ في تشغيل IPC: {e}", exc_info=True)
+                    break
+        
+        if not ipc_started:
+            logger.warning("⚠️ لم يتم تشغيل IPC server (جميع المنافذ مشغولة أو خطأ)")
         
         # تشغيل المعالج العام
         asyncio.create_task(self._process_general_queue())

@@ -148,14 +148,14 @@ class Judge_Sovereign_Fusion(BaseAgent):
         take_profit = 0.0
         
         # 3. Analyze Decision for Action
-        if decision.signal == "STRONG_BUY":
+        if decision.signal in ["STRONG_BUY", "BUY"]:
             verdict["direction"] = "BUY"
             verdict["comment"] = f"FUSION BUY | {decision.primary_trend} | {decision.wave_context}"
             
             stop_loss = decision.price * 0.985
             take_profit = decision.next_target if decision.next_target else decision.price * 1.03
                 
-        elif decision.signal == "STRONG_SELL":
+        elif decision.signal in ["STRONG_SELL", "SELL"]:
             verdict["direction"] = "SELL"
             verdict["comment"] = f"FUSION SELL | {decision.primary_trend} | {decision.wave_context}"
             

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="ltr">
 
 <head>
     <meta charset="UTF-8">
@@ -10,10 +10,8 @@
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Kufi+Arabic:wght@400;700&display=swap"
         rel="stylesheet">
 
-    <!-- KLineCharts Base & Pro -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@klinecharts/pro@latest/dist/klinecharts-pro.css">
-    <script src="https://cdn.jsdelivr.net/npm/klinecharts@latest/dist/klinecharts.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@klinecharts/pro@latest/dist/klinecharts-pro.umd.js"></script>
+    <!-- KLineCharts Base v10 -->
+    <script src="https://cdn.jsdelivr.net/npm/klinecharts@10.0.0-beta1/dist/umd/klinecharts.min.js"></script>
 
     <style>
         :root {
@@ -26,6 +24,7 @@
             --border: rgba(197, 160, 89, 0.2);
             --buy-green: #39ff14;
             --sell-red: #ff3131;
+            --genesis-purple: #9d4edd;
         }
 
         body,
@@ -274,28 +273,56 @@
                             styles: { style: 'solid', color: '#c5a059', size: 3, alpha: 0.8 }
                         });
 
-                        // Detection Point (Diamond Beacon)
-                        figures.push({
-                            type: 'circle',
-                            attrs: { x: coordinates[i].x, y: coordinates[i].y, r: 6 },
-                            styles: { style: 'fill', color: swing.color || '#c5a059' }
-                        });
+                        // 3. Wave Label (Digital Tag) - نستخدم التسمية القادمة من الـ API
+                        const label = swing.label || `${i}`;
+                        const isHigh = swing.type === 'HIGH';
 
-                        // Border for the circle to make it pop
                         figures.push({
-                            type: 'circle',
-                            attrs: { x: coordinates[i].x, y: coordinates[i].y, r: 7 },
-                            styles: { style: 'stroke', color: '#FFFFFF', size: 1 }
+                            type: 'text',
+                            attrs: {
+                                x: coordinates[i].x,
+                                y: isHigh ? coordinates[i].y - 25 : coordinates[i].y + 25,
+                                text: label,
+                                align: 'center',
+                                baseline: isHigh ? 'bottom' : 'top'
+                            },
+                            styles: {
+                                color: (label === '5' || label === 'WAVE 5') ? '#ffea00' : '#00f2ff',
+                                size: (label.length <= 2) ? 18 : 12,
+                                weight: 'bold'
+                            }
                         });
                     }
 
                     // Render final point in stream
                     const lastIdx = coordinates.length - 1;
+                    if (lastIdx < 0) return figures;
+
                     const lastSwing = swings[lastIdx] || { color: '#c5a059' };
+                    const isLastHigh = lastSwing.type === 'HIGH';
+
                     figures.push({
                         type: 'circle',
                         attrs: { x: coordinates[lastIdx].x, y: coordinates[lastIdx].y, r: 6 },
                         styles: { style: 'fill', color: lastSwing.color || '#c5a059' }
+                    });
+
+                    // Labelling the last point
+                    const lastLabel = lastSwing.label || `${lastIdx}`;
+                    figures.push({
+                        type: 'text',
+                        attrs: {
+                            x: coordinates[lastIdx].x,
+                            y: isLastHigh ? coordinates[lastIdx].y - 25 : coordinates[lastIdx].y + 25,
+                            text: lastLabel,
+                            align: 'center',
+                            baseline: isLastHigh ? 'bottom' : 'top'
+                        },
+                        styles: {
+                            color: (lastLabel === '5' || lastLabel === 'WAVE 5') ? '#ffea00' : '#00f2ff',
+                            size: (lastLabel.length <= 2) ? 18 : 12,
+                            weight: 'bold'
+                        }
                     });
 
                     return figures;
@@ -393,6 +420,11 @@
                     if (selector.value !== data.active_symbol) {
                         selector.value = data.active_symbol;
                     }
+                }
+
+                // Sovereign Genesis Marker Injection
+                if (data.genesis && !window.sovereignGenesisDrawn) {
+                    drawSovereignGenesis(data.genesis);
                 }
 
                 if (data.balance && data.balance.length > 0) {
@@ -510,43 +542,89 @@
             }
         }
 
-        window.onload = function () {
-            console.log("Sovereign Canvas Hub Initializing...");
+        function drawSovereignGenesis(genesis) {
+            const chart = sovereignInternalChart || (window.sovereignChartPro ? window.sovereignChartPro.getChart() : null);
+            if (!chart) return;
 
-            // Check libraries
-            if (typeof klinechartspro === 'undefined') {
-                showError("KLineCharts Pro library not loaded. Check your internet or CDN link.");
-                return;
+            // Convert raw string to UTC timestamp (ms)
+            const genesisTS = new Date(genesis.timestamp).getTime();
+            if (isNaN(genesisTS)) return;
+
+            console.log("🚩 [SYSTEM] Marking Sovereign Genesis on Chart:", genesis.timestamp, "->", genesisTS);
+
+            chart.createOverlay({
+                name: 'verticalStraightLine',
+                points: [{ timestamp: genesisTS }],
+                styles: { line: { color: '#9d4edd', style: 'dashed', size: 2 } },
+                visible: true,
+                lock: true
+            });
+
+            if (genesis.price > 0) {
+                chart.createOverlay({
+                    name: 'horizontalStraightLine',
+                    points: [{ value: genesis.price }],
+                    styles: { line: { color: '#9d4edd', style: 'dashed', size: 2 } },
+                    visible: true,
+                    lock: true
+                });
             }
+
+            window.sovereignGenesisDrawn = true;
+        }
+
+        window.onload = function () {
+            console.log("Sovereign Canvas Hub (v10) Initializing...");
 
             registerSovereignWaves();
             registerSovereignDecisions();
 
             try {
-                const chartPro = new klinechartspro.KLineChartPro({
-                    container: document.getElementById('chart-container'),
-                    datafeed: new SovereignDatafeed(),
-                    symbol: { ticker: 'BTCUSDT', name: 'Bitcoin / USDT', shortName: 'BTC', market: 'crypto', exchange: 'Binance', priceCurrency: 'USDT', type: 'spot' },
-                    period: { multiplier: 15, timespan: 'minute', text: '15m' },
-                    theme: 'dark'
+                // Initialize v10 Chart
+                const chart = klinecharts.init('chart-container');
+                window.sovereignChart = chart;
+                sovereignInternalChart = chart; // Map for overlays
+
+                chart.setSymbol({
+                    ticker: 'BTCUSDT',
+                    name: 'Bitcoin / USDT',
+                    shortName: 'BTC',
+                    exchange: 'Binance'
                 });
-                console.log("Chart initialization successful.");
+
+                chart.setPeriod({ multiplier: 15, timespan: 'minute', text: '15m' });
+
+                // Use the new v10 DataLoader pattern
+                chart.setDataLoader({
+                    getBars: ({ symbol, period, from, to, callback }) => {
+                        console.log(`📡 [v10 DataLoader] Fetching: ${symbol.ticker}`);
+                        // For standalone, this will be overridden by the injector
+                        if (window.SOVEREIGN_CANDLE_DATA) {
+                            callback(window.SOVEREIGN_CANDLE_DATA);
+                        } else {
+                            // Fetch from API in live mode
+                            const tf = period.multiplier + (period.timespan === 'minute' ? 'm' : 'h');
+                            fetch(`/api/data/${symbol.ticker}/${tf}`)
+                                .then(res => res.json())
+                                .then(data => callback(data.map(d => ({
+                                    timestamp: d.timestamp,
+                                    open: d.open, high: d.high, low: d.low, close: d.close, volume: d.volume
+                                }))))
+                                .catch(err => console.error("DataLoader Failed:", err));
+                        }
+                    }
+                });
+
+                console.log("Chart v10 initialization successful.");
 
                 // Inject waves after a short delay
                 setTimeout(() => {
                     injectSovereignWaves();
                     injectSovereignDecisions();
-                }, 3000);
-
-                // Sovereign Heartbeat: Periodic Wave Update (every 30s)
-                setInterval(() => {
-                    console.log("💓 [SYSTEM] Sovereign Heartbeat: Refreshing Logic...");
-                    injectSovereignWaves();
-                    injectSovereignDecisions();
-                }, 30000);
+                }, 1000);
 
             } catch (e) {
-                showError(`Chart Init Failed: ${e.message}`);
+                showError(`Chart Init Failed (v10): ${e.message}`);
             }
 
             setInterval(updateHUD, 3000);

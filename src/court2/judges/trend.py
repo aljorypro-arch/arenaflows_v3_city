@@ -64,14 +64,12 @@ class Judge_Trend(Judge):
                 decision = "BUY"
             elif "SELL" in raw_signal:
                 decision = "SELL"
+            elif raw_signal == "CAUTION":
+                # 🎯 Sovereign Override: Allow CAUTION to stay as potential entry in bull trend
+                decision = "BUY" if decision_data.primary_trend == "BULLISH" else "WAIT"
+                confidence = decision_data.confidence / 100.0
             else:
                 decision = "WAIT"
-
-            # فلاتر الحماية (Override logic from fusion if needed)
-            if raw_signal == "CAUTION":
-                decision = "WAIT"
-                confidence = 0.90
-                justification = f"CAUTION: {justification}"
 
             return JudgeVote(
                 judge_id=self.id,

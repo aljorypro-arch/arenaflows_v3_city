@@ -444,12 +444,25 @@ class SovereignExchange(BaseAgent):
         """حساب إجمالي حقوق الملكية (الرصيد + الأرباح/الخسائر غير المحققة)."""
         equity = self.balances.get("USDT", 0.0)
         for symbol, amount in self.positions.items():
-            price = self.current_prices.get(symbol, 0.0)
-            entry_price = self.entry_prices.get(symbol, 0.0)
-            # UnPnL = (CurrentPrice - EntryPrice) * Amount (Works for both LONG (+) and SHORT (-))
-            unpnl = (price - entry_price) * amount
-            equity += unpnl
+            if abs(amount) > 1e-10:
+                current_price = self.current_prices.get(symbol, 0.0)
+                entry_price = self.entry_prices.get(symbol, 0.0)
+                if amount > 0: # LONG
+                    pnl = (current_price - entry_price) * amount
+                else: # SHORT
+                    pnl = (entry_price - current_price) * abs(amount)
+                equity += pnl
         return equity
+
+    def get_position(self, symbol: str) -> Dict[str, Any]:
+        """الحصول على تفاصيل المركز لرمز معين."""
+        amount = self.positions.get(symbol, 0.0)
+        return {
+            "symbol": symbol,
+            "side": "LONG" if amount > 1e-10 else "SHORT" if amount < -1e-10 else "NONE",
+            "amount": abs(amount),
+            "entry_price": self.entry_prices.get(symbol, 0.0)
+        }
 
     def generate_detailed_report(self) -> Dict[str, Any]:
         """توليد تقرير أداء مفصل."""

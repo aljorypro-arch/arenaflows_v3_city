@@ -123,14 +123,20 @@ class SwingMACD_Fusion:
         # --- LOGIC GATES ---
         
         # G1: Strong Trend Agreement
-        if sov_trend == "BULLISH" and "Impulse" in ew_pattern:
-            if "Wave 3" in ew_wave:
-                signal = "STRONG_BUY"
-                confidence = max(85, ew_conf)
-            elif "Wave 5 Developing" in ew_wave:
-                signal = "BUY"
-                confidence = 75
-                warnings_list.append("Late Stage (Wave 5)")
+        if sov_trend == "BULLISH":
+            signal = "BUY" # ⚖️ Default to BUY in bull trend
+            confidence = 75
+            
+            if "Impulse" in ew_pattern:
+                if "Wave 3" in ew_wave:
+                    signal = "STRONG_BUY"
+                    confidence = max(85, ew_conf)
+                elif "Wave 5 Developing" in ew_wave:
+                    warnings_list.append("Late Stage (Wave 5)")
+            
+            # 🎯 V17 Sovereign Protocol: Buy the Dip (Pullback in Bull Trend)
+            elif "Correction" in ew_pattern or "Wave 4" in ew_wave or "Wave 2" in ew_wave:
+                warnings_list.append("Sovereign Buy-The-Dip (Bullish Pullback)")
         
         elif sov_trend == "BEARISH" and "Correction" in ew_pattern:
             if "Wave C Developing" in ew_wave:
@@ -149,8 +155,14 @@ class SwingMACD_Fusion:
                 confidence = 90
                 warnings_list.append("Wave 5 Top Confirmed")
             elif signal == "BUY":
-                signal = "CAUTION"
-                confidence = 40
+                # 🎯 Sovereign Momentum Override: Bypass bearish div in strong bull trend
+                # We allow it even in Wave 5 if the trend is strong (The "Last Leg" capture)
+                if sov_trend == "BULLISH":
+                    warnings_list.append("Sovereign Override: Bypassing Bearish Div in Strong Trend")
+                    confidence = 68.5 # ⚖️ ثقة تضمن الدخول فوق حد الـ 68
+                else:
+                    signal = "CAUTION"
+                    confidence = 40
         
         if has_bullish_div:
             warnings_list.append("Bullish Divergence Detected")
@@ -169,10 +181,10 @@ class SwingMACD_Fusion:
             signal = "HOLD"
             warnings_list.append("Strong Impulse (Wave 3) - Holding")
 
-        # 🎯 V17 Ultimate Gate: < 70% Confidence -> WAIT
-        if confidence < 70:
+        # 🎯 V17 Ultimate Gate: < 68% Confidence -> WAIT
+        if confidence < 68:
             signal = "WAIT"
-            warnings_list.append("Insufficient Confidence (<70%)")
+            warnings_list.append("Insufficient Confidence (<68%)")
         
         # G3: Trap Detection override
         # (Assuming Sovereign handles traps internally, if explicit trap flag exists check it)

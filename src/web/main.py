@@ -246,6 +246,22 @@ async def get_sovereign_monitor():
                 active_sym = json.load(f).get("active_symbol", "BTCUSDT")
         
         data["active_symbol"] = active_sym
+        
+        # جلب بيانات "البداية السيادية" (Genesis Data)
+        db_path = os.path.join(ROOT_DIR, "data", "court_live", "sovereign_court.db")
+        if os.path.exists(db_path):
+            import sqlite3
+            conn = sqlite3.connect(db_path)
+            cursor = conn.cursor()
+            cursor.execute("SELECT timestamp, (SELECT entry_price FROM votes WHERE session_id = s.id LIMIT 1) as price FROM sessions s ORDER BY timestamp ASC LIMIT 1")
+            genesis = cursor.fetchone()
+            if genesis:
+                data["genesis"] = {
+                    "timestamp": genesis[0], # إرسال الـ raw string (2026-02-10T...)
+                    "price": float(genesis[1]) if genesis[1] else 0
+                }
+            conn.close()
+
         return data
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -366,32 +382,43 @@ async def get_sovereign_waves(symbol: str, timeframe: str):
         results = sm.calculate(df)
         
         # 3. استخراج الموجات وتجهيزها للـ HTML بطريقة مقاومة للأخطاء
-        formatted_swings = []
-        for r in results:
-            # التحقق من وجود "نوع سوينق" وقيمة سعرية
+        raw_swings = []
+        
+        # نأخذ آخر 100 سوينغ فقط لضمان الأداء والتركيز
+        results_slice = results[-100:] if len(results) > 100 else results
+        
+        for r in results_slice:
             s_type_raw = r.get('swing_type')
             s_price = r.get('price_at_swing')
             
             if s_type_raw and s_price is not None and not pd.isna(s_price):
-                # تحديد الرابط الزمني
                 ts = r.get('time') or r.get('timestamp') or r.get('index')
-                
-                if ts is None:
-                    continue 
-                    
+                if ts is None: continue 
                 try:
                     ts_val = int(pd.to_datetime(ts).timestamp() * 1000)
-                except:
-                    continue
+                except: continue
                 
                 s_type = "HIGH" if "High" in str(s_type_raw) else "LOW"
-                
-                formatted_swings.append({
+                raw_swings.append({
                     "timestamp": ts_val,
                     "price": float(s_price),
-                    "type": s_type,
-                    "color": "#39ff14" if s_type == "HIGH" else "#ff3131"
+                    "type": s_type
                 })
+
+        # 4. تطبيق الترقيم العكسي السيادي (0-5 لأحدث 6 نقاط)
+        formatted_swings = []
+        n_swings = len(raw_swings)
+        
+        for i, s in enumerate(raw_swings):
+            # إذا كانت النقطة ضمن آخر 6 نقاط
+            if i >= n_swings - 6:
+                label = str(i - (n_swings - 6))
+            else:
+                label = f"P{i}"
+                
+            s["label"] = label
+            s["color"] = "#39ff14" if s["type"] == "HIGH" else "#ff3131"
+            formatted_swings.append(s)
             
         return {
             "status": "success",

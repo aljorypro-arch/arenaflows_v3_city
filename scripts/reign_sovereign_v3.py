@@ -20,9 +20,15 @@ activate_guard()
 from src.core.bus_v2_multisymbol import MultiSymbolMessageBus as MessageBus
 from src.agents.binance_live import BinanceLiveAgent
 from src.agents.binance_executor_v3 import BinanceExecutorV3
-from src.core.scheduler import SovereignScheduler
+# from src.core.scheduler import SovereignScheduler  # ❌ REMOVED for Event-Driven Court
 # from src.court.council import CouncilSession # Legacy
 from src.court2.council import CouncilSession # Sovereign V2
+
+# 🎯 Event-Driven Court System
+from src.intelligence.swing_event_detector import SwingEventDetector
+from src.court2.trigger_queue import CourtTriggerQueue
+from src.core.candle_monitor import SovereignCandleMonitor
+from src.court2.event_types import CourtEvent, EventType
 from src.court2.judges.trend import Judge_Trend
 from src.court2.judges.market_maker import Judge_MarketMaker
 from src.court2.data_warehouse import warehouse
@@ -79,8 +85,17 @@ async def main():
     
     # 1. القلب النابض
     bus = MessageBus()
-    scheduler = SovereignScheduler(interval_minutes=1) # ⚡ Increased frequency
+    # scheduler = SovereignScheduler(interval_minutes=1)  # ❌ REMOVED
     karma = KarmaLedger()
+    
+    # 🎯 Event-Driven Court System Components
+    event_detector = SwingEventDetector(symbol="BTCUSDT")
+    trigger_queue = CourtTriggerQueue(cooldown_minutes=15)
+    candle_monitor = SovereignCandleMonitor(timeframe_minutes=15)
+    
+    logger.console("🎯 Event-Driven Court System activated")
+    logger.info(f"   → Cooldown: 15 minutes between sessions")
+    logger.info(f"   → Trigger: Swing formations only")
     
     # تحميل الإعدادات السيادية
     try:

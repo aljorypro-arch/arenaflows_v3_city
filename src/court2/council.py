@@ -16,6 +16,10 @@ class CouncilSession:
         self.bus = bus
         self.recorder = recorder
         self.last_mandate = None
+        self.last_votes = []
+        
+        # Event-Driven Support
+        self.trigger_reason = None  # من TriggerQueue
 
     async def _consult_judge_safe(self, judge: Any, market_data: Any) -> JudgeVote:
         """
@@ -119,11 +123,18 @@ class CouncilSession:
         )
         return verdict, votes
 
-    async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None):
+    async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None, trigger_reason: Any = None):
         """
         Legacy Interface Compatibility Layer.
         Orchestrates the V2 logic + Execution Side Effects + Archiving.
+        
+        Args:
+            prices: أسعار السوق الحالية
+            position: المركز الحالي (إن وجد)
+            trigger_reason: سبب انعقاد الجلسة (من Event System)
         """
+        # حفظ trigger_reason
+        self.trigger_reason = trigger_reason
         from .data_warehouse import warehouse
         from .types import MarketVector
         
@@ -157,6 +168,7 @@ class CouncilSession:
         
         # 3. Run the Court Logic (Pure)
         verdict, votes = await self.run(market, active_ids, {})
+        self.last_votes = votes
 
         # 3. Log & Publish (Side Effects)
         self._log_verdict(verdict)
@@ -175,7 +187,7 @@ class CouncilSession:
         # 5. Archive (The Memory)
         if self.recorder:
             try:
-                session_id = datetime.now().strftime("CASE-%Y%m%d-%H%M")
+                session_id = datetime.now().strftime("CASE-%Y%m%d-%H%M%S-%f")
                 # Map Verdict to Legacy Dict
                 legacy_decision = {
                     "action": verdict.decision,
@@ -210,7 +222,33 @@ class CouncilSession:
                 for lv in legacy_votes:
                     lv.comment = lv.comment # Just in case
 
-                self.recorder.record_session(session_id, "BTCUSDT", legacy_decision, legacy_votes)
+                # Sovereign Genesis Sync: Use the actual Binance Timestamp from the DF if available
+                binance_ts = None
+                if not main_df.empty:
+                    # Get the last timestamp from index and convert to ISO string
+                    last_idx = main_df.index[-1]
+                    if isinstance(last_idx, datetime):
+                        binance_ts = last_idx.isoformat()
+                    else:
+                        # Fallback for integer/float timestamps
+                        binance_ts = pd.to_datetime(last_idx).isoformat()
+
+                # تمرير trigger_reason إذا كان موجوداً
+                trigger_data = None
+                if self.trigger_reason:
+                    try:
+                        trigger_data = self.trigger_reason.to_dict()
+                    except:
+                        trigger_data = {"info": str(self.trigger_reason)}
+                
+                self.recorder.record_session(
+                    session_id, 
+                    "BTCUSDT", 
+                    legacy_decision, 
+                    legacy_votes, 
+                    forced_timestamp=binance_ts,
+                    trigger_reason=trigger_data
+                )
             except Exception as e:
                 logger.error(f"⚠️ Failed to record session: {e}", exc_info=True)
 

@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from datetime import datetime
 from typing import Dict, Any
 from src.core.bus import MessageBus, ArenaEvent
 from src.core.agent import BaseAgent
@@ -90,7 +91,7 @@ class ConanAgent(BaseAgent):
                 await self.sync_historical_data()
 
             except Exception as e:
-                self.logger.warning(f"⚠️ فشل كونان في إجراء التدقيق الدوري: {e}")
+                self.logger.warning(f"⚠️ فشل كونان في إجراء التدقيق الدوري: {e}", exc_info=True)
             
             await asyncio.sleep(3600) # فحص كل ساعة (بدلاً من 5 دقائق لتوفير الموارد)
 
@@ -98,6 +99,8 @@ class ConanAgent(BaseAgent):
         """فحص وتحديث ملفات الباركيه إذا كانت قديمة (أكثر من 24 ساعة)."""
         import pandas as pd
         import os, subprocess
+        
+        from datetime import datetime, timedelta
         
         parquet_file = r"D:\SovereignCanvas\arenaflows_v2_city\data\parquet_db\BTCUSDT_1m.parquet"
         if not os.path.exists(parquet_file):
@@ -107,11 +110,42 @@ class ConanAgent(BaseAgent):
 
         try:
             df = pd.read_parquet(parquet_file)
-            last_date = df.index.max()
-            if isinstance(last_date, str):
-                last_date = pd.to_datetime(last_date)
+            if df.empty:
+                self.logger.warning("📝 ملف الباركيه فارغ، سيتم إعادة التحميل...")
+                await self._run_downloader(days=30)
+                return
+
+            # منطق استخراج التوقيت الذكي: البحث في الأعمدة أولاً ثم الفهرس
+            if 'timestamp' in df.columns:
+                last_raw = df['timestamp'].max()
+            elif 'time' in df.columns:
+                last_raw = df['time'].max()
+            else:
+                last_raw = df.index.max()
             
-            gap = datetime.now() - last_date
+            self.logger.debug(f"[CONAN] Last raw time detected: {last_raw} (Type: {type(last_raw)})")
+
+            # تحويل قطعي لـ datetime
+            if isinstance(last_raw, (int, float)):
+                # إذا كان timestamp رقمي (ms or s)
+                unit = 'ms' if str(last_raw).isdigit() and int(last_raw) > 1e11 else 's'
+                try:
+                    last_date = pd.to_datetime(last_raw, unit=unit)
+                except:
+                    last_date = pd.to_datetime(last_raw)
+            else:
+                last_date = pd.to_datetime(last_raw)
+            
+            # التحويل لـ Python datetime نقي للمقارنة الآمنة
+            if hasattr(last_date, 'to_pydatetime'):
+                last_date = last_date.to_pydatetime()
+            
+            # توحيد المناطق الزمنية (إزالة الـ TZ للمقارنة مع datetime.now)
+            if last_date.tzinfo is not None:
+                last_date = last_date.replace(tzinfo=None)
+            
+            now = datetime.now()
+            gap = now - last_date
             
             if gap > timedelta(hours=24):
                 self.logger.info(f"🕵️‍♂️ [CONAN] اكتشاف فجوة زمنية ({gap.days} يوم)! جاري تحديث البيانات...")
@@ -121,25 +155,44 @@ class ConanAgent(BaseAgent):
                 self.logger.info(f"✅ [CONAN] البيانات التاريخية مُحدثة (آخر شمعة: {last_date})")
                 
         except Exception as e:
-            self.logger.error(f"❌ خطأ أثناء فحص مزامنة البيانات: {e}")
+            self.logger.error(f"❌ خطأ أثناء فحص مزامنة البيانات: {e}", exc_info=True)
 
     async def _run_downloader(self, days=7):
-        """تشغيل سكربت التحميل كعملية فرعية."""
-        import subprocess
+        """تشغيل سكربت التحميل كعملية فرعية (متوافق مع Windows)."""
+        import sys
         script_path = r"D:\SovereignCanvas\arenaflows_v2_city\scripts\download_historical_data.py"
-        cmd = f"python {script_path} --symbol BTCUSDT,ETHUSDT --interval 1m --days {days}"
         
-        process = await asyncio.create_subprocess_shell(
-            cmd,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE
-        )
-        stdout, stderr = await process.communicate()
+        # استخدام sys.executable بدلاً من "python" للتأكد من استخدام نفس البيئة
+        # واستخدام create_subprocess_exec بدلاً من shell لدعم Windows
+        cmd_args = [
+            sys.executable,
+            script_path,
+            "--symbol", "BTCUSDT,ETHUSDT",
+            "--interval", "1m",
+            "--days", str(days)
+        ]
         
-        if process.returncode == 0:
-            self.logger.info("🚀 [CONAN] اكتملت المهمة: تم تحديث ملفات الباركيه.")
-            # تحديث بقية الفريمات أيضاً 15m
-            cmd_15m = f"python {script_path} --symbol BTCUSDT,ETHUSDT --interval 15m --days {days}"
-            await asyncio.create_subprocess_shell(cmd_15m)
-        else:
-            self.logger.error(f"❌ [CONAN] فشل تحميل البيانات: {stderr.decode()}")
+        try:
+            process = await asyncio.create_subprocess_exec(
+                *cmd_args,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE
+            )
+            stdout, stderr = await process.communicate()
+            
+            if process.returncode == 0:
+                self.logger.info("🚀 [CONAN] اكتملت المهمة: تم تحديث ملفات الباركيه.")
+                # تحديث بقية الفريمات أيضاً 15m
+                cmd_args_15m = [
+                    sys.executable,
+                    script_path,
+                    "--symbol", "BTCUSDT,ETHUSDT",
+                    "--interval", "15m",
+                    "--days", str(days)
+                ]
+                await asyncio.create_subprocess_exec(*cmd_args_15m)
+            else:
+                error_msg = stderr.decode() if stderr else "Unknown error"
+                self.logger.error(f"❌ [CONAN] فشل تحميل البيانات: {error_msg}")
+        except Exception as e:
+            self.logger.error(f"❌ [CONAN] خطأ أثناء تشغيل downloader: {e}", exc_info=True)
