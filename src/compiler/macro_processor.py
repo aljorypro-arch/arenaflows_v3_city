@@ -9,6 +9,7 @@ import re
 from typing import Dict, List, Tuple
 from dataclasses import dataclass
 import logging
+import textwrap
 
 logger = logging.getLogger("ArenaScript.MacroProcessor")
 
@@ -69,7 +70,8 @@ class MacroProcessor:
         
         # Pattern: macro name(p1, p2):
         #              body...
-        pattern = r'macro\s+(\w+)\((.*?)\):\s*\n((?:    .+\n?)+)'
+        # Matches lines starting with 4 spaces OR lines containing only whitespace, followed by newline
+        pattern = r'macro\s+(\w+)\((.*?)\):\s*\n((?:(?:    .*)|(?:[ \t]*)\n)+)'
         
         matches = list(re.finditer(pattern, code, re.MULTILINE))
         
@@ -81,16 +83,8 @@ class MacroProcessor:
             params = [p.strip() for p in params_str.split(',')] if params_str else []
             
             # Unindent body for storage (relative indentation)
-            lines = body.split('\n')
-            unindented_lines = []
-            for line in lines:
-                if line.strip():
-                    # Remove 4 spaces
-                    unindented_lines.append(re.sub(r'^    ', '', line))
-                else:
-                    unindented_lines.append(line)
-            
-            clean_body = '\n'.join(unindented_lines)
+            # Use textwrap.dedent for robust handling
+            clean_body = textwrap.dedent(body)
             
             macros[name] = Macro(name, params, clean_body)
         
@@ -167,8 +161,10 @@ class MacroProcessor:
         """استبدال المعاملات في جسم الماكرو"""
         body = macro.body
         for param, arg in zip(macro.params, args):
-            # Replace {param} with arg
-            body = body.replace(f"{{{param}}}", arg)
+            # Replace param with arg using word boundaries to avoid partial matches
+            # e.g. param 'ma' should not match 'ma_val'
+            pattern = re.compile(rf'\b{re.escape(param)}\b')
+            body = pattern.sub(arg, body)
         return body
 
     def _split_args(self, args_str: str) -> List[str]:

@@ -106,6 +106,7 @@ class ImportResolver:
             os.path.join(self.base_path, f"{module_name}.arena"),
             os.path.join(self.base_path, "lib", f"{module_name}.arena"),
             os.path.join(self.base_path, "strategies", f"{module_name}.arena"),
+            os.path.join(self.base_path, "indicators", f"{module_name}.arena"), # Support for Indicators
              # Try absolute if valid
             f"{module_name}.arena" if os.path.isabs(module_name) else None
         ]

@@ -46,7 +46,8 @@ class FunctionParser:
         # Pattern: function name(param1, param2):
         #              body line 1
         #              body line 2
-        pattern = r'function\s+(\w+)\((.*?)\):\s*\n((?:    .+\n?)+)'
+        # Support blank lines inside body (4 spaces or empty)
+        pattern = r'function\s+(\w+)\((.*?)\):\s*\n((?:(?:    .*)|(?:[ \t]*)\n)+)'
         
         matches = list(re.finditer(pattern, code, re.MULTILINE))
         
@@ -89,12 +90,31 @@ class FunctionParser:
         
         # Process body (needs to be translated)
         body_lines = func.body.split('\n')
+        
+        # Determine base indent from first non-empty line
+        base_indent = 0
         for line in body_lines:
             if line.strip():
-                # Remove leading spaces (function body indent)
-                trimmed = line.lstrip()
-                # Add method indent + one more level
-                python_code.append(f"        {trimmed}")
+                base_indent = len(line) - len(line.lstrip())
+                break
+                
+        for line in body_lines:
+            if line.strip():
+                # Calculate relative indent
+                current_indent = len(line) - len(line.lstrip())
+                relative_indent = max(0, current_indent - base_indent)
+                
+                # Remove base indent and keep relative
+                trimmed = line.strip() 
+                # Note: trimmed loses internal relative processing if we just strip. 
+                # We need: line[base_indent:] roughly, but line might be processed already.
+                
+                # Actually, if we trust the input body_lines to be clean:
+                content = line.lstrip()
+                
+                # Re-construct with Method Indent (8 spaces) + Relative Indent
+                indent_space = " " * (8 + relative_indent)
+                python_code.append(f"{indent_space}{content}")
         
         return '\n'.join(python_code)
     

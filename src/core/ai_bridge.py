@@ -147,6 +147,12 @@ class TAInterface:
         except Exception:
             return default
 
+    async def tr(self, df: pd.DataFrame, source: Any = None) -> float:
+        """True Range (TR)"""
+        if df.empty: return 0.0
+        res = df.ta.true_range()
+        return self._get_scalar(res, 0.0)
+
     async def wave_analysis(self, df: pd.DataFrame, timeframe: str = "15m") -> dict:
         """
         🌊 التحليل الموجي السيادي (On-Demand).

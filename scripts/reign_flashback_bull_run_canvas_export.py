@@ -37,7 +37,7 @@ from src.simulator.exchange import SovereignExchange
 from src.execution.gate import SovereignGate
 from src.court2.data_warehouse import warehouse
 from src.strategies.active.Judge_TheTrueValue import Judge_TheTrueValue
-from src.libraries.indicators.swingmacd.swingmacd_vector import SwingMACD_Vector
+from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sovereign
 
 # Logging Setup
 logging.basicConfig(level=logging.INFO, format='%(asctime)s | %(name)s | %(levelname)s | %(message)s')
@@ -49,50 +49,72 @@ async def generate_bull_run_canvas():
     print("="*80)
 
     # 1. Infrastructure
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    
     bus = MessageBus()
-    karma = KarmaLedger(storage_path="data/karma_ledger_bull_run_canvas.json")
+    karma_path = os.path.join(project_root, "data", "karma_ledger_bull_run_canvas.json")
+    karma = KarmaLedger(storage_path=karma_path)
     
     # 2. Judges Selection
-    # نحن نستخدم القاضي TheTrueValue وحده لهذا الباك تست
-    the_true_value = Judge_TheTrueValue("TheTrueValue", bus)
-    judges = [the_true_value]
-    the_true_value.weight = 100.0  # القاضي الوحيد المسيطر
+    # نحن نستخدم القاضي Occurrence لهذا الباك تست
+    from src.strategies.active.Judge_Sovereign_V2_Fighter import Strategy_Judge_Sovereign_V2_Fighter
+
+    # from src.strategies.active.Judge_Occurrence_V2 import Strategy_Judge_Occurrence_V2
+    # from src.strategies.active.Judge_Occurrence_V3_Adaptive import Strategy_Judge_Occurrence_V3_Adaptive
+    # from src.strategies.active.Judge3_Trend_Follower import Strategy_Judge3_Trend_Follower
+    # from src.strategies.active.Judge1_Perfect_Entry import Strategy_Judge1_Perfect_Entry
+    from src.strategies.active.Judge_hack_Judge import Strategy_Judge_hack_Judge
+    from src.strategies.active.Judge_bandar import Strategy_Judge_bandar
+    from src.strategies.active.Judge_V2_Simple import Strategy_Judge_V2_Simple
+
+    # Instantiate the judge (as a Strategy/Agent)
+    # Strategy_Judge_Occurrence inherits BaseAgent.
+    # We need to bridge it to be used as a Judge in CouncilSession or just run it as an Agent.
+    # The CouncilSession expects 'judges' list. 
+    # Let's adapt it: The Flashback script expects an object with 'weight' and 'on_market_ohlcv_sync'.
+    # BaseAgent has on_market_ohlcv but maybe not exactly what Council expects if it's V2.
+    # However, Strategy_Judge_Occurrence is an ACTIVE STRATEGY (V8).
+    # We should treat it as the "Sovereign" source of truth.
+    
+    judge_agent = Strategy_Judge_Sovereign_V2_Fighter("Judge_Fighter_V2", bus)
+    await judge_agent.setup()
+    judge_agent.weight = 100.0
+    judges = [judge_agent]
     
     # Council & Infrastructure
     simulator = SovereignExchange("Simulator", bus, initial_balance=5000.0, silent_mode=True)
     await simulator.reset(initial_usdt=5000.0)
-    gate = SovereignGate(bus, None, simulator, mode="DEMO", leverage=5.0)
+    gate = SovereignGate(bus, None, simulator, mode="DEMO", leverage=10.0)
     
     # Storage
-    recorder = JudicialRecorderDB(db_path="data/court_flashback/audit_bull_run_canvas.db")
+    db_dir = os.path.join(project_root, "data", "court_flashback")
+    os.makedirs(db_dir, exist_ok=True)
+    recorder_path = os.path.join(db_dir, "audit_bull_run_canvas.db")
+    recorder = JudicialRecorderDB(db_path=recorder_path)
     council = CouncilSession(judges, None, karma, bus=bus, recorder=recorder)
     
-    # 4. Data Loading & Resampling
+    # 4. Data Loading
     symbol = "BTCUSDT"
     timeframe = "15m"
     
-    print("🔄 Loading 5m data and resampling to 15m...")
-    df_raw = pd.read_parquet('data/parquet_db/BTCUSDT_5m.parquet')
+    print("🔄 Loading 15m data...")
+    data_path = os.path.join(project_root, "data", "parquet_db", "BTCUSDT_15m.parquet")
+    df_raw = pd.read_parquet(data_path)
     if 'timestamp' in df_raw.columns:
         df_raw['timestamp'] = pd.to_datetime(df_raw['timestamp'])
         df_raw.set_index('timestamp', inplace=True)
     
-    df_15m = df_raw.resample('15min').agg({
-        'open': 'first',
-        'high': 'max',
-        'low': 'min',
-        'close': 'last',
-        'volume': 'sum'
-    }).dropna()
+    # Use raw 15m data
+    data_df = df_raw.copy()
     
     # 🎯 Define Bull Window
-    start_ts = df_raw.index[2772]
-    end_ts = df_raw.index[3272]
+    start_ts = data_df.index[4272]
+    end_ts = data_df.index[5272]
     
     # Pre-warm data (Historical memory for judges)
-    warmup_df = df_15m[df_15m.index < start_ts].tail(300)
+    warmup_df = data_df[data_df.index < start_ts].tail(300)
     # Focus data (Strict range for Charting)
-    focus_df = df_15m[(df_15m.index >= start_ts) & (df_15m.index < end_ts)]
+    focus_df = data_df[(data_df.index >= start_ts) & (data_df.index < end_ts)]
     
     print(f"🔹 Bull Run Period: {start_ts} to {end_ts}")
     print(f"📊 Analyzing {len(focus_df)} candles for the story.")
@@ -258,7 +280,7 @@ async def generate_bull_run_canvas():
     candle_data = []
     for ts, row in focus_df.iterrows():
         candle_data.append({
-            "timestamp": int(ts.timestamp() * 1000),
+            "timestamp": int(ts.timestamp()*1000),
             "open": float(row['open']),
             "high": float(row['high']),
             "low": float(row['low']),
@@ -273,20 +295,61 @@ async def generate_bull_run_canvas():
     pnl = total_equity - 5000.0
     pnl_pct = (pnl / 5000.0) * 100
     
-    # 7.5 CALCULATE ZIGZAG (Swing Points) for export
-    print("🧬 Calculating ZigZag (Swing Points) for export...")
-    engine = SwingMACD_Vector()
-    swing_results = engine.calculate(focus_df)
+    # 7.5 CALCULATE SOVEREIGN WAVES for export
+    print("🧬 Calculating Sovereign Waves for export...")
+    engine = SwingMACD_Sovereign()
+    results = engine.calculate(focus_df, include_waves=True, output_format='dataclass')
+    
     swings_data = []
-    for s in swing_results:
-        if s.get('swing_type'):
+    # Extract Swing Points from Candles
+    for i, r in enumerate(results['candles']):
+        if r.get('swing_type'):
+            sw_type = r.get('swing_type')
             swings_data.append({
-                "timestamp": int(pd.to_datetime(s.get('timestamp')).timestamp() * 1000),
-                "price": float(s.get('price_at_swing')),
-                "type": "HIGH" if s.get('swing_type') == "High Swing" else "LOW",
-                "label": "H" if s.get('swing_type') == "High Swing" else "L",
-                "color": "#ff3131" if s.get('swing_type') == "High Swing" else "#39ff14"
+                "timestamp": int(pd.to_datetime(r.get('timestamp')).timestamp() * 1000),
+                "price": float(r.get('price_at_swing')),
+                "type": "HIGH" if sw_type == "High Swing" else "LOW",
+                "label": "H" if sw_type == "High Swing" else "L",
+                "color": "#ff3131" if sw_type == "High Swing" else "#39ff14"
             })
+
+    # Add special labels for Shallow Corrections (P1-P4)
+    if results.get('waves'):
+        for wave in results['waves']:
+            if wave.wave_type == 'CORRECTION' and hasattr(wave, 'is_shallow') and wave.is_shallow:
+                wave_idx = results['waves'].index(wave)
+                if wave_idx > 0:
+                    prev_wave = results['waves'][wave_idx - 1]
+                    # P1: Start of Impulse
+                    swings_data.append({
+                        "timestamp": int(pd.to_datetime(prev_wave.start_time).timestamp() * 1000),
+                        "price": float(prev_wave.price_start),
+                        "type": "STRUCTURAL", "label": "P1", "color": "#ffffff" # White
+                    })
+                    # P2: Peak of Impulse (Start of Correction)
+                    swings_data.append({
+                        "timestamp": int(pd.to_datetime(prev_wave.end_time).timestamp() * 1000),
+                        "price": float(prev_wave.price_peak),
+                        "type": "STRUCTURAL", "label": "P2", "color": "#ffffff"
+                    })
+                    # P3: Peak of Correction
+                    swings_data.append({
+                        "timestamp": int(pd.to_datetime(wave.end_time).timestamp() * 1000),
+                        "price": float(wave.price_peak),
+                        "type": "STRUCTURAL", "label": "P3", "color": "#ffffff"
+                    })
+                    # P4: End of Correction (Current)
+                    swings_data.append({
+                        "timestamp": int(pd.to_datetime(wave.end_time).timestamp() * 1000),
+                        "price": float(wave.price_peak) * 1.0005, # Offset slightly
+                        "type": "STRUCTURAL", "label": "P4", "color": "#ffffff"
+                    })
+                    # The "1/3" label is already there or we can refine it
+                    swings_data.append({
+                        "timestamp": int(pd.to_datetime(wave.end_time).timestamp() * 1000),
+                        "price": float(wave.price_peak) * 0.9995,
+                        "type": "SHALLOW", "label": "1/3", "color": "#00ffff"
+                    })
 
     # Prepare Correct Trade Events for Overlays
     mapped_trades = []
@@ -410,10 +473,43 @@ async def generate_bull_run_canvas():
                 html_standalone[end_idx + len("}, 3000);"):]
             print("✅ Changed delayed injection to immediate injection")
     
+    # 🩹 FIX: Inject Time Format for X-Axis (User Reported Issue)
+    # Ensure candles show Date + Time (HH:mm) instead of just Date
+    chart_init_line = "const chart = klinecharts.init('chart-container');"
+    chart_style_fix = """
+            const chart = klinecharts.init('chart-container');
+            // 🕒 FIX: Force X-Axis to show Date + Time
+            chart.setStyles({
+                xAxis: {
+                    tickText: {
+                        color: '#7d8590',
+                        size: 10,
+                        family: 'Outfit',
+                        paddingTop: 5,
+                        paddingBottom: 5,
+                        // Custom formatter for timestamp
+                        format: (timestamp) => {
+                             const d = new Date(timestamp);
+                             return `${d.getMonth()+1}/${d.getDate()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+                        }
+                    }
+                },
+                // Dark Mode Grid
+                grid: {
+                    horizontal: { show: true, color: '#1a1d23' },
+                    vertical: { show: true, color: '#1a1d23' }
+                }
+            });
+    """
+    if chart_init_line in html_standalone:
+        html_standalone = html_standalone.replace(chart_init_line, chart_style_fix)
+        print("✅ Injected X-Axis Time Format Fix")
+    
     # 11. SAVE STANDALONE HTML
-    os.makedirs("reports/flashback", exist_ok=True)
+    reports_dir = os.path.join(project_root, "reports", "flashback")
+    os.makedirs(reports_dir, exist_ok=True)
     ts = datetime.now().strftime('%Y%m%d_%H%M%S')
-    output_path = f"reports/flashback/bull_run_canvas_{ts}.html"
+    output_path = os.path.join(reports_dir, f"bull_run_canvas_{ts}.html")
     
     with open(output_path, 'w', encoding='utf-8') as f:
         f.write(html_standalone)
@@ -429,4 +525,12 @@ async def generate_bull_run_canvas():
     await bus.stop()
 
 if __name__ == "__main__":
-    asyncio.run(generate_bull_run_canvas())
+    try:
+        asyncio.run(generate_bull_run_canvas())
+    except Exception as e:
+        import traceback
+        print("\n🔪 SYSTEM KNIVES DETECTED ERROR 🔪")
+        print("="*60)
+        traceback.print_exc()
+        print("="*60)
+        sys.exit(1)

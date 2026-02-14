@@ -20,6 +20,10 @@ try:
     from src.compiler.loop_parser import LoopParser
     from src.compiler.match_parser import MatchParser
     from src.compiler.code_optimizer import CodeOptimizer
+    # Tools
+    from src.tools.debugger.debugger_core import get_debugger
+    # Governance
+    from src.core.governance.constitutional_check import get_constitutional_guard
 except ImportError as e:
     logger = logging.getLogger("ArenaScript")
     logger.warning(f"Could not import enhanced modules: {e}")
@@ -37,6 +41,8 @@ class ArenascriptTranspilerV8:
     8. ✅ Loops Support (Transpilation Phase)
     9. ✅ Pattern Matching (Transpilation Phase)
     10. ✅ Code Optimizer (Post-processor)
+    11. ✅ Interactive Debugger (Runtime Hook)
+    12. ✅ Rule Engine Integration (Governance)
     """
     
     def __init__(self, use_legacy=False):
@@ -60,6 +66,9 @@ class ArenascriptTranspilerV8:
                 self.match_parser = MatchParser()
                 self.code_optimizer = CodeOptimizer()
                 
+                # Initialize Governance
+                self.guard = get_constitutional_guard()
+                
                 logger.info("✅ ArenaScript V8 Advanced Mode activated")
             except Exception as e:
                 logger.warning(f"Failed to initialize V8 mode: {e}. Falling back to legacy.")
@@ -70,7 +79,7 @@ class ArenascriptTranspilerV8:
             (r'(\w+)\s*:=\s*(.*)', r'self.vars["\1"] = \2'),
             (r'ta\.(\w+)\((.*)\)', r'await self.ta.\1(self.get_df(), \2)'),
             (r'wave\.(\w+)\((.*)\)', r'await self.wave.\1(\2)'),
-            (r'verdict\(', r'return self._format_verdict('),
+            (r'verdict\(', r'return await self._format_verdict('),
             (r'\b(open|high|low|close|volume)\b(?!(\[|"))', r'self.get_ohlcv("\1", 0)'),
         ]
     
@@ -92,6 +101,13 @@ class ArenascriptTranspilerV8:
         """النسخة المُحسّنة (V8 Pipeline)"""
         
         try:
+            # Step 0: Constitutional Check (Rule Engine)
+            violations = self.guard.check_constitution(code, strategy_name)
+            if violations:
+                error_msg = "\n".join(violations)
+                logger.error(f"🛑 Constitutional Violation:\n{error_msg}")
+                raise ValueError(f"Constitutional Violation: {error_msg}")
+
             # Reset state
             self.context.reset()
             self.type_inferencer.reset()
@@ -122,6 +138,10 @@ class ArenascriptTranspilerV8:
             # Step 1: Parse functions
             functions, code_clean = self.function_parser.parse_functions(code_match)
             
+            # Step 1.1: Register functions in context for self-prefixing
+            for func_name in functions:
+                self.context.add_function(func_name)
+            
             # Step 2: Extract metadata
             timeframes = self._extract_timeframes(code)
             
@@ -129,18 +149,62 @@ class ArenascriptTranspilerV8:
             lines = code_clean.split('\n')
             python_lines = []
             
-            # Build class header
-            python_lines.extend(self._build_header(strategy_name, timeframes))
+            # Build class header (Modified for Debugger)
+            python_lines.append("import asyncio")
+            python_lines.append("from src.core.agent import BaseAgent")
+            python_lines.append("# Debugger Hook")
+            python_lines.append("from src.tools.debugger.debugger_core import get_debugger")
+            python_lines.append("")
+            python_lines.append(f"class Strategy_{strategy_name}(BaseAgent):")
+            python_lines.append(f"{self.indent}async def setup(self):")
+            python_lines.append(f"{self.indent}{self.indent}self.vars = {{}}")
+            # Inject Debugger Init
+            python_lines.append(f"{self.indent}{self.indent}self.debugger = get_debugger()")
+            
+            if timeframes:
+                 python_lines.append(f'{self.indent}{self.indent}self.required_timeframes = {timeframes}')
+            
+            python_lines.append(f"{self.indent}{self.indent}self.logger.info(f'[{strategy_name}] جاهز للمحاكمة (V3 Judge).')")
+            python_lines.append("")
             
             # Build functions
             for func_name, func in functions.items():
+                # Process function body lines with Pattern Engine
+                body_lines = func.body.split('\n')
+                transpiled_lines = []
+                for line in body_lines:
+                    stripped = line.strip()
+                    if not stripped: 
+                        continue
+                    
+                    # Capture Indentation
+                    indent = len(line) - len(line.lstrip())
+                    indent_str = line[:indent]
+
+                    if stripped.startswith('//'):
+                        transpiled_lines.append(f"{indent_str}# {stripped[2:]}")
+                        continue
+                    
+                    processed_line, _ = self.pattern_engine.process_line(line, self.context.to_dict())
+                    
+                    if not processed_line:
+                        # Fallback to legacy rules or raw line if no pattern matched
+                        # This ensures control flow statements like 'else:' are preserved
+                        processed_line = self._apply_legacy_rules(line.strip())
+                    
+                    # Restore Indentation
+                    transpiled_lines.append(f"{indent_str}{processed_line}")
+                
+                # Update function body
+                func.body = '\n'.join(transpiled_lines)
+                
                 func_code = self.function_parser.generate_python_function(func)
                 python_lines.append("")
                 python_lines.append(func_code)
             
             # Build get_verdict method
             python_lines.append("")
-            python_lines.append(f"{self.indent}async def get_verdict(self, symbol=None):")
+            python_lines.append(f"{self.indent}async def get_verdict(self, symbol=None, **kwargs):")
             python_lines.append(f'{self.indent}{self.indent}"""V3 Council Entry Point (Enhanced V8)"""')
             
             # Process strategy logic
@@ -149,8 +213,35 @@ class ArenascriptTranspilerV8:
                 if self._should_skip_line(line):
                     continue
                 
-                # Calculate correct indentation for this line
+                # Check Debug Info (Line Number) - Naive approach
+                # We want to inject: await self.debugger.checkpoint(LINE_NUM, self.vars)
+                # But we need to know the SOURCE line number.
+                # 'code_clean' has been processed, so lines don't match source exactly.
+                # For V1, we track the line index of the PROCESSED code to allow breaking.
+                line_idx = i + 1
+                
+                # Calculate indentation
                 current_indent = self._calculate_indent(line)
+                
+                # KNIVES: Debug Indentation
+                # if i >= 60 and i <= 100:
+                #      orig_indent = len(line) - len(line.lstrip())
+                #      logger.debug(f"Line {line_idx} Indent Calc: Orig={orig_indent}, Base=2, Calc={2 + (orig_indent // 4)}, ResultLen={len(current_indent)}")
+                
+                # Check if line is a structural continuation (cannot have code before it)
+                stripped_line = line.strip()
+                structural_keywords = ('else:', 'elif', 'except:', 'except ', 'finally:', 'case ', 'default:')
+                is_structural = stripped_line.startswith(structural_keywords)
+                
+                # KNIVES: Debug Logging
+                logger.warning(f"Line {line_idx}: {repr(stripped_line)} | Structural: {is_structural}")
+                
+                # Inject Hook BEFORE line execution (unless structural)
+                if not is_structural:
+                    logic_lines.append(f"{current_indent}await self.debugger.checkpoint({line_idx}, self.vars)")
+                else:
+                    logger.warning(f"Skipping checkpoint for structural line {line_idx}")
+                    pass
                 
                 try:
                     processed_line, error = self.pattern_engine.process_line(
@@ -165,13 +256,20 @@ class ArenascriptTranspilerV8:
                         logger.error(error_report)
                     
                     if processed_line:
-                        logic_lines.append(f"{current_indent}{processed_line}")
+                        # Log final output for debug
+                        final_line = f"{current_indent}{processed_line}"
+                        if i >= 60 and i <= 100:
+                            logger.debug(f"Line {line_idx} Output: {repr(final_line)}")
+                        logic_lines.append(final_line)
                     else:
                         # Fallback to legacy rule for this line
                         # But use the CORRECT calculated indent!
                         processed = self._apply_legacy_rules(line)
                         if processed:
-                            logic_lines.append(f"{current_indent}{processed}")
+                            final_line = f"{current_indent}{processed}"
+                            if i >= 60 and i <= 100:
+                                logger.debug(f"Line {line_idx} Output (Legacy): {repr(final_line)}")
+                            logic_lines.append(final_line)
                 
                 except Exception as e:
                     logger.error(f"Error processing line {i+1}: {e}")
@@ -196,6 +294,11 @@ class ArenascriptTranspilerV8:
             return optimized_code
         
         except Exception as e:
+            # If it's a Rule Violation, DO NOT FALLBACK. Stop immediately.
+            if "Constitutional Violation" in str(e):
+                logger.critical(f"🛑 BLOCKED: {e}")
+                raise e
+                
             logger.error(f"V8 Transpilation failed: {e}. Falling back to legacy.")
             return self._transpile_legacy(strategy_name, code)
     
@@ -220,7 +323,7 @@ class ArenascriptTranspilerV8:
         
         python_lines.append(f"{self.indent}{self.indent}self.logger.info(f'[{strategy_name}] جاهز (Legacy).')") 
         python_lines.append("")
-        python_lines.append(f"{self.indent}async def get_verdict(self, symbol=None):")
+        python_lines.append(f"{self.indent}async def get_verdict(self, symbol=None, **kwargs):")
         python_lines.append(f'{self.indent}{self.indent}"""V3 Council Entry Point"""')
         
         defined_vars = re.findall(r'(\w+)\s*:=', code)
@@ -268,13 +371,14 @@ class ArenascriptTranspilerV8:
     def _build_helpers(self) -> List[str]:
         return [
             "",
-            f"{self.indent}def _format_verdict(self, details):",
-            f"{self.indent}{self.indent}\"\"\"Helper to normalize verdict\"\"\"",
-            f"{self.indent}{self.indent}return {{",
+            f"{self.indent}async def _format_verdict(self, details, symbol=None):",
+            f"{self.indent}{self.indent}\"\"\"Helper to normalize verdict and apply sovereignty filter\"\"\"",
+            f"{self.indent}{self.indent}raw = {{",
             f"{self.indent}{self.indent}{self.indent}'direction': details.get('action', 'WAIT'),",
             f"{self.indent}{self.indent}{self.indent}'confidence': details.get('confidence', 0),",
             f"{self.indent}{self.indent}{self.indent}'comment': details.get('basis', '')",
             f"{self.indent}{self.indent}}}",
+            f"{self.indent}{self.indent}return await self.can_i_vote(raw, symbol)",
         ]
     
     def _extract_timeframes(self, code: str) -> List[str]:
@@ -293,7 +397,7 @@ class ArenascriptTranspilerV8:
         return False
     
     def _apply_legacy_rules(self, line: str) -> str:
-        processed = line
+        processed = line.strip()
         for pattern, replacement in self.legacy_rules:
             processed = re.sub(pattern, replacement, processed)
         return processed

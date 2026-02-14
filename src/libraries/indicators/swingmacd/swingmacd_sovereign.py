@@ -32,6 +32,7 @@ class SwingPoint:
     swing_type: str  # "High Swing" | "Low Swing"
     price: float
     histogram: float
+    is_virtual: bool = False
     
     
 @dataclass
@@ -50,10 +51,12 @@ class WaveStructure:
     histogram_sum: float
     histogram_peak: float
     
-    # Trap Detection
+    # Retracement Analysis
     is_trap_candidate: bool = False
     trap_score: float = 0.0
     retracement_ratio: float = 0.0
+    retracement_zone: str = "NONE"  # "UPPER_THIRD" | "MIDDLE_THIRD" | "LOWER_THIRD" | "DEEP" | "NONE"
+    is_shallow: bool = False
     
     def duration(self) -> int:
         return self.end_index - self.start_index
@@ -379,11 +382,16 @@ class SwingMACD_Sovereign:
         
         return min(confidence, 1.0)
     
-    def analyze_wave_structure(self, df: pd.DataFrame, hist: pd.Series) -> List[WaveStructure]:
+    def analyze_wave_structure(self, df: pd.DataFrame, hist: pd.Series, virtual_start_idx: Optional[int] = None) -> List[WaveStructure]:
         """
         Analyze wave structure (Impulse/Correction) with trap detection.
         OPTIMIZED: Uses vectorized operations for zero-crossing detection.
         
+        Args:
+            df: OHLCV DataFrame
+            hist: Histogram Series
+            virtual_start_idx: Optional index to anchor the first wave (recovered base)
+            
         Returns:
             List of WaveStructure objects
         """
@@ -404,7 +412,9 @@ class SwingMACD_Sovereign:
                 return waves
             
             # Add start and end indices
-            wave_boundaries = [df.index[0]] + cross_indices + [df.index[-1]]
+            # 🛡️ SOVEREIGN ANCHOR: Use virtual start if provided
+            start_anchor = df.index[virtual_start_idx] if virtual_start_idx is not None else df.index[0]
+            wave_boundaries = [start_anchor] + cross_indices + [df.index[-1]]
             
             # Build waves from boundaries
             for i in range(len(wave_boundaries) - 1):
@@ -427,13 +437,21 @@ class SwingMACD_Sovereign:
                 else:
                     price_peak = wave_data['low'].min()
                 
+                # 🛡️ SOVEREIGN CONTINUITY: Anchor start to previous peak if available
+                # This ensures retracement ratios are calculated on the full move range.
+                if len(waves) > 0:
+                    price_start = waves[-1].price_peak
+                else:
+                    # For the very first wave, use the relevant extremum at the start index
+                    price_start = wave_data['low'].iloc[0] if wave_type == 'IMPULSE' else wave_data['high'].iloc[0]
+
                 wave = WaveStructure(
                     start_index=df.index.get_loc(start_idx),
                     end_index=df.index.get_loc(end_idx),
                     start_time=wave_data.index[0],
                     end_time=wave_data.index[-1],
                     wave_type=wave_type,
-                    price_start=wave_data['close'].iloc[0],
+                    price_start=price_start,
                     price_end=wave_data['close'].iloc[-1],
                     price_peak=price_peak,
                     histogram_sum=wave_hist.sum(),
@@ -485,6 +503,15 @@ class SwingMACD_Sovereign:
             ratio = recovery / drop_range
             wave.retracement_ratio = ratio
             
+            # --- Zone Classification ---
+            if ratio <= 0.382:
+                wave.retracement_zone = "UPPER_THIRD"
+                wave.is_shallow = True
+            elif ratio <= 0.618:
+                wave.retracement_zone = "MIDDLE_THIRD"
+            else:
+                wave.retracement_zone = "LOWER_THIRD" if ratio <= 1.0 else "DEEP"
+                
             # Trap threshold: < 38.2% Fibonacci retracement
             if ratio < 0.382:
                 wave.is_trap_candidate = True
@@ -504,7 +531,16 @@ class SwingMACD_Sovereign:
             
             ratio = decline / rally_range
             wave.retracement_ratio = ratio
-            
+
+            # --- Zone Classification ---
+            if ratio <= 0.382:
+                wave.retracement_zone = "UPPER_THIRD"
+                wave.is_shallow = True
+            elif ratio <= 0.618:
+                wave.retracement_zone = "MIDDLE_THIRD"
+            else:
+                wave.retracement_zone = "LOWER_THIRD" if ratio <= 1.0 else "DEEP"
+                
             # Bear trap: breakdown < 38.2% of rally
             if ratio < 0.382:
                 wave.is_trap_candidate = True
@@ -625,6 +661,51 @@ class SwingMACD_Sovereign:
         return min(confidence, 1.0)
     
     # ==========================================================================
+    # 🧬 STRUCTURE RECOVERY (Virtual Swings)
+    # ==========================================================================
+    
+    def _inject_virtual_swings(self, swings: List[SwingPoint], df: pd.DataFrame, hist: pd.Series) -> List[SwingPoint]:
+        """
+        🛡️ قانون استعادة الهيكل السيادي:
+        إذا نقصت النقطة الرابعة في تسلسل (High-Low-High)، نقوم بحقن نقطة افتراضية 
+        بناءً على أدنى سعر قبل القمة الأولى بـ 20 شمعة.
+        """
+        if len(swings) < 3:
+            return swings
+            
+        # نتحقق من أقدم 3 نقاط (تاريخياً)
+        # إذا كان التسلسل هو: [High, Low, High] ونقص الـ Low الأول
+        s3, s2, s1 = swings[0:3]
+        
+        # إذا كانت النقطة الأولى هي High، فهذا يعني أننا بدأنا في منطقة خضراء (Impulse)
+        # ونحتاج لنقطة انطلاق (Low Swing) افتراضية
+        if s3.swing_type == "High Swing":
+            # نبحث عن القاع الحقيقي 20 شمعة قبل هذه القمة
+            start_search = max(0, s3.index - 20)
+            lookback_zone = df.iloc[start_search:s3.index]
+            
+            if not lookback_zone.empty:
+                virtual_idx_raw = lookback_zone['low'].idxmin()
+                # الحصول على الـ index الصحيح في القائمة الكاملة
+                virtual_idx = df.index.get_loc(virtual_idx_raw)
+                
+                virtual_swing = SwingPoint(
+                    index=virtual_idx,
+                    timestamp=df.index[virtual_idx],
+                    swing_type="Low Swing",
+                    price=df['low'].iloc[virtual_idx],
+                    histogram=hist.iloc[virtual_idx],
+                    is_virtual=True
+                )
+                
+                # إدراج النقطة الافتراضية في بداية القائمة
+                new_swings = [virtual_swing] + swings
+                logger.info(f"🧬 Virtual Swing Injected: LS at index {virtual_idx} (Recovered Base)")
+                return new_swings
+                
+        return swings
+
+    # ==========================================================================
     # 🎯 MAIN INTERFACE
     # ==========================================================================
     
@@ -682,8 +763,11 @@ class SwingMACD_Sovereign:
         df_result['signal'] = df_result['signal'].fillna(0)
         df_result['histogram'] = df_result['histogram'].fillna(0)
         
+        # Prepare index column for results
+        df_result['candle_index'] = range(len(df_result))
+        
         # Convert to dict in one vectorized operation
-        results = df_result[['timestamp', 'macd', 'signal', 'histogram', 'color', 
+        results = df_result[['candle_index', 'timestamp', 'macd', 'signal', 'histogram', 'color', 
                             'high', 'low', 'close', 'volume', 
                             'swing_type', 'price_at_swing', 'hist_at_swing']].to_dict('records')
         
@@ -705,30 +789,45 @@ class SwingMACD_Sovereign:
                     "version": market_context.version
                 }
         
+        # 4️⃣ EXTRACTION: Swing Points (for Divergence & Virtualization)
+        swing_points = [
+            SwingPoint(
+                index=i,
+                timestamp=r['timestamp'],
+                swing_type=r['swing_type'],
+                price=r['price_at_swing'],
+                histogram=r['hist_at_swing']
+            )
+            for i, r in enumerate(results) if r['swing_type']
+        ]
+        
+        # 5️⃣ SOVEREIGN RECOVERY: Inject Virtual Swings
+        swing_points = self._inject_virtual_swings(swing_points, df_result, hist)
+        virtual_idx = next((s.index for s in swing_points if s.is_virtual), None)
+        
+        # Update results list with virtual swings for visibility
+        if virtual_idx is not None:
+            for sp in swing_points:
+                if sp.is_virtual:
+                    res_idx = sp.index
+                    results[res_idx]['swing_type'] = sp.swing_type
+                    results[res_idx]['price_at_swing'] = sp.price
+                    results[res_idx]['hist_at_swing'] = sp.histogram
+                    results[res_idx]['is_virtual'] = True
+
         # 6️⃣ Optional: Wave analysis (with error handling)
         waves = None
         if include_waves:
             try:
-                waves = self.analyze_wave_structure(df_result, hist)
+                waves = self.analyze_wave_structure(df_result, hist, virtual_start_idx=virtual_idx)
             except Exception as e:
                 logger.error(f"Wave analysis failed: {e}")
                 waves = []
         
-        # 7️⃣ Optional: Divergence detection (optimized extraction)
+        # 7️⃣ Optional: Divergence detection
         divergences = None
         if include_divergence:
             try:
-                # Optimized: List comprehension instead of loop
-                swing_points = [
-                    SwingPoint(
-                        index=i,
-                        timestamp=r['timestamp'],
-                        swing_type=r['swing_type'],
-                        price=r['price_at_swing'],
-                        histogram=r['hist_at_swing']
-                    )
-                    for i, r in enumerate(results) if r['swing_type']
-                ]
                 divergences = self.detect_divergence(swing_points, df_result)
             except Exception as e:
                 logger.error(f"Divergence detection failed: {e}")

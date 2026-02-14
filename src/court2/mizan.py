@@ -21,6 +21,9 @@ def consensus_ratio(votes: list[JudgeVote]) -> float:
     return max(scores.values()) / total
 
 def decide(votes: list[JudgeVote]) -> tuple[Decision, float, bool]:
+    if not votes:
+        return "WAIT", 0.0, False
+        
     sc = strong_conflict(votes)
     cr = consensus_ratio(votes)
     if sc or cr < CONSENSUS_THRESHOLD:

@@ -1,0 +1,29 @@
+// Strategy: Scanner User (Demonstrating Indicator Import)
+// Uses the OccurrenceScanner module
+
+import OccurrenceScanner
+
+// Override default inputs
+OccurrenceScanner.ma_len := 50
+OccurrenceScanner.approx := 0.5
+
+// Using the Indicator Macro
+upper_band := 0.0
+lower_band := 0.0
+OccurrenceScanner.calc_buffers(close, OccurrenceScanner.ma_len, OccurrenceScanner.approx, upper_band, lower_band)
+
+// Persistent State
+if "scan_state" not in vars:
+    scan_state := 0
+
+// Using the Indicator Function
+scan_state := OccurrenceScanner.scan_event(close, high, low, upper_band, lower_band, scan_state)
+
+// Trading decision based on Indicator State
+match scan_state:
+    case 2:
+        verdict({"action": "BUY", "reason": "Scanner Break UP"})
+    case 3:
+        verdict({"action": "SELL", "reason": "Scanner Break DOWN"})
+    case _:
+        verdict({"action": "WAIT", "state": scan_state})

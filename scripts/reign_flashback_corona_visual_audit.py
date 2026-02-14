@@ -46,22 +46,16 @@ async def generate_corona_story():
     karma = KarmaLedger(storage_path="data/karma_ledger_corona.json")
     
     # 2. Judges Selection
-    strategies_path = os.path.join(os.path.dirname(__file__), "..", "src", "strategies", "active")
-    plugin_judges = JudgeLoader.load_judges_from_folder(strategies_path, bus)
+    from src.strategies.active.Judge_Occurrence import Strategy_Judge_Occurrence
+    from src.strategies.active.Judge_Occurrence_V2 import Strategy_Judge_Occurrence_V2
+    from src.strategies.active.Judge_Occurrence_V3_Adaptive import Strategy_Judge_Occurrence_V3_Adaptive
     
-    primary_judge = next((j for j in plugin_judges if j.name == "Judge_Sovereign_SwingMACD"), None)
-    if not primary_judge:
-        print("❌ Judge_Sovereign_SwingMACD not found!")
-        return
-
-    judges = [
-        primary_judge,
-        Judge_Trend(weight=3.0),
-        Judge_MarketMaker(weight=2.0)
-    ]
     
-    # تعيين وزن القاضي المباشر ليكون الأعلى (The Supreme Judge)
-    primary_judge.weight = 10.0
+    # استخدام V2 المحسن
+    judge_agent = Strategy_Judge_Occurrence_V3_Adaptive("Judge_OS", bus)
+    await judge_agent.setup()
+    judge_agent.weight = 10.0
+    judges = [judge_agent]
     
     print(f"⚔️ Council V2 Activated for Historical Audit: {[getattr(j, 'name', 'CoreJudge') for j in judges]}")
 
@@ -148,6 +142,13 @@ async def generate_corona_story():
             "close": row['close'], "volume": row['volume']
         }
         warehouse.update_candle(payload)
+        
+        # لضمان امتلاء ذاكرة القضاة ببيانات الإحماء
+        from src.core.bus import ArenaEvent
+        event = ArenaEvent(priority=1, topic="market.ohlcv", payload=payload, sender="Warmup")
+        for j in list(judges):
+            if hasattr(j, 'on_market_ohlcv_sync'):
+                await j.on_market_ohlcv_sync(event)
 
     # نبدأ المحاكاة الفعلية من بعد الـ 100 شمعة الأولى
     start_date = replay.data.index[100]

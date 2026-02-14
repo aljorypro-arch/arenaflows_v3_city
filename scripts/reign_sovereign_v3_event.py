@@ -96,11 +96,11 @@ async def main():
     
     # 🎯 Event-Driven Court System Components
     event_detector = SwingEventDetector(symbol="BTCUSDT")
-    trigger_queue = CourtTriggerQueue(cooldown_minutes=15)
-    candle_monitor = SovereignCandleMonitor(timeframe_minutes=15)
+    trigger_queue = CourtTriggerQueue(cooldown_minutes=5)
+    candle_monitor = SovereignCandleMonitor(timeframe_minutes=5)
     
     logger.console("🎯 Event-Driven Court System activated")
-    logger.info(f"   → Cooldown: 15 minutes between sessions")
+    logger.info(f"   → Cooldown: 5 minutes between sessions")
     logger.info(f"   → Trigger: Swing formations only")
     logger.info(f"   → Log file: logs/reign_v3_event.log")
     
@@ -127,7 +127,8 @@ async def main():
     
     # -- Spec Ops Selection --
     target_judges_names = [
-        "Judge_Sovereign_Fusion" # ⚖️ The Fusion Executive
+        "Judge_Sovereign_Fusion",      # ⚖️ The Fusion Executive
+        "Strategy_Judge_Sovereign_V2_Fighter"  # ⚔️ The Wave Fighter (New Winner)
     ]
     
     all_names = [j.name for j in plugin_judges]

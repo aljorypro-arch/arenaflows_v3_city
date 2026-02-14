@@ -1,0 +1,140 @@
+// Indicator: Occurrence Scanner [ST] - ArenaScript V8 Port
+// © BigGuavaTrading logic ported to Sovereign Canvas
+
+// ---------------------------------------------------------
+// 1. MACROS & UTILS
+// ---------------------------------------------------------
+
+macro calc_ma(src, len, type):
+    ma_val := 0.0
+    if type == "SMA":
+        ma_val := ta.sma(src, len)
+    else:
+        ma_val := ta.ema(src, len)
+
+macro calc_bands(ma, approx):
+    upper := ma * (1 + approx / 100)
+    lower := ma * (1 - approx / 100)
+
+macro check_squeeze(len, mult_bb, mult_kc):
+    // BB
+    bb_basis := ta.sma(close, len)
+    bb_dev   := mult_bb * ta.stdev(close, len)
+    upper_bb := bb_basis + bb_dev
+    lower_bb := bb_basis - bb_dev
+    
+    // KC
+    kc_basis := ta.sma(close, len)
+    range_kc := ta.tr(true)
+    avg_range := ta.sma(range_kc, len)
+    upper_kc := kc_basis + (avg_range * mult_kc)
+    lower_kc := kc_basis - (avg_range * mult_kc)
+    
+    is_sqz := (upper_bb < upper_kc) and (lower_bb > lower_kc)
+
+// -----------------------------------------------------------------------------
+// Occurrence Scanner Indicator (Converted to V8 Function)
+// -----------------------------------------------------------------------------
+
+function scan_logic(idx, close_p, high_p, low_p, ma_val, upper_b, lower_b, win_size, sqz_on):
+    // Validate Inputs
+    // We expect state variables to be in global 'self.vars' for persistence
+    // Initialization
+    if "os_in_event" not in self.vars:
+        os_in_event := false
+        os_cnt_cons := 0
+        os_timer := 0
+        os_testing_supp := false
+        os_trigger_idx := 0
+        os_violation := false
+        os_extended := false
+        os_first_viol_idx := 0
+    
+    // --- Trigger Event ---
+    touched := (low_p <= upper_b) and (high_p >= lower_b)
+    
+    // Check crossover manually since 'ta.crossover' needs series usually, but we assume raw values here or handle it outside
+    // Simplified trigger: Touch Zone
+    
+    should_start := touched and (not vars["os_in_event"]) and (not sqz_on)
+    
+    event_res := "NONE"
+    
+    if should_start:
+        vars["os_in_event"] := true
+        vars["os_timer"] := 0
+        vars["os_cnt_cons"] := 0
+        vars["os_trigger_idx"] := idx
+        vars["os_violation"] := false
+        vars["os_extended"] := false
+        
+        // Determine if testing support (coming from above) or resistance (coming from below)
+        // Simple heuristic: compare close to MA
+        is_supp := close_p > ma_val
+        vars["os_testing_supp"] := is_supp
+        
+        // Check immediate violation
+        is_viol := false
+        if is_supp:
+            is_viol := close_p < lower_b
+        else:
+            is_viol := close_p > upper_b
+            
+        if is_viol:
+            vars["os_cnt_cons"] := 1
+            vars["os_violation"] := true
+            vars["os_first_viol_idx"] := idx
+
+    else:
+        if vars["os_in_event"]:
+            // Abort on Squeeze
+            if sqz_on:
+                vars["os_in_event"] := false
+                return "ABORT"
+                
+            // Update Timer
+            if idx > vars["os_trigger_idx"]:
+                vars["os_timer"] := vars["os_timer"] + 1
+            
+            // Checks
+            pass_strict := false
+            pass_relax := false
+            
+            if vars["os_testing_supp"]:
+                pass_strict := close_p < lower_b
+                pass_relax  := close_p < ma_val
+            else:
+                pass_strict := close_p > upper_b
+                pass_relax  := close_p > ma_val
+                
+            // Violation Logic
+            if vars["os_cnt_cons"] == 0:
+                if pass_strict:
+                    vars["os_cnt_cons"] := 1
+                    vars["os_violation"] := true
+                    vars["os_first_viol_idx"] := idx
+            else:
+                if pass_relax:
+                    vars["os_cnt_cons"] := vars["os_cnt_cons"] + 1
+                else:
+                    vars["os_cnt_cons"] := 0
+            
+            // --- Verdict Generation ---
+            
+            // 1. Break (2 consecutive closes outside)
+            if vars["os_cnt_cons"] >= 2:
+                vars["os_in_event"] := false
+                event_res := "BREAK"
+            
+            // 2. Time Limit Reached
+            elif vars["os_timer"] >= win_size:
+                if (vars["os_cnt_cons"] == 1) and (not vars["os_extended"]):
+                    vars["os_extended"] := true
+                else:
+                    vars["os_in_event"] := false
+                    if not vars["os_violation"]:
+                        event_res := "BOUNCE"
+                    else:
+                        event_res := "FALSE_BREAK"
+                        
+    return event_res

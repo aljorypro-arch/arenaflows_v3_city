@@ -1,0 +1,60 @@
+// Judge: Occurrence Scanner Strategy
+// Uses the OccurrenceScanner indicator to trade bounces and breaks.
+
+import OccurrenceScanner
+
+// Configuration
+ma_len := 20
+approx_pct := 0.2
+win_window := 3
+
+// 1. Calculate Indicators
+calc_ma(close, ma_len, "EMA")
+calc_bands(ma_val, approx_pct)
+check_squeeze(20, 2.0, 1.5)
+
+// 2. Run Scanner Logic
+// Note: We access close, high, low, etc.
+// 'bar_index' is not native in V8 yet, we use a counter or assume time helps.
+// For V8, let's use a simple counter implementation or random index.
+if "idx_counter" not in vars:
+    idx_counter := 0
+idx_counter := idx_counter + 1
+
+// Call the function imported from OccurrenceScanner
+// The V8 import inline mechanism puts 'scan_logic' in our scope.
+res := scan_logic(idx_counter, close, high, low, ma_val, upper, lower, win_window, is_sqz)
+
+// 3. Trading Verdict
+match res:
+    case "BREAK":
+        // A Break means trend continuation or reversal?
+        // If testing support and broke -> Bearish Break
+        // If testing resistance and broke -> Bullish Break
+        if vars["os_testing_supp"]:
+            // Broke Support -> SELL
+            verdict({"action": "SELL", "reason": "Support Break", "confidence": 0.9})
+        else:
+            // Broke Resistance -> BUY
+            verdict({"action": "BUY", "reason": "Resistance Break", "confidence": 0.9})
+            
+    case "BOUNCE":
+        // Bounced off support/resistance
+        if vars["os_testing_supp"]:
+            // Bounced off Support -> BUY
+            verdict({"action": "BUY", "reason": "Support Bounce", "confidence": 0.8})
+        else:
+            // Bounced off Resistance -> SELL
+            verdict({"action": "SELL", "reason": "Resistance Bounce", "confidence": 0.8})
+            
+    case "FALSE_BREAK":
+        // Fakeout. Usually revert to mean.
+        if vars["os_testing_supp"]:
+             // Fake Breakout of Support -> Bullish Reversal (Trap)
+             verdict({"action": "BUY", "reason": "Bear Trap", "confidence": 0.7})
+        else:
+             // Fake Breakout of Resistance -> Bearish Reversal (Trap)
+             verdict({"action": "SELL", "reason": "Bull Trap", "confidence": 0.7})
+
+    case _:
+        verdict({"action": "HOLD", "reason": "Scanning..."})

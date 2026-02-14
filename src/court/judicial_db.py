@@ -27,7 +27,10 @@ class JudicialRecorderDB:
                         symbol TEXT,
                         final_action TEXT,
                         final_score REAL,
-                        consensus_details TEXT
+                        consensus_details TEXT,
+                        trigger_type TEXT,
+                        trigger_data TEXT,
+                        time_since_event REAL
                     )''')
         
         # جدول الأصوات (الشهادات)

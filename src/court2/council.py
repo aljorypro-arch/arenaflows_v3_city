@@ -53,13 +53,12 @@ class CouncilSession:
             
             # 2. Attempt V1 Protocol (get_verdict)
             elif hasattr(judge, "get_verdict"):
-                # Legacy expects (symbol, my_pos). We assume BTCUSDT for now as per legacy code.
-                # The instruction implies passing market_data directly, but V1 judges expect specific args.
-                # Reverting to original V1 call signature for compatibility.
+                # Pass market data and position to V1 judges
+                my_pos = market_data.get("position")
                 if asyncio.iscoroutinefunction(judge.get_verdict):
-                    verdict_data = await judge.get_verdict("BTCUSDT", my_pos=None)
+                    verdict_data = await judge.get_verdict("BTCUSDT", my_pos=my_pos)
                 else:
-                    verdict_data = await asyncio.to_thread(judge.get_verdict, "BTCUSDT", my_pos=None)
+                    verdict_data = await asyncio.to_thread(judge.get_verdict, "BTCUSDT", my_pos=my_pos)
                 
                 # Normalize Decision
                 raw_dir = verdict_data.get("direction", "WAIT").upper()
@@ -87,9 +86,10 @@ class CouncilSession:
             logger.error(f"⚠️ Judge {judge_id} failed: {e}")
             return JudgeVote(judge_id, "WAIT", 0.0, 0.0)
 
-    async def _round1(self, market):
-        # We wrap the consult call to handle both types of judges
-        tasks = [self._consult_judge_safe(j, market) for j in self.judges]
+    async def _round1(self, market, market_snapshot):
+        # Merge position into market context for V1 judges
+        market_ctx = {"market": market, "position": market_snapshot.get("position")}
+        tasks = [self._consult_judge_safe(j, market_ctx) for j in self.judges]
         return await asyncio.wait_for(asyncio.gather(*tasks), timeout=ROUND1_TIMEOUT_SEC)
 
     async def run(self, market, active_judges_ids: set[str], market_snapshot: dict) -> tuple[CourtVerdict, List[JudgeVote]]:
@@ -101,7 +101,7 @@ class CouncilSession:
 
         votes = []
         try:
-            votes = await self._round1(market)
+            votes = await self._round1(market, market_snapshot)
             valid_votes = [v for v in votes if v.weight > 0]
             decision, conf, sc = decide(valid_votes)
         except asyncio.TimeoutError:
@@ -167,7 +167,7 @@ class CouncilSession:
         )
         
         # 3. Run the Court Logic (Pure)
-        verdict, votes = await self.run(market, active_ids, {})
+        verdict, votes = await self.run(market, active_ids, {"position": position})
         self.last_votes = votes
 
         # 3. Log & Publish (Side Effects)

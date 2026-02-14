@@ -309,7 +309,7 @@ class BaseAgent(ABC):
                 return decision
 
         # 2️⃣ تثبيت الاتجاه
-        if bars_since_change < 2:
+        if not bypass_trend and bars_since_change < 2:
             decision['direction'] = "WAIT"
             decision['comment'] = (
                 f"⏳ الاتجاه ({trend}) لم يثبت بعد ({bars_since_change}/2)"
