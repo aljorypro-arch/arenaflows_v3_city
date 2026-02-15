@@ -526,9 +526,9 @@ async def generate_bull_run_canvas():
             # Add Truth Toggles if found in swings_df
             if not swings_df.empty:
                 # Find matching row in swings_df by price/type/timestamp effectively
-                # Simpler: just use the index if lengths match
-                if i < len(swings_df):
-                    row = swings_df.iloc[i]
+                match = swings_df[swings_df['timestamp'] == r.get('timestamp')]
+                if not match.empty:
+                    row = match.iloc[0]
                     if row.get("compression"): sw_item["label"] += " (C)"
                     if row.get("breakout_valid"): 
                         sw_item["label"] = "Expansion"
@@ -598,31 +598,31 @@ async def generate_bull_run_canvas():
                     prev_wave = results['waves'][wave_idx - 1]
                     # P1: Start of Impulse
                     swings_data.append({
-                        "timestamp": int(pd.to_datetime(prev_wave.start_time).timestamp() * 1000),
+                        "timestamp": int(pd.to_datetime(prev_wave.start_time).value // 10**6),
                         "price": float(prev_wave.price_start),
                         "type": "STRUCTURAL", "label": "P1", "color": "#ffffff" # White
                     })
                     # P2: Peak of Impulse (Start of Correction)
                     swings_data.append({
-                        "timestamp": int(pd.to_datetime(prev_wave.end_time).timestamp() * 1000),
+                        "timestamp": int(pd.to_datetime(prev_wave.end_time).value // 10**6),
                         "price": float(prev_wave.price_peak),
                         "type": "STRUCTURAL", "label": "P2", "color": "#ffffff"
                     })
                     # P3: Peak of Correction
                     swings_data.append({
-                        "timestamp": int(pd.to_datetime(wave.end_time).timestamp() * 1000),
+                        "timestamp": int(pd.to_datetime(wave.end_time).value // 10**6),
                         "price": float(wave.price_peak),
                         "type": "STRUCTURAL", "label": "P3", "color": "#ffffff"
                     })
                     # P4: End of Correction (Current)
                     swings_data.append({
-                        "timestamp": int(pd.to_datetime(wave.end_time).timestamp() * 1000),
+                        "timestamp": int(pd.to_datetime(wave.end_time).value // 10**6),
                         "price": float(wave.price_peak) * 1.0005, # Offset slightly
                         "type": "STRUCTURAL", "label": "P4", "color": "#ffffff"
                     })
                     # The "1/3" label is already there or we can refine it
                     swings_data.append({
-                        "timestamp": int(pd.to_datetime(wave.end_time).timestamp() * 1000),
+                        "timestamp": int(pd.to_datetime(wave.end_time).value // 10**6),
                         "price": float(wave.price_peak) * 0.9995,
                         "type": "SHALLOW", "label": "1/3", "color": "#00ffff"
                     })
@@ -693,6 +693,56 @@ async def generate_bull_run_canvas():
         window.injectSovereignDecisions = function() {
             const chart = sovereignInternalChart;
             if (!chart || !SOVEREIGN_TRADE_EVENTS.length) return;
+            
+            // 🎨 SOVEREIGN OVERRIDE: Enhance Label Visibility
+            klinecharts.registerOverlay({
+                name: 'sovereignDecisions',
+                needDefaultPointFigure: false,
+                needDefaultXAxisFigure: false,
+                needDefaultYAxisFigure: false,
+                createPointFigures: ({ overlay, coordinates }) => {
+                    const figures = [];
+                    const decisions = overlay.extendData || [];
+                    if (coordinates.length === 0) return [];
+                    for (let i = 0; i < coordinates.length; i++) {
+                        const d = decisions[i] || {};
+                        const coord = coordinates[i];
+                        const isBuy = d.action === 'BUY';
+                        const isSell = d.action === 'SELL';
+                        const color = isBuy ? '#39ff14' : (isSell ? '#ff3131' : '#ffea00');
+                        const label = isBuy ? 'LONG' : (isSell ? 'SHORT' : 'EXIT');
+
+                        // 1. Symbol Maker
+                        if (isBuy) {
+                            figures.push({ type: 'polygon', attrs: { coordinates: [{ x: coord.x, y: coord.y - 12 }, { x: coord.x - 10, y: coord.y + 12 }, { x: coord.x + 10, y: coord.y + 12 }] }, styles: { style: 'fill', color: color } });
+                        } else if (isSell) {
+                            figures.push({ type: 'polygon', attrs: { coordinates: [{ x: coord.x, y: coord.y + 12 }, { x: coord.x - 10, y: coord.y - 12 }, { x: coord.x + 10, y: coord.y - 12 }] }, styles: { style: 'fill', color: color } });
+                        } else {
+                            figures.push({ type: 'circle', attrs: { x: coord.x, y: coord.y, r: 10 }, styles: { style: 'fill', color: color } });
+                        }
+
+                        // 2. BIG BOLD LABEL
+                        figures.push({
+                            type: 'text',
+                            attrs: {
+                                x: coord.x,
+                                y: isBuy ? coord.y + 30 : (isSell ? coord.y - 45 : coord.y - 35),
+                                text: label,
+                                align: 'center',
+                                baseline: 'middle'
+                            },
+                            styles: { 
+                                color: color, // Use decision color
+                                size: 24,    // MUCH BIGGER
+                                family: 'Outfit',
+                                weight: '900' // Extra Bold
+                            }
+                        });
+                    }
+                    return figures;
+                }
+            });
+
             const points = SOVEREIGN_TRADE_EVENTS.map(t => ({
                 timestamp: t.timestamp,
                 value: t.price

@@ -1,1056 +1,0 @@
-2026-02-12 03:29:48,827 | ArenaFlows.Core.Bus | INFO | تم تشغيل ناقل الرسائل المركزي (Diamond Bus) بنجاح.
-2026-02-12 03:29:48,827 | ArenaFlows.Court.Karma | WARNING | 👼 Divine Amnesty: Resurrecting Judge Judge_Sovereign_Math (Weight Reset to 1.0)
-2026-02-12 03:29:48,868 | ArenaFlows.Agent.Judge_OS | INFO | [Judge_Occurrence] جاهز للمحاكمة (V3 Judge).
-2026-02-12 03:29:48,966 | SovereignExchange | WARNING | 🧹 تم تطهير قاعدة بيانات المحاكي وإعادة الرصيد إلى 5000.0 USDT
-2026-02-12 03:29:48,966 | SovereignExchange | INFO | ♻️ تم إعادة تعيين المحاكي | الرصيد المبدئي: 5000.0 USDT
-2026-02-12 03:29:48,967 | ArenaFlows.SovereignGate | INFO | 🏛️ تم تدشين بوابة السيادة | النمط: DEMO | الرافعة: 5.0x
-🛡️ Anti-Spaghetti Guard ACTIVATED
-   Root directory is now protected against violations
-🛡️ Anti-Spaghetti Guard ACTIVATED
-   Root directory is now protected against violations
-
-================================================================================
-📈🚀 BULL RUN CANVAS EXPORT - STANDALONE HTML GENERATOR
-================================================================================
-🔄 Loading 5m data...
-🔹 Bull Run Period: 2026-02-06 00:15:00 to 2026-02-07 17:55:00
-📊 Analyzing 500 candles for the story.
-🧬 Warming up Warehouse with 300 prior candles...
-
-🚀 BULL RUN ENGAGE:
-  0%|          | 0/500 [00:00<?, ?it/s]2026-02-12 03:29:49,362 | ArenaFlows.Agent.Simulator | INFO | الوكيل [Simulator] في وضع التشغيل.
-2026-02-12 03:29:49,363 | SovereignExchange | INFO | 💾 تم استعادة الأرصدة: {'USDT': 5000.0}
-2026-02-12 03:29:49,364 | SovereignExchange | INFO | 🚦 المحاكي جاهز | الرصيد: 5000.0 USDT | الرافعة: 1x | القوة الشرائية: 5000.0 USDT
-2026-02-12 03:29:49,364 | ArenaFlows.Agent.Judge_OS | INFO | الوكيل [Judge_OS] في وضع التشغيل.
-2026-02-12 03:29:49,364 | ArenaFlows.Agent.Judge_OS | INFO | [Judge_Occurrence] جاهز للمحاكمة (V3 Judge).
-2026-02-12 03:29:49,391 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:50,135 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:50,305 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032950-135187 في قاعدة البيانات.
-  0%|          | 1/500 [00:00<07:53,  1.05it/s]2026-02-12 03:29:50,322 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:50,366 | ArenaFlows.Core.Bus | INFO | 🚀 خادم النبض (IPC) متاح الآن على المنفذ 9999
-2026-02-12 03:29:50,367 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:50,483 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032950-367145 في قاعدة البيانات.
-  0%|          | 2/500 [00:01<04:06,  2.02it/s]2026-02-12 03:29:50,498 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:50,538 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:50,667 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032950-538617 في قاعدة البيانات.
-  1%|          | 3/500 [00:01<02:55,  2.83it/s]2026-02-12 03:29:50,682 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:50,724 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:50,851 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032950-724773 في قاعدة البيانات.
-  1%|          | 4/500 [00:01<02:22,  3.49it/s]2026-02-12 03:29:50,883 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:50,929 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:51,034 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032950-929914 في قاعدة البيانات.
-  1%|          | 5/500 [00:01<02:03,  4.01it/s]2026-02-12 03:29:51,075 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:51,117 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:51,250 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032951-118009 في قاعدة البيانات.
-  1%|          | 6/500 [00:01<01:57,  4.20it/s]2026-02-12 03:29:51,266 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:51,309 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:51,425 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032951-309362 في قاعدة البيانات.
-  1%|▏         | 7/500 [00:02<01:47,  4.60it/s]2026-02-12 03:29:51,448 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:51,491 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:51,634 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032951-491866 في قاعدة البيانات.
-  2%|▏         | 8/500 [00:02<01:45,  4.66it/s]2026-02-12 03:29:51,652 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:51,693 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:51,809 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032951-693776 في قاعدة البيانات.
-  2%|▏         | 9/500 [00:02<01:39,  4.95it/s]2026-02-12 03:29:51,824 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:51,866 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:51,984 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032951-866565 في قاعدة البيانات.
-  2%|▏         | 10/500 [00:02<01:34,  5.16it/s]2026-02-12 03:29:52,000 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:52,042 | ArenaFlows.Court.V2 | INFO | 🟢 Sovereign Decree: BUY | Conf: 100.0% | Mode: NORMAL
-2026-02-12 03:29:52,159 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032952-042320 في قاعدة البيانات.
-  2%|▏         | 11/500 [00:02<01:31,  5.32it/s]2026-02-12 03:29:52,175 | src.libraries.indicators.swingmacd.swingmacd_sovereign | INFO | 🧬 Virtual Swing Injected: LS at index 0 (Recovered Base)
-2026-02-12 03:29:52,217 | SovereignExchange | INFO | 🚀 New order received: {'symbol': 'BTCUSDT', 'side': 'LONG', 'type': 'MARKET', 'amount': np.float64(0.07752339423467819), 'timestamp': 1770339900000}
-2026-02-12 03:29:52,217 | SovereignExchange | INFO | 📝 استلام طلب: LONG 0.07752339423467819 BTCUSDT
-2026-02-12 03:29:52,217 | SovereignExchange | INFO | ✅ Executed LONG: 0.07752339423467819 BTCUSDT @ 64297.88 | Fee: 1.99 USDT
-2026-02-12 03:29:52,217 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:52,381 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032952-217449 في قاعدة البيانات.
-  2%|▏         | 12/500 [00:03<01:36,  5.04it/s]2026-02-12 03:29:52,439 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:52,543 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032952-439969 في قاعدة البيانات.
-  3%|▎         | 13/500 [00:03<01:31,  5.33it/s]2026-02-12 03:29:52,597 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:52,702 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032952-597656 في قاعدة البيانات.
-  3%|▎         | 14/500 [00:03<01:26,  5.60it/s]2026-02-12 03:29:52,730 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:52,834 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032952-730303 في قاعدة البيانات.
-  3%|▎         | 15/500 [00:03<01:19,  6.08it/s]2026-02-12 03:29:52,859 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:52,976 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032952-859781 في قاعدة البيانات.
-  3%|▎         | 16/500 [00:03<01:16,  6.34it/s]2026-02-12 03:29:53,002 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:53,152 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032953-002378 في قاعدة البيانات.
-  3%|▎         | 17/500 [00:03<01:18,  6.12it/s]2026-02-12 03:29:53,180 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:53,305 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032953-180610 في قاعدة البيانات.
-  4%|▎         | 18/500 [00:03<01:17,  6.24it/s]2026-02-12 03:29:53,330 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:53,443 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032953-330719 في قاعدة البيانات.
-  4%|▍         | 19/500 [00:04<01:13,  6.51it/s]2026-02-12 03:29:53,492 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:53,596 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032953-492391 في قاعدة البيانات.
-  4%|▍         | 20/500 [00:04<01:13,  6.52it/s]2026-02-12 03:29:53,623 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:53,738 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032953-623949 في قاعدة البيانات.
-  4%|▍         | 21/500 [00:04<01:11,  6.66it/s]2026-02-12 03:29:53,787 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:53,902 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032953-787444 في قاعدة البيانات.
-  4%|▍         | 22/500 [00:04<01:13,  6.49it/s]2026-02-12 03:29:53,943 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:54,051 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032953-943947 في قاعدة البيانات.
-  5%|▍         | 23/500 [00:04<01:12,  6.56it/s]2026-02-12 03:29:54,081 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:54,184 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032954-081086 في قاعدة البيانات.
-  5%|▍         | 24/500 [00:04<01:09,  6.81it/s]2026-02-12 03:29:54,212 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:54,343 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032954-212655 في قاعدة البيانات.
-  5%|▌         | 25/500 [00:04<01:11,  6.66it/s]2026-02-12 03:29:54,379 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:54,477 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032954-379625 في قاعدة البيانات.
-  5%|▌         | 26/500 [00:05<01:08,  6.87it/s]2026-02-12 03:29:54,513 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:54,618 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032954-513712 في قاعدة البيانات.
-  5%|▌         | 27/500 [00:05<01:08,  6.94it/s]2026-02-12 03:29:54,643 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:54,760 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032954-643808 في قاعدة البيانات.
-  6%|▌         | 28/500 [00:05<01:07,  6.96it/s]2026-02-12 03:29:54,795 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:54,901 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032954-795294 في قاعدة البيانات.
-  6%|▌         | 29/500 [00:05<01:07,  7.01it/s]2026-02-12 03:29:54,928 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:55,048 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032954-929084 في قاعدة البيانات.
-  6%|▌         | 30/500 [00:05<01:07,  6.95it/s]2026-02-12 03:29:55,073 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:55,188 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032955-073874 في قاعدة البيانات.
-  6%|▌         | 31/500 [00:05<01:06,  7.01it/s]2026-02-12 03:29:55,215 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:55,369 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032955-215483 في قاعدة البيانات.
-  6%|▋         | 32/500 [00:06<01:12,  6.47it/s]2026-02-12 03:29:55,398 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:55,527 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032955-398808 في قاعدة البيانات.
-  7%|▋         | 33/500 [00:06<01:12,  6.43it/s]2026-02-12 03:29:55,555 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:55,677 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032955-556053 في قاعدة البيانات.
-  7%|▋         | 34/500 [00:06<01:11,  6.51it/s]2026-02-12 03:29:55,705 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:55,810 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032955-705364 في قاعدة البيانات.
-  7%|▋         | 35/500 [00:06<01:08,  6.77it/s]2026-02-12 03:29:55,838 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:55,943 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032955-839046 في قاعدة البيانات.
-  7%|▋         | 36/500 [00:06<01:06,  6.98it/s]2026-02-12 03:29:55,972 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:56,110 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032955-973029 في قاعدة البيانات.
-  7%|▋         | 37/500 [00:06<01:09,  6.65it/s]2026-02-12 03:29:56,139 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:56,293 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032956-139473 في قاعدة البيانات.
-  8%|▊         | 38/500 [00:06<01:13,  6.25it/s]2026-02-12 03:29:56,323 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:56,444 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032956-323246 في قاعدة البيانات.
-  8%|▊         | 39/500 [00:07<01:12,  6.35it/s]2026-02-12 03:29:56,498 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:56,637 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032956-499032 في قاعدة البيانات.
-  8%|▊         | 40/500 [00:07<01:17,  5.96it/s]2026-02-12 03:29:56,663 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:56,919 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032956-663759 في قاعدة البيانات.
-  8%|▊         | 41/500 [00:07<01:32,  4.94it/s]2026-02-12 03:29:56,948 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:57,086 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032956-948950 في قاعدة البيانات.
-  8%|▊         | 42/500 [00:07<01:27,  5.22it/s]2026-02-12 03:29:57,126 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:57,235 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032957-126530 في قاعدة البيانات.
-  9%|▊         | 43/500 [00:07<01:21,  5.59it/s]2026-02-12 03:29:57,266 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:57,401 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032957-266600 في قاعدة البيانات.
-  9%|▉         | 44/500 [00:08<01:19,  5.71it/s]2026-02-12 03:29:57,429 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:57,543 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032957-429593 في قاعدة البيانات.
-  9%|▉         | 45/500 [00:08<01:15,  6.06it/s]2026-02-12 03:29:57,571 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:57,680 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032957-571693 في قاعدة البيانات.
-  9%|▉         | 46/500 [00:08<01:11,  6.39it/s]2026-02-12 03:29:57,708 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:57,838 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032957-708888 في قاعدة البيانات.
-  9%|▉         | 47/500 [00:08<01:11,  6.36it/s]2026-02-12 03:29:57,867 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:58,010 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032957-867597 في قاعدة البيانات.
- 10%|▉         | 48/500 [00:08<01:12,  6.19it/s]2026-02-12 03:29:58,039 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:58,152 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032958-040080 في قاعدة البيانات.
- 10%|▉         | 49/500 [00:08<01:10,  6.42it/s]2026-02-12 03:29:58,181 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:58,277 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032958-181350 في قاعدة البيانات.
- 10%|█         | 50/500 [00:08<01:05,  6.83it/s]2026-02-12 03:29:58,306 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:58,405 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032958-306756 في قاعدة البيانات.
- 10%|█         | 51/500 [00:09<01:03,  7.09it/s]2026-02-12 03:29:58,436 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:58,572 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032958-436899 في قاعدة البيانات.
- 10%|█         | 52/500 [00:09<01:06,  6.72it/s]2026-02-12 03:29:58,601 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:58,719 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032958-601225 في قاعدة البيانات.
- 11%|█         | 53/500 [00:09<01:06,  6.75it/s]2026-02-12 03:29:58,748 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:58,885 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032958-748223 في قاعدة البيانات.
- 11%|█         | 54/500 [00:09<01:08,  6.51it/s]2026-02-12 03:29:58,914 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:59,038 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032958-914230 في قاعدة البيانات.
- 11%|█         | 55/500 [00:09<01:08,  6.51it/s]2026-02-12 03:29:59,067 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:59,202 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032959-067308 في قاعدة البيانات.
- 11%|█         | 56/500 [00:09<01:09,  6.39it/s]2026-02-12 03:29:59,230 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:59,352 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032959-230997 في قاعدة البيانات.
- 11%|█▏        | 57/500 [00:09<01:08,  6.47it/s]2026-02-12 03:29:59,382 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:59,510 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032959-382928 في قاعدة البيانات.
- 12%|█▏        | 58/500 [00:10<01:08,  6.42it/s]2026-02-12 03:29:59,538 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:59,636 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032959-538520 في قاعدة البيانات.
- 12%|█▏        | 59/500 [00:10<01:04,  6.82it/s]2026-02-12 03:29:59,666 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:29:59,834 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032959-666262 في قاعدة البيانات.
- 12%|█▏        | 60/500 [00:10<01:11,  6.17it/s]2026-02-12 03:29:59,873 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:00,027 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-032959-873496 في قاعدة البيانات.
- 12%|█▏        | 61/500 [00:10<01:15,  5.83it/s]2026-02-12 03:30:00,056 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:00,185 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033000-056271 في قاعدة البيانات.
- 12%|█▏        | 62/500 [00:10<01:13,  5.97it/s]2026-02-12 03:30:00,214 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:00,386 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033000-214710 في قاعدة البيانات.
- 13%|█▎        | 63/500 [00:11<01:17,  5.64it/s]2026-02-12 03:30:00,416 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:00,527 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033000-416404 في قاعدة البيانات.
- 13%|█▎        | 64/500 [00:11<01:12,  6.00it/s]2026-02-12 03:30:00,556 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:00,669 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033000-556831 في قاعدة البيانات.
- 13%|█▎        | 65/500 [00:11<01:09,  6.29it/s]2026-02-12 03:30:00,699 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:00,811 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033000-699898 في قاعدة البيانات.
- 13%|█▎        | 66/500 [00:11<01:06,  6.50it/s]2026-02-12 03:30:00,841 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:00,952 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033000-841287 في قاعدة البيانات.
- 13%|█▎        | 67/500 [00:11<01:05,  6.66it/s]2026-02-12 03:30:00,981 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:01,102 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033000-982063 في قاعدة البيانات.
- 14%|█▎        | 68/500 [00:11<01:04,  6.66it/s]2026-02-12 03:30:01,134 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:01,290 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033001-134538 في قاعدة البيانات.
- 14%|█▍        | 69/500 [00:11<01:09,  6.19it/s]2026-02-12 03:30:01,320 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:01,419 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033001-320245 في قاعدة البيانات.
- 14%|█▍        | 70/500 [00:12<01:05,  6.59it/s]2026-02-12 03:30:01,450 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:01,578 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033001-450109 في قاعدة البيانات.
- 14%|█▍        | 71/500 [00:12<01:06,  6.50it/s]2026-02-12 03:30:01,616 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:01,736 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033001-616524 في قاعدة البيانات.
- 14%|█▍        | 72/500 [00:12<01:06,  6.45it/s]2026-02-12 03:30:01,770 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:01,881 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033001-770598 في قاعدة البيانات.
- 15%|█▍        | 73/500 [00:12<01:04,  6.58it/s]2026-02-12 03:30:01,910 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:02,002 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033001-910875 في قاعدة البيانات.
- 15%|█▍        | 74/500 [00:12<01:00,  7.00it/s]2026-02-12 03:30:02,034 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:02,131 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033002-034432 في قاعدة البيانات.
- 15%|█▌        | 75/500 [00:12<00:58,  7.22it/s]2026-02-12 03:30:02,162 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:02,256 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033002-162366 في قاعدة البيانات.
- 15%|█▌        | 76/500 [00:12<00:57,  7.44it/s]2026-02-12 03:30:02,285 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:02,406 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033002-285900 في قاعدة البيانات.
- 15%|█▌        | 77/500 [00:13<00:58,  7.19it/s]2026-02-12 03:30:02,437 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:02,578 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033002-437151 في قاعدة البيانات.
- 16%|█▌        | 78/500 [00:13<01:02,  6.71it/s]2026-02-12 03:30:02,608 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:02,769 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033002-608140 في قاعدة البيانات.
- 16%|█▌        | 79/500 [00:13<01:08,  6.19it/s]2026-02-12 03:30:02,808 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:02,911 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033002-808946 في قاعدة البيانات.
- 16%|█▌        | 80/500 [00:13<01:05,  6.42it/s]2026-02-12 03:30:02,942 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:03,078 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033002-942646 في قاعدة البيانات.
- 16%|█▌        | 81/500 [00:13<01:06,  6.29it/s]2026-02-12 03:30:03,111 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:03,254 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033003-111153 في قاعدة البيانات.
- 16%|█▋        | 82/500 [00:13<01:08,  6.09it/s]2026-02-12 03:30:03,285 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:03,378 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033003-285615 في قاعدة البيانات.
- 17%|█▋        | 83/500 [00:14<01:03,  6.58it/s]2026-02-12 03:30:03,410 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:03,519 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033003-410524 في قاعدة البيانات.
- 17%|█▋        | 84/500 [00:14<01:01,  6.71it/s]2026-02-12 03:30:03,552 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:03,669 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033003-552645 في قاعدة البيانات.
- 17%|█▋        | 85/500 [00:14<01:01,  6.70it/s]2026-02-12 03:30:03,700 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:03,816 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033003-700287 في قاعدة البيانات.
- 17%|█▋        | 86/500 [00:14<01:01,  6.73it/s]2026-02-12 03:30:03,847 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:03,944 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033003-847142 في قاعدة البيانات.
- 17%|█▋        | 87/500 [00:14<00:58,  7.02it/s]2026-02-12 03:30:03,975 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:04,101 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033003-976042 في قاعدة البيانات.
- 18%|█▊        | 88/500 [00:14<01:00,  6.82it/s]2026-02-12 03:30:04,133 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:04,236 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033004-133649 في قاعدة البيانات.
- 18%|█▊        | 89/500 [00:14<00:58,  6.98it/s]2026-02-12 03:30:04,269 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:04,387 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033004-270024 في قاعدة البيانات.
- 18%|█▊        | 90/500 [00:15<00:59,  6.88it/s]2026-02-12 03:30:04,419 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:04,550 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033004-419349 في قاعدة البيانات.
- 18%|█▊        | 91/500 [00:15<01:01,  6.63it/s]2026-02-12 03:30:04,582 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:04,678 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033004-582752 في قاعدة البيانات.
- 18%|█▊        | 92/500 [00:15<00:58,  6.94it/s]2026-02-12 03:30:04,710 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:04,862 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033004-710577 في قاعدة البيانات.
- 19%|█▊        | 93/500 [00:15<01:03,  6.42it/s]2026-02-12 03:30:04,895 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:05,020 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033004-895348 في قاعدة البيانات.
- 19%|█▉        | 94/500 [00:15<01:03,  6.39it/s]2026-02-12 03:30:05,054 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:05,162 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033005-054134 في قاعدة البيانات.
- 19%|█▉        | 95/500 [00:15<01:01,  6.57it/s]2026-02-12 03:30:05,193 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:05,318 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033005-193933 في قاعدة البيانات.
- 19%|█▉        | 96/500 [00:15<01:01,  6.52it/s]2026-02-12 03:30:05,350 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:05,492 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033005-350619 في قاعدة البيانات.
- 19%|█▉        | 97/500 [00:16<01:04,  6.27it/s]2026-02-12 03:30:05,524 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:05,645 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033005-524623 في قاعدة البيانات.
- 20%|█▉        | 98/500 [00:16<01:03,  6.35it/s]2026-02-12 03:30:05,678 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:05,795 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033005-678665 في قاعدة البيانات.
- 20%|█▉        | 99/500 [00:16<01:02,  6.44it/s]2026-02-12 03:30:05,827 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:05,978 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033005-827262 في قاعدة البيانات.
- 20%|██        | 100/500 [00:16<01:05,  6.11it/s]2026-02-12 03:30:06,012 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:06,103 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033006-012378 في قاعدة البيانات.
- 20%|██        | 101/500 [00:16<01:00,  6.57it/s]2026-02-12 03:30:06,137 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:06,262 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033006-137575 في قاعدة البيانات.
- 20%|██        | 102/500 [00:16<01:01,  6.49it/s]2026-02-12 03:30:06,295 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:06,437 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033006-296005 في قاعدة البيانات.
- 21%|██        | 103/500 [00:17<01:03,  6.24it/s]2026-02-12 03:30:06,469 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:06,595 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033006-469244 في قاعدة البيانات.
- 21%|██        | 104/500 [00:17<01:03,  6.26it/s]2026-02-12 03:30:06,627 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:06,745 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033006-627593 في قاعدة البيانات.
- 21%|██        | 105/500 [00:17<01:01,  6.38it/s]2026-02-12 03:30:06,778 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:06,917 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033006-778433 في قاعدة البيانات.
- 21%|██        | 106/500 [00:17<01:03,  6.20it/s]2026-02-12 03:30:06,950 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:07,087 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033006-950347 في قاعدة البيانات.
- 21%|██▏       | 107/500 [00:17<01:04,  6.10it/s]2026-02-12 03:30:07,120 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:07,229 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033007-120779 في قاعدة البيانات.
- 22%|██▏       | 108/500 [00:17<01:01,  6.36it/s]2026-02-12 03:30:07,262 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:07,404 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033007-262143 في قاعدة البيانات.
- 22%|██▏       | 109/500 [00:18<01:03,  6.15it/s]2026-02-12 03:30:07,452 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:07,571 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033007-452838 في قاعدة البيانات.
- 22%|██▏       | 110/500 [00:18<01:03,  6.10it/s]2026-02-12 03:30:07,604 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:07,713 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033007-604112 في قاعدة البيانات.
- 22%|██▏       | 111/500 [00:18<01:01,  6.34it/s]2026-02-12 03:30:07,769 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:07,887 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033007-769104 في قاعدة البيانات.
- 22%|██▏       | 112/500 [00:18<01:02,  6.16it/s]2026-02-12 03:30:07,921 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:08,029 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033007-921143 في قاعدة البيانات.
- 23%|██▎       | 113/500 [00:18<01:00,  6.40it/s]2026-02-12 03:30:08,061 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:08,187 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033008-061497 في قاعدة البيانات.
- 23%|██▎       | 114/500 [00:18<01:00,  6.38it/s]2026-02-12 03:30:08,233 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:08,362 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033008-233628 في قاعدة البيانات.
- 23%|██▎       | 115/500 [00:19<01:02,  6.16it/s]2026-02-12 03:30:08,396 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:08,521 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033008-396960 في قاعدة البيانات.
- 23%|██▎       | 116/500 [00:19<01:01,  6.21it/s]2026-02-12 03:30:08,555 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:08,671 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033008-555519 في قاعدة البيانات.
- 23%|██▎       | 117/500 [00:19<01:00,  6.34it/s]2026-02-12 03:30:08,704 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:08,804 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033008-705032 في قاعدة البيانات.
- 24%|██▎       | 118/500 [00:19<00:57,  6.65it/s]2026-02-12 03:30:08,837 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:08,962 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033008-838071 في قاعدة البيانات.
- 24%|██▍       | 119/500 [00:19<00:58,  6.54it/s]2026-02-12 03:30:08,996 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:09,118 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033008-996787 في قاعدة البيانات.
- 24%|██▍       | 120/500 [00:19<00:58,  6.51it/s]2026-02-12 03:30:09,152 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:09,313 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033009-152726 في قاعدة البيانات.
- 24%|██▍       | 121/500 [00:19<01:02,  6.03it/s]2026-02-12 03:30:09,346 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:09,496 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033009-346369 في قاعدة البيانات.
- 24%|██▍       | 122/500 [00:20<01:04,  5.84it/s]2026-02-12 03:30:09,529 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:09,646 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033009-529160 في قاعدة البيانات.
- 25%|██▍       | 123/500 [00:20<01:02,  6.07it/s]2026-02-12 03:30:09,680 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:09,796 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033009-680946 في قاعدة البيانات.
- 25%|██▍       | 124/500 [00:20<01:00,  6.23it/s]2026-02-12 03:30:09,831 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:09,968 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033009-831378 في قاعدة البيانات.
- 25%|██▌       | 125/500 [00:20<01:01,  6.10it/s]2026-02-12 03:30:10,004 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:10,166 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033010-004297 في قاعدة البيانات.
- 25%|██▌       | 126/500 [00:20<01:05,  5.75it/s]2026-02-12 03:30:10,203 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:10,354 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033010-203387 في قاعدة البيانات.
- 25%|██▌       | 127/500 [00:20<01:06,  5.61it/s]2026-02-12 03:30:10,388 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:10,504 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033010-388665 في قاعدة البيانات.
- 26%|██▌       | 128/500 [00:21<01:03,  5.89it/s]2026-02-12 03:30:10,539 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:10,654 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033010-539453 في قاعدة البيانات.
- 26%|██▌       | 129/500 [00:21<01:00,  6.10it/s]2026-02-12 03:30:10,689 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:10,829 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033010-689295 في قاعدة البيانات.
- 26%|██▌       | 130/500 [00:21<01:01,  5.98it/s]2026-02-12 03:30:10,866 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:10,989 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033010-866441 في قاعدة البيانات.
- 26%|██▌       | 131/500 [00:21<01:00,  6.05it/s]2026-02-12 03:30:11,055 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:11,171 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033011-056401 في قاعدة البيانات.
- 26%|██▋       | 132/500 [00:21<01:02,  5.88it/s]2026-02-12 03:30:11,206 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:11,313 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033011-206574 في قاعدة البيانات.
- 27%|██▋       | 133/500 [00:21<00:59,  6.19it/s]2026-02-12 03:30:11,348 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:11,456 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033011-348332 في قاعدة البيانات.
- 27%|██▋       | 134/500 [00:22<00:57,  6.40it/s]2026-02-12 03:30:11,514 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:11,663 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033011-514911 في قاعدة البيانات.
- 27%|██▋       | 135/500 [00:22<01:02,  5.84it/s]2026-02-12 03:30:11,698 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:11,810 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033011-698470 في قاعدة البيانات.
- 27%|██▋       | 136/500 [00:22<00:59,  6.10it/s]2026-02-12 03:30:11,846 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:11,946 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033011-846406 في قاعدة البيانات.
- 27%|██▋       | 137/500 [00:22<00:56,  6.42it/s]2026-02-12 03:30:11,980 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:12,120 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033011-981003 في قاعدة البيانات.
- 28%|██▊       | 138/500 [00:22<00:58,  6.21it/s]2026-02-12 03:30:12,171 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:12,329 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033012-171139 في قاعدة البيانات.
- 28%|██▊       | 139/500 [00:22<01:03,  5.70it/s]2026-02-12 03:30:12,363 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:12,480 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033012-363929 في قاعدة البيانات.
- 28%|██▊       | 140/500 [00:23<01:00,  5.95it/s]2026-02-12 03:30:12,514 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:12,616 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033012-514350 في قاعدة البيانات.
- 28%|██▊       | 141/500 [00:23<00:56,  6.31it/s]2026-02-12 03:30:12,650 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:12,803 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033012-650406 في قاعدة البيانات.
- 28%|██▊       | 142/500 [00:23<00:59,  5.99it/s]2026-02-12 03:30:12,839 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:12,965 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033012-839633 في قاعدة البيانات.
- 29%|██▊       | 143/500 [00:23<00:59,  6.04it/s]2026-02-12 03:30:12,999 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:13,180 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033012-999609 في قاعدة البيانات.
- 29%|██▉       | 144/500 [00:23<01:04,  5.55it/s]2026-02-12 03:30:13,217 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:13,355 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033013-217697 في قاعدة البيانات.
- 29%|██▉       | 145/500 [00:23<01:03,  5.59it/s]2026-02-12 03:30:13,392 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:13,565 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033013-392962 في قاعدة البيانات.
- 29%|██▉       | 146/500 [00:24<01:06,  5.31it/s]2026-02-12 03:30:13,612 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:13,755 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033013-612772 في قاعدة البيانات.
- 29%|██▉       | 147/500 [00:24<01:06,  5.30it/s]2026-02-12 03:30:13,798 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:13,922 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033013-798755 في قاعدة البيانات.
- 30%|██▉       | 148/500 [00:24<01:04,  5.49it/s]2026-02-12 03:30:13,958 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:14,105 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033013-958958 في قاعدة البيانات.
- 30%|██▉       | 149/500 [00:24<01:04,  5.48it/s]2026-02-12 03:30:14,142 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:14,263 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033014-142795 في قاعدة البيانات.
- 30%|███       | 150/500 [00:24<01:01,  5.71it/s]2026-02-12 03:30:14,300 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:14,455 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033014-300290 في قاعدة البيانات.
- 30%|███       | 151/500 [00:25<01:02,  5.55it/s]2026-02-12 03:30:14,492 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:14,622 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033014-492285 في قاعدة البيانات.
- 30%|███       | 152/500 [00:25<01:01,  5.68it/s]2026-02-12 03:30:14,657 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:14,780 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033014-658105 في قاعدة البيانات.
- 31%|███       | 153/500 [00:25<00:59,  5.85it/s]2026-02-12 03:30:14,823 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:14,989 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033014-823889 في قاعدة البيانات.
- 31%|███       | 154/500 [00:25<01:03,  5.48it/s]2026-02-12 03:30:15,040 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:15,157 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033015-040835 في قاعدة البيانات.
- 31%|███       | 155/500 [00:25<01:01,  5.62it/s]2026-02-12 03:30:15,210 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:15,330 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033015-210461 في قاعدة البيانات.
- 31%|███       | 156/500 [00:25<01:00,  5.67it/s]2026-02-12 03:30:15,366 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:15,497 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033015-366626 في قاعدة البيانات.
- 31%|███▏      | 157/500 [00:26<00:59,  5.76it/s]2026-02-12 03:30:15,547 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:15,678 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033015-548071 في قاعدة البيانات.
- 32%|███▏      | 158/500 [00:26<01:00,  5.69it/s]2026-02-12 03:30:15,720 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:15,847 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033015-720549 في قاعدة البيانات.
- 32%|███▏      | 159/500 [00:26<00:59,  5.76it/s]2026-02-12 03:30:15,882 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:15,989 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033015-882455 في قاعدة البيانات.
- 32%|███▏      | 160/500 [00:26<00:55,  6.09it/s]2026-02-12 03:30:16,024 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:16,147 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033016-024345 في قاعدة البيانات.
- 32%|███▏      | 161/500 [00:26<00:55,  6.16it/s]2026-02-12 03:30:16,183 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:16,316 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033016-183426 في قاعدة البيانات.
- 32%|███▏      | 162/500 [00:26<00:55,  6.08it/s]2026-02-12 03:30:16,352 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:16,489 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033016-352168 في قاعدة البيانات.
- 33%|███▎      | 163/500 [00:27<00:56,  5.99it/s]2026-02-12 03:30:16,524 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:16,699 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033016-524716 في قاعدة البيانات.
- 33%|███▎      | 164/500 [00:27<01:00,  5.54it/s]2026-02-12 03:30:16,753 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:16,906 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033016-753886 في قاعدة البيانات.
- 33%|███▎      | 165/500 [00:27<01:02,  5.33it/s]2026-02-12 03:30:16,941 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:17,072 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033016-941861 في قاعدة البيانات.
- 33%|███▎      | 166/500 [00:27<01:00,  5.51it/s]2026-02-12 03:30:17,110 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:17,239 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033017-110403 في قاعدة البيانات.
- 33%|███▎      | 167/500 [00:27<00:58,  5.65it/s]2026-02-12 03:30:17,275 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:17,389 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033017-275944 في قاعدة البيانات.
- 34%|███▎      | 168/500 [00:28<00:56,  5.92it/s]2026-02-12 03:30:17,424 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:17,531 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033017-424822 في قاعدة البيانات.
- 34%|███▍      | 169/500 [00:28<00:53,  6.22it/s]2026-02-12 03:30:17,568 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:17,706 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033017-568108 في قاعدة البيانات.
- 34%|███▍      | 170/500 [00:28<00:54,  6.06it/s]2026-02-12 03:30:17,741 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:17,881 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033017-741443 في قاعدة البيانات.
- 34%|███▍      | 171/500 [00:28<00:55,  5.95it/s]2026-02-12 03:30:17,919 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:18,056 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033017-919099 في قاعدة البيانات.
- 34%|███▍      | 172/500 [00:28<00:55,  5.88it/s]2026-02-12 03:30:18,092 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:18,223 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033018-092115 في قاعدة البيانات.
- 35%|███▍      | 173/500 [00:28<00:55,  5.92it/s]2026-02-12 03:30:18,257 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:18,381 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033018-257106 في قاعدة البيانات.
- 35%|███▍      | 174/500 [00:29<00:54,  6.03it/s]2026-02-12 03:30:18,422 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:18,553 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033018-423003 في قاعدة البيانات.
- 35%|███▌      | 175/500 [00:29<00:54,  5.96it/s]2026-02-12 03:30:18,593 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:18,706 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033018-593579 في قاعدة البيانات.
- 35%|███▌      | 176/500 [00:29<00:52,  6.12it/s]2026-02-12 03:30:18,744 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:18,878 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033018-744654 في قاعدة البيانات.
- 35%|███▌      | 177/500 [00:29<00:53,  6.03it/s]2026-02-12 03:30:18,915 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:19,048 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033018-915410 في قاعدة البيانات.
- 36%|███▌      | 178/500 [00:29<00:53,  5.98it/s]2026-02-12 03:30:19,095 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:19,248 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033019-095369 في قاعدة البيانات.
- 36%|███▌      | 179/500 [00:29<00:56,  5.65it/s]2026-02-12 03:30:19,285 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:19,423 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033019-285691 في قاعدة البيانات.
- 36%|███▌      | 180/500 [00:30<00:56,  5.67it/s]2026-02-12 03:30:19,459 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:19,596 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033019-459487 في قاعدة البيانات.
- 36%|███▌      | 181/500 [00:30<00:55,  5.70it/s]2026-02-12 03:30:19,634 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:19,741 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033019-634691 في قاعدة البيانات.
- 36%|███▋      | 182/500 [00:30<00:52,  6.01it/s]2026-02-12 03:30:19,802 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:19,951 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033019-802235 في قاعدة البيانات.
- 37%|███▋      | 183/500 [00:30<00:56,  5.57it/s]2026-02-12 03:30:19,989 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:20,105 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033019-989172 في قاعدة البيانات.
- 37%|███▋      | 184/500 [00:30<00:54,  5.83it/s]2026-02-12 03:30:20,139 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:20,257 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033020-140054 في قاعدة البيانات.
- 37%|███▋      | 185/500 [00:30<00:52,  6.03it/s]2026-02-12 03:30:20,298 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:20,423 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033020-298175 في قاعدة البيانات.
- 37%|███▋      | 186/500 [00:31<00:52,  6.03it/s]2026-02-12 03:30:20,466 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:20,600 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033020-466654 في قاعدة البيانات.
- 37%|███▋      | 187/500 [00:31<00:52,  5.91it/s]2026-02-12 03:30:20,653 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:20,767 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033020-653898 في قاعدة البيانات.
- 38%|███▊      | 188/500 [00:31<00:52,  5.93it/s]2026-02-12 03:30:20,823 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:20,973 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033020-823549 في قاعدة البيانات.
- 38%|███▊      | 189/500 [00:31<00:55,  5.56it/s]2026-02-12 03:30:21,009 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:21,123 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033021-009412 في قاعدة البيانات.
- 38%|███▊      | 190/500 [00:31<00:52,  5.85it/s]2026-02-12 03:30:21,160 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:21,307 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033021-160892 في قاعدة البيانات.
- 38%|███▊      | 191/500 [00:31<00:54,  5.72it/s]2026-02-12 03:30:21,345 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:21,457 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033021-345140 في قاعدة البيانات.
- 38%|███▊      | 192/500 [00:32<00:51,  5.97it/s]2026-02-12 03:30:21,501 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:21,632 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033021-501210 في قاعدة البيانات.
- 39%|███▊      | 193/500 [00:32<00:52,  5.90it/s]2026-02-12 03:30:21,669 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:21,782 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033021-669777 في قاعدة البيانات.
- 39%|███▉      | 194/500 [00:32<00:50,  6.11it/s]2026-02-12 03:30:21,818 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:21,923 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033021-818135 في قاعدة البيانات.
- 39%|███▉      | 195/500 [00:32<00:47,  6.37it/s]2026-02-12 03:30:21,961 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:22,079 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033021-961341 في قاعدة البيانات.
- 39%|███▉      | 196/500 [00:32<00:47,  6.39it/s]2026-02-12 03:30:22,117 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:22,230 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033022-117412 في قاعدة البيانات.
- 39%|███▉      | 197/500 [00:32<00:46,  6.45it/s]2026-02-12 03:30:22,302 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:22,477 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033022-302889 في قاعدة البيانات.
- 40%|███▉      | 198/500 [00:33<00:55,  5.48it/s]2026-02-12 03:30:22,513 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:22,634 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033022-513995 في قاعدة البيانات.
- 40%|███▉      | 199/500 [00:33<00:52,  5.71it/s]2026-02-12 03:30:22,744 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:22,957 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033022-744514 في قاعدة البيانات.
- 40%|████      | 200/500 [00:33<01:05,  4.56it/s]2026-02-12 03:30:23,000 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:23,137 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033023-000761 في قاعدة البيانات.
- 40%|████      | 201/500 [00:33<01:02,  4.82it/s]2026-02-12 03:30:23,174 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:23,357 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033023-174909 في قاعدة البيانات.
- 40%|████      | 202/500 [00:34<01:02,  4.73it/s]2026-02-12 03:30:23,397 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:23,549 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033023-398018 في قاعدة البيانات.
- 41%|████      | 203/500 [00:34<01:00,  4.87it/s]2026-02-12 03:30:23,587 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:23,746 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033023-587558 في قاعدة البيانات.
- 41%|████      | 204/500 [00:34<01:00,  4.93it/s]2026-02-12 03:30:23,790 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:23,974 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033023-790811 في قاعدة البيانات.
- 41%|████      | 205/500 [00:34<01:02,  4.75it/s]2026-02-12 03:30:24,024 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:24,182 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033024-024433 في قاعدة البيانات.
- 41%|████      | 206/500 [00:34<01:01,  4.77it/s]2026-02-12 03:30:24,223 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:24,434 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033024-223258 في قاعدة البيانات.
- 41%|████▏     | 207/500 [00:35<01:05,  4.49it/s]2026-02-12 03:30:24,490 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:24,607 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033024-490472 في قاعدة البيانات.
- 42%|████▏     | 208/500 [00:35<01:00,  4.82it/s]2026-02-12 03:30:24,652 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:24,781 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033024-652449 في قاعدة البيانات.
- 42%|████▏     | 209/500 [00:35<00:57,  5.06it/s]2026-02-12 03:30:24,825 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:24,974 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033024-825969 في قاعدة البيانات.
- 42%|████▏     | 210/500 [00:35<00:56,  5.10it/s]2026-02-12 03:30:25,016 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:25,157 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033025-016543 في قاعدة البيانات.
- 42%|████▏     | 211/500 [00:35<00:55,  5.20it/s]2026-02-12 03:30:25,197 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:25,324 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033025-197202 في قاعدة البيانات.
- 42%|████▏     | 212/500 [00:35<00:53,  5.42it/s]2026-02-12 03:30:25,366 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:25,482 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033025-366952 في قاعدة البيانات.
- 43%|████▎     | 213/500 [00:36<00:50,  5.66it/s]2026-02-12 03:30:25,522 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:25,658 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033025-523095 في قاعدة البيانات.
- 43%|████▎     | 214/500 [00:36<00:50,  5.67it/s]2026-02-12 03:30:25,696 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:25,849 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033025-696580 في قاعدة البيانات.
- 43%|████▎     | 215/500 [00:36<00:51,  5.53it/s]2026-02-12 03:30:25,887 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:26,066 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033025-887433 في قاعدة البيانات.
- 43%|████▎     | 216/500 [00:36<00:54,  5.22it/s]2026-02-12 03:30:26,107 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:26,208 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033026-107406 في قاعدة البيانات.
- 43%|████▎     | 217/500 [00:36<00:50,  5.66it/s]2026-02-12 03:30:26,246 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:26,358 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033026-246692 في قاعدة البيانات.
- 44%|████▎     | 218/500 [00:37<00:47,  5.92it/s]2026-02-12 03:30:26,401 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:26,541 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033026-401526 في قاعدة البيانات.
- 44%|████▍     | 219/500 [00:37<00:48,  5.78it/s]2026-02-12 03:30:26,581 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:26,733 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033026-581613 في قاعدة البيانات.
- 44%|████▍     | 220/500 [00:37<00:50,  5.60it/s]2026-02-12 03:30:26,783 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:26,921 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033026-783232 في قاعدة البيانات.
- 44%|████▍     | 221/500 [00:37<00:50,  5.51it/s]2026-02-12 03:30:26,958 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:27,121 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033026-959004 في قاعدة البيانات.
- 44%|████▍     | 222/500 [00:37<00:51,  5.35it/s]2026-02-12 03:30:27,159 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:27,350 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033027-159515 في قاعدة البيانات.
- 45%|████▍     | 223/500 [00:37<00:55,  5.01it/s]2026-02-12 03:30:27,389 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:27,483 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033027-390071 في قاعدة البيانات.
- 45%|████▍     | 224/500 [00:38<00:49,  5.57it/s]2026-02-12 03:30:27,523 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:27,658 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033027-523347 في قاعدة البيانات.
- 45%|████▌     | 225/500 [00:38<00:49,  5.61it/s]2026-02-12 03:30:27,703 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:27,816 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033027-704038 في قاعدة البيانات.
- 45%|████▌     | 226/500 [00:38<00:47,  5.81it/s]2026-02-12 03:30:27,855 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:27,966 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033027-855554 في قاعدة البيانات.
- 45%|████▌     | 227/500 [00:38<00:45,  6.04it/s]2026-02-12 03:30:28,007 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:28,092 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033028-007807 في قاعدة البيانات.
- 46%|████▌     | 228/500 [00:38<00:41,  6.51it/s]2026-02-12 03:30:28,133 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:28,225 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033028-133280 في قاعدة البيانات.
- 46%|████▌     | 229/500 [00:38<00:39,  6.78it/s]2026-02-12 03:30:28,266 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:28,394 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033028-266920 في قاعدة البيانات.
- 46%|████▌     | 230/500 [00:39<00:41,  6.50it/s]2026-02-12 03:30:28,435 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:28,550 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033028-435980 في قاعدة البيانات.
- 46%|████▌     | 231/500 [00:39<00:41,  6.47it/s]2026-02-12 03:30:28,589 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:28,700 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033028-589565 في قاعدة البيانات.
- 46%|████▋     | 232/500 [00:39<00:41,  6.53it/s]2026-02-12 03:30:28,739 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:28,842 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033028-739631 في قاعدة البيانات.
- 47%|████▋     | 233/500 [00:39<00:39,  6.68it/s]2026-02-12 03:30:28,880 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:28,983 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033028-880218 في قاعدة البيانات.
- 47%|████▋     | 234/500 [00:39<00:39,  6.79it/s]2026-02-12 03:30:29,022 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:29,117 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033029-023011 في قاعدة البيانات.
- 47%|████▋     | 235/500 [00:39<00:37,  6.99it/s]2026-02-12 03:30:29,156 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:29,296 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033029-156256 في قاعدة البيانات.
- 47%|████▋     | 236/500 [00:39<00:40,  6.49it/s]2026-02-12 03:30:29,346 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:29,567 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033029-346531 في قاعدة البيانات.
- 47%|████▋     | 237/500 [00:40<00:49,  5.28it/s]2026-02-12 03:30:29,623 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:29,725 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033029-623319 في قاعدة البيانات.
- 48%|████▊     | 238/500 [00:40<00:47,  5.56it/s]2026-02-12 03:30:29,767 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:29,868 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033029-767504 في قاعدة البيانات.
- 48%|████▊     | 239/500 [00:40<00:44,  5.91it/s]2026-02-12 03:30:29,936 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:30,034 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033029-936549 في قاعدة البيانات.
- 48%|████▊     | 240/500 [00:40<00:43,  5.95it/s]2026-02-12 03:30:30,109 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:30,209 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033030-110047 في قاعدة البيانات.
- 48%|████▊     | 241/500 [00:40<00:43,  5.89it/s]2026-02-12 03:30:30,249 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:30,384 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033030-249968 في قاعدة البيانات.
- 48%|████▊     | 242/500 [00:41<00:44,  5.84it/s]2026-02-12 03:30:30,426 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:30,559 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033030-426174 في قاعدة البيانات.
- 49%|████▊     | 243/500 [00:41<00:44,  5.80it/s]2026-02-12 03:30:30,598 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:30,725 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033030-598280 في قاعدة البيانات.
- 49%|████▉     | 244/500 [00:41<00:43,  5.86it/s]2026-02-12 03:30:30,766 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:30,867 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033030-766675 في قاعدة البيانات.
- 49%|████▉     | 245/500 [00:41<00:41,  6.17it/s]2026-02-12 03:30:30,906 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:31,034 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033030-906723 في قاعدة البيانات.
- 49%|████▉     | 246/500 [00:41<00:41,  6.12it/s]2026-02-12 03:30:31,076 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:31,225 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033031-076515 في قاعدة البيانات.
- 49%|████▉     | 247/500 [00:41<00:43,  5.81it/s]2026-02-12 03:30:31,266 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:31,435 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033031-266882 في قاعدة البيانات.
- 50%|████▉     | 248/500 [00:42<00:46,  5.46it/s]2026-02-12 03:30:31,499 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:31,617 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033031-500003 في قاعدة البيانات.
- 50%|████▉     | 249/500 [00:42<00:45,  5.47it/s]2026-02-12 03:30:31,659 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:31,776 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033031-659872 في قاعدة البيانات.
- 50%|█████     | 250/500 [00:42<00:43,  5.69it/s]2026-02-12 03:30:31,825 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:31,984 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033031-825437 في قاعدة البيانات.
- 50%|█████     | 251/500 [00:42<00:46,  5.39it/s]2026-02-12 03:30:32,037 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:32,168 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033032-037671 في قاعدة البيانات.
- 50%|█████     | 252/500 [00:42<00:45,  5.40it/s]2026-02-12 03:30:32,227 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:32,342 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033032-227111 في قاعدة البيانات.
- 51%|█████     | 253/500 [00:42<00:44,  5.50it/s]2026-02-12 03:30:32,383 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:32,509 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033032-383964 في قاعدة البيانات.
- 51%|█████     | 254/500 [00:43<00:43,  5.64it/s]2026-02-12 03:30:32,550 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:32,685 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033032-550900 في قاعدة البيانات.
- 51%|█████     | 255/500 [00:43<00:43,  5.66it/s]2026-02-12 03:30:32,748 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:32,851 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033032-748209 في قاعدة البيانات.
- 51%|█████     | 256/500 [00:43<00:42,  5.76it/s]2026-02-12 03:30:32,892 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:33,100 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033032-892422 في قاعدة البيانات.
- 51%|█████▏    | 257/500 [00:43<00:47,  5.10it/s]2026-02-12 03:30:33,149 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:33,243 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033033-149328 في قاعدة البيانات.
- 52%|█████▏    | 258/500 [00:43<00:43,  5.55it/s]2026-02-12 03:30:33,286 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:33,534 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033033-286455 في قاعدة البيانات.
- 52%|█████▏    | 259/500 [00:44<00:51,  4.68it/s]2026-02-12 03:30:33,578 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:33,709 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033033-578544 في قاعدة البيانات.
- 52%|█████▏    | 260/500 [00:44<00:48,  4.95it/s]2026-02-12 03:30:33,751 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:33,898 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033033-751647 في قاعدة البيانات.
- 52%|█████▏    | 261/500 [00:44<00:47,  5.05it/s]2026-02-12 03:30:33,938 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:34,139 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033033-938895 في قاعدة البيانات.
- 52%|█████▏    | 262/500 [00:44<00:50,  4.74it/s]2026-02-12 03:30:34,180 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:34,284 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033034-180686 في قاعدة البيانات.
- 53%|█████▎    | 263/500 [00:44<00:45,  5.23it/s]2026-02-12 03:30:34,326 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:34,460 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033034-326834 في قاعدة البيانات.
- 53%|█████▎    | 264/500 [00:45<00:44,  5.35it/s]2026-02-12 03:30:34,520 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:34,643 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033034-520474 في قاعدة البيانات.
- 53%|█████▎    | 265/500 [00:45<00:43,  5.39it/s]2026-02-12 03:30:34,692 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:34,809 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033034-692954 في قاعدة البيانات.
- 53%|█████▎    | 266/500 [00:45<00:42,  5.57it/s]2026-02-12 03:30:34,853 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:34,993 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033034-853434 في قاعدة البيانات.
- 53%|█████▎    | 267/500 [00:45<00:42,  5.53it/s]2026-02-12 03:30:35,034 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:35,160 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033035-034820 في قاعدة البيانات.
- 54%|█████▎    | 268/500 [00:45<00:40,  5.66it/s]2026-02-12 03:30:35,220 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:35,368 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033035-220496 في قاعدة البيانات.
- 54%|█████▍    | 269/500 [00:46<00:42,  5.37it/s]2026-02-12 03:30:35,410 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:35,536 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033035-410311 في قاعدة البيانات.
- 54%|█████▍    | 270/500 [00:46<00:41,  5.53it/s]2026-02-12 03:30:35,600 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:35,743 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033035-600396 في قاعدة البيانات.
- 54%|█████▍    | 271/500 [00:46<00:43,  5.31it/s]2026-02-12 03:30:35,787 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:35,935 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033035-787654 في قاعدة البيانات.
- 54%|█████▍    | 272/500 [00:46<00:43,  5.28it/s]2026-02-12 03:30:35,979 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:36,102 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033035-979917 في قاعدة البيانات.
- 55%|█████▍    | 273/500 [00:46<00:41,  5.47it/s]2026-02-12 03:30:36,144 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:36,268 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033036-144724 في قاعدة البيانات.
- 55%|█████▍    | 274/500 [00:46<00:40,  5.62it/s]2026-02-12 03:30:36,310 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:36,435 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033036-310439 في قاعدة البيانات.
- 55%|█████▌    | 275/500 [00:47<00:39,  5.73it/s]2026-02-12 03:30:36,484 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:36,632 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033036-484749 في قاعدة البيانات.
- 55%|█████▌    | 276/500 [00:47<00:40,  5.51it/s]2026-02-12 03:30:36,699 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:36,823 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033036-699707 في قاعدة البيانات.
- 55%|█████▌    | 277/500 [00:47<00:41,  5.43it/s]2026-02-12 03:30:36,865 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:36,977 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033036-865598 في قاعدة البيانات.
- 56%|█████▌    | 278/500 [00:47<00:38,  5.71it/s]2026-02-12 03:30:37,036 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:37,152 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033037-036643 في قاعدة البيانات.
- 56%|█████▌    | 279/500 [00:47<00:38,  5.72it/s]2026-02-12 03:30:37,193 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:37,310 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033037-193474 في قاعدة البيانات.
- 56%|█████▌    | 280/500 [00:47<00:37,  5.88it/s]2026-02-12 03:30:37,358 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:37,469 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033037-358643 في قاعدة البيانات.
- 56%|█████▌    | 281/500 [00:48<00:36,  6.00it/s]2026-02-12 03:30:37,520 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:37,634 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033037-520632 في قاعدة البيانات.
- 56%|█████▋    | 282/500 [00:48<00:36,  6.01it/s]2026-02-12 03:30:37,694 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:37,866 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033037-694929 في قاعدة البيانات.
- 57%|█████▋    | 283/500 [00:48<00:40,  5.38it/s]2026-02-12 03:30:37,908 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:38,019 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033037-908341 في قاعدة البيانات.
- 57%|█████▋    | 284/500 [00:48<00:38,  5.68it/s]2026-02-12 03:30:38,061 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:38,185 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033038-061763 في قاعدة البيانات.
- 57%|█████▋    | 285/500 [00:48<00:37,  5.78it/s]2026-02-12 03:30:38,231 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:38,360 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033038-231548 في قاعدة البيانات.
- 57%|█████▋    | 286/500 [00:49<00:37,  5.76it/s]2026-02-12 03:30:38,401 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:38,519 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033038-402188 في قاعدة البيانات.
- 57%|█████▋    | 287/500 [00:49<00:36,  5.90it/s]2026-02-12 03:30:38,584 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:38,715 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033038-584777 في قاعدة البيانات.
- 58%|█████▊    | 288/500 [00:49<00:37,  5.64it/s]2026-02-12 03:30:38,758 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:38,860 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033038-758455 في قاعدة البيانات.
- 58%|█████▊    | 289/500 [00:49<00:35,  5.97it/s]2026-02-12 03:30:38,905 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:39,044 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033038-905614 في قاعدة البيانات.
- 58%|█████▊    | 290/500 [00:49<00:36,  5.80it/s]2026-02-12 03:30:39,089 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:39,236 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033039-090008 في قاعدة البيانات.
- 58%|█████▊    | 291/500 [00:49<00:37,  5.60it/s]2026-02-12 03:30:39,301 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:39,419 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033039-301662 في قاعدة البيانات.
- 58%|█████▊    | 292/500 [00:50<00:37,  5.57it/s]2026-02-12 03:30:39,464 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:39,577 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033039-464761 في قاعدة البيانات.
- 59%|█████▊    | 293/500 [00:50<00:35,  5.77it/s]2026-02-12 03:30:39,619 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:39,744 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033039-620077 في قاعدة البيانات.
- 59%|█████▉    | 294/500 [00:50<00:35,  5.84it/s]2026-02-12 03:30:39,802 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:39,927 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033039-802378 في قاعدة البيانات.
- 59%|█████▉    | 295/500 [00:50<00:35,  5.72it/s]2026-02-12 03:30:39,970 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:40,087 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033039-970841 في قاعدة البيانات.
- 59%|█████▉    | 296/500 [00:50<00:34,  5.87it/s]2026-02-12 03:30:40,153 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:40,274 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033040-153465 في قاعدة البيانات.
- 59%|█████▉    | 297/500 [00:50<00:35,  5.71it/s]2026-02-12 03:30:40,322 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:40,452 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033040-322881 في قاعدة البيانات.
- 60%|█████▉    | 298/500 [00:51<00:35,  5.67it/s]2026-02-12 03:30:40,497 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:40,642 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033040-497335 في قاعدة البيانات.
- 60%|█████▉    | 299/500 [00:51<00:36,  5.55it/s]2026-02-12 03:30:40,705 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:40,828 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033040-705443 في قاعدة البيانات.
- 60%|██████    | 300/500 [00:51<00:36,  5.50it/s]2026-02-12 03:30:40,873 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:40,996 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033040-873677 في قاعدة البيانات.
- 60%|██████    | 301/500 [00:51<00:35,  5.62it/s]2026-02-12 03:30:41,057 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:41,161 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033041-057567 في قاعدة البيانات.
- 60%|██████    | 302/500 [00:51<00:34,  5.75it/s]2026-02-12 03:30:41,204 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:41,340 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033041-204806 في قاعدة البيانات.
- 61%|██████    | 303/500 [00:51<00:34,  5.70it/s]2026-02-12 03:30:41,382 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:41,486 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033041-382996 في قاعدة البيانات.
- 61%|██████    | 304/500 [00:52<00:32,  6.00it/s]2026-02-12 03:30:41,528 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:41,653 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033041-528441 في قاعدة البيانات.
- 61%|██████    | 305/500 [00:52<00:32,  6.00it/s]2026-02-12 03:30:41,697 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:41,824 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033041-697109 في قاعدة البيانات.
- 61%|██████    | 306/500 [00:52<00:32,  5.95it/s]2026-02-12 03:30:41,869 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:42,028 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033041-869414 في قاعدة البيانات.
- 61%|██████▏   | 307/500 [00:52<00:34,  5.59it/s]2026-02-12 03:30:42,072 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:42,211 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033042-072708 في قاعدة البيانات.
- 62%|██████▏   | 308/500 [00:52<00:34,  5.55it/s]2026-02-12 03:30:42,259 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:42,380 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033042-259412 في قاعدة البيانات.
- 62%|██████▏   | 309/500 [00:53<00:33,  5.66it/s]2026-02-12 03:30:42,440 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:42,553 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033042-440381 في قاعدة البيانات.
- 62%|██████▏   | 310/500 [00:53<00:33,  5.70it/s]2026-02-12 03:30:42,594 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:42,728 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033042-595031 في قاعدة البيانات.
- 62%|██████▏   | 311/500 [00:53<00:33,  5.70it/s]2026-02-12 03:30:42,786 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:42,953 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033042-786395 في قاعدة البيانات.
- 62%|██████▏   | 312/500 [00:53<00:35,  5.25it/s]2026-02-12 03:30:42,999 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:43,144 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033042-999643 في قاعدة البيانات.
- 63%|██████▎   | 313/500 [00:53<00:35,  5.25it/s]2026-02-12 03:30:43,189 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:43,375 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033043-190044 في قاعدة البيانات.
- 63%|██████▎   | 314/500 [00:54<00:37,  4.94it/s]2026-02-12 03:30:43,419 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:43,533 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033043-419208 في قاعدة البيانات.
- 63%|██████▎   | 315/500 [00:54<00:35,  5.28it/s]2026-02-12 03:30:43,576 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:43,712 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033043-576765 في قاعدة البيانات.
- 63%|██████▎   | 316/500 [00:54<00:34,  5.37it/s]2026-02-12 03:30:43,757 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:43,924 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033043-757336 في قاعدة البيانات.
- 63%|██████▎   | 317/500 [00:54<00:35,  5.16it/s]2026-02-12 03:30:43,987 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:44,115 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033043-987510 في قاعدة البيانات.
- 64%|██████▎   | 318/500 [00:54<00:35,  5.18it/s]2026-02-12 03:30:44,168 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:44,303 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033044-168307 في قاعدة البيانات.
- 64%|██████▍   | 319/500 [00:54<00:34,  5.22it/s]2026-02-12 03:30:44,351 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:44,470 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033044-351475 في قاعدة البيانات.
- 64%|██████▍   | 320/500 [00:55<00:33,  5.43it/s]2026-02-12 03:30:44,516 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:44,628 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033044-516999 في قاعدة البيانات.
- 64%|██████▍   | 321/500 [00:55<00:31,  5.67it/s]2026-02-12 03:30:44,675 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:44,779 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033044-675122 في قاعدة البيانات.
- 64%|██████▍   | 322/500 [00:55<00:30,  5.93it/s]2026-02-12 03:30:44,840 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:44,962 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033044-841018 في قاعدة البيانات.
- 65%|██████▍   | 323/500 [00:55<00:30,  5.78it/s]2026-02-12 03:30:45,017 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:45,153 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033045-017309 في قاعدة البيانات.
- 65%|██████▍   | 324/500 [00:55<00:31,  5.60it/s]2026-02-12 03:30:45,197 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:45,358 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033045-197613 في قاعدة البيانات.
- 65%|██████▌   | 325/500 [00:56<00:32,  5.36it/s]2026-02-12 03:30:45,403 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:45,520 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033045-403923 في قاعدة البيانات.
- 65%|██████▌   | 326/500 [00:56<00:31,  5.58it/s]2026-02-12 03:30:45,566 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:45,748 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033045-566566 في قاعدة البيانات.
- 65%|██████▌   | 327/500 [00:56<00:33,  5.16it/s]2026-02-12 03:30:45,792 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:46,079 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033045-792507 في قاعدة البيانات.
- 66%|██████▌   | 328/500 [00:56<00:40,  4.26it/s]2026-02-12 03:30:46,126 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:46,229 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033046-126505 في قاعدة البيانات.
- 66%|██████▌   | 329/500 [00:56<00:35,  4.78it/s]2026-02-12 03:30:46,282 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:46,387 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033046-282875 في قاعدة البيانات.
- 66%|██████▌   | 330/500 [00:57<00:32,  5.15it/s]2026-02-12 03:30:46,433 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:46,537 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033046-433309 في قاعدة البيانات.
- 66%|██████▌   | 331/500 [00:57<00:30,  5.53it/s]2026-02-12 03:30:46,582 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:46,696 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033046-582932 في قاعدة البيانات.
- 66%|██████▋   | 332/500 [00:57<00:29,  5.74it/s]2026-02-12 03:30:46,762 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:46,871 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033046-762355 في قاعدة البيانات.
- 67%|██████▋   | 333/500 [00:57<00:29,  5.73it/s]2026-02-12 03:30:46,915 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:47,012 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033046-915617 في قاعدة البيانات.
- 67%|██████▋   | 334/500 [00:57<00:27,  6.08it/s]2026-02-12 03:30:47,059 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:47,171 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033047-059630 في قاعدة البيانات.
- 67%|██████▋   | 335/500 [00:57<00:26,  6.14it/s]2026-02-12 03:30:47,214 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:47,321 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033047-215065 في قاعدة البيانات.
- 67%|██████▋   | 336/500 [00:57<00:26,  6.29it/s]2026-02-12 03:30:47,368 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:47,462 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033047-368462 في قاعدة البيانات.
- 67%|██████▋   | 337/500 [00:58<00:25,  6.51it/s]2026-02-12 03:30:47,506 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:47,595 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033047-506133 في قاعدة البيانات.
- 68%|██████▊   | 338/500 [00:58<00:23,  6.78it/s]2026-02-12 03:30:47,642 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:47,746 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033047-642590 في قاعدة البيانات.
- 68%|██████▊   | 339/500 [00:58<00:23,  6.74it/s]2026-02-12 03:30:47,793 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:47,889 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033047-793281 في قاعدة البيانات.
- 68%|██████▊   | 340/500 [00:58<00:23,  6.80it/s]2026-02-12 03:30:47,957 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:48,079 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033047-957986 في قاعدة البيانات.
- 68%|██████▊   | 341/500 [00:58<00:25,  6.26it/s]2026-02-12 03:30:48,125 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:48,213 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033048-125196 في قاعدة البيانات.
- 68%|██████▊   | 342/500 [00:58<00:24,  6.58it/s]2026-02-12 03:30:48,260 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:48,371 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033048-260664 في قاعدة البيانات.
- 69%|██████▊   | 343/500 [00:59<00:24,  6.50it/s]2026-02-12 03:30:48,428 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:48,540 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033048-428287 في قاعدة البيانات.
- 69%|██████▉   | 344/500 [00:59<00:24,  6.32it/s]2026-02-12 03:30:48,587 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:48,690 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033048-587972 في قاعدة البيانات.
- 69%|██████▉   | 345/500 [00:59<00:24,  6.42it/s]2026-02-12 03:30:48,737 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:48,838 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033048-737847 في قاعدة البيانات.
- 69%|██████▉   | 346/500 [00:59<00:23,  6.52it/s]2026-02-12 03:30:48,888 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:48,987 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033048-888259 في قاعدة البيانات.
- 69%|██████▉   | 347/500 [00:59<00:23,  6.57it/s]2026-02-12 03:30:49,033 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:49,137 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033049-033459 في قاعدة البيانات.
- 70%|██████▉   | 348/500 [00:59<00:23,  6.59it/s]2026-02-12 03:30:49,185 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:49,288 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033049-185876 في قاعدة البيانات.
- 70%|██████▉   | 349/500 [00:59<00:22,  6.61it/s]2026-02-12 03:30:49,340 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:49,437 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033049-340435 في قاعدة البيانات.
- 70%|███████   | 350/500 [01:00<00:22,  6.63it/s]2026-02-12 03:30:49,488 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:49,571 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033049-488234 في قاعدة البيانات.
- 70%|███████   | 351/500 [01:00<00:21,  6.87it/s]2026-02-12 03:30:49,617 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:49,704 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033049-617726 في قاعدة البيانات.
- 70%|███████   | 352/500 [01:00<00:21,  7.05it/s]2026-02-12 03:30:49,751 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:49,879 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033049-751518 في قاعدة البيانات.
- 71%|███████   | 353/500 [01:00<00:22,  6.58it/s]2026-02-12 03:30:49,930 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:50,063 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033049-930775 في قاعدة البيانات.
- 71%|███████   | 354/500 [01:00<00:23,  6.20it/s]2026-02-12 03:30:50,109 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:50,213 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033050-109306 في قاعدة البيانات.
- 71%|███████   | 355/500 [01:00<00:22,  6.33it/s]2026-02-12 03:30:50,261 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:50,356 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033050-261633 في قاعدة البيانات.
- 71%|███████   | 356/500 [01:01<00:22,  6.51it/s]2026-02-12 03:30:50,428 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:50,524 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033050-429083 في قاعدة البيانات.
- 71%|███████▏  | 357/500 [01:01<00:22,  6.34it/s]2026-02-12 03:30:50,569 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:50,663 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033050-569859 في قاعدة البيانات.
- 72%|███████▏  | 358/500 [01:01<00:21,  6.57it/s]2026-02-12 03:30:50,710 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:50,796 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033050-710840 في قاعدة البيانات.
- 72%|███████▏  | 359/500 [01:01<00:20,  6.83it/s]2026-02-12 03:30:50,842 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:50,941 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033050-842845 في قاعدة البيانات.
- 72%|███████▏  | 360/500 [01:01<00:20,  6.86it/s]2026-02-12 03:30:50,990 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:51,071 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033050-990224 في قاعدة البيانات.
- 72%|███████▏  | 361/500 [01:01<00:19,  7.08it/s]2026-02-12 03:30:51,119 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:51,230 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033051-119692 في قاعدة البيانات.
- 72%|███████▏  | 362/500 [01:01<00:20,  6.83it/s]2026-02-12 03:30:51,278 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:51,388 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033051-279098 في قاعدة البيانات.
- 73%|███████▎  | 363/500 [01:02<00:20,  6.67it/s]2026-02-12 03:30:51,437 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:51,563 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033051-437693 في قاعدة البيانات.
- 73%|███████▎  | 364/500 [01:02<00:21,  6.35it/s]2026-02-12 03:30:51,608 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:51,738 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033051-608337 في قاعدة البيانات.
- 73%|███████▎  | 365/500 [01:02<00:21,  6.14it/s]2026-02-12 03:30:51,788 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:51,888 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033051-788462 في قاعدة البيانات.
- 73%|███████▎  | 366/500 [01:02<00:21,  6.29it/s]2026-02-12 03:30:51,934 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:52,088 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033051-934659 في قاعدة البيانات.
- 73%|███████▎  | 367/500 [01:02<00:22,  5.84it/s]2026-02-12 03:30:52,135 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:52,255 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033052-135686 في قاعدة البيانات.
- 74%|███████▎  | 368/500 [01:02<00:22,  5.88it/s]2026-02-12 03:30:52,304 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:52,413 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033052-304994 في قاعدة البيانات.
- 74%|███████▍  | 369/500 [01:03<00:21,  6.01it/s]2026-02-12 03:30:52,460 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:52,572 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033052-460242 في قاعدة البيانات.
- 74%|███████▍  | 370/500 [01:03<00:21,  6.10it/s]2026-02-12 03:30:52,619 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:52,715 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033052-619539 في قاعدة البيانات.
- 74%|███████▍  | 371/500 [01:03<00:20,  6.34it/s]2026-02-12 03:30:52,794 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:52,938 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033052-794273 في قاعدة البيانات.
- 74%|███████▍  | 372/500 [01:03<00:22,  5.63it/s]2026-02-12 03:30:52,997 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:53,088 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033052-998002 في قاعدة البيانات.
- 75%|███████▍  | 373/500 [01:03<00:21,  5.91it/s]2026-02-12 03:30:53,134 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:53,240 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033053-134825 في قاعدة البيانات.
- 75%|███████▍  | 374/500 [01:03<00:20,  6.10it/s]2026-02-12 03:30:53,306 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:53,430 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033053-306777 في قاعدة البيانات.
- 75%|███████▌  | 375/500 [01:04<00:21,  5.82it/s]2026-02-12 03:30:53,477 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:53,589 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033053-477826 في قاعدة البيانات.
- 75%|███████▌  | 376/500 [01:04<00:20,  5.96it/s]2026-02-12 03:30:53,635 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:53,739 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033053-636005 في قاعدة البيانات.
- 75%|███████▌  | 377/500 [01:04<00:19,  6.16it/s]2026-02-12 03:30:53,785 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:53,915 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033053-785650 في قاعدة البيانات.
- 76%|███████▌  | 378/500 [01:04<00:20,  6.00it/s]2026-02-12 03:30:53,967 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:54,080 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033053-967136 في قاعدة البيانات.
- 76%|███████▌  | 379/500 [01:04<00:20,  6.01it/s]2026-02-12 03:30:54,129 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:54,247 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033054-129780 في قاعدة البيانات.
- 76%|███████▌  | 380/500 [01:04<00:19,  6.01it/s]2026-02-12 03:30:54,292 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:54,439 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033054-292959 في قاعدة البيانات.
- 76%|███████▌  | 381/500 [01:05<00:20,  5.75it/s]2026-02-12 03:30:54,487 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:54,632 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033054-487366 في قاعدة البيانات.
- 76%|███████▋  | 382/500 [01:05<00:21,  5.56it/s]2026-02-12 03:30:54,709 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:54,822 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033054-709760 في قاعدة البيانات.
- 77%|███████▋  | 383/500 [01:05<00:21,  5.47it/s]2026-02-12 03:30:54,887 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:55,006 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033054-887742 في قاعدة البيانات.
- 77%|███████▋  | 384/500 [01:05<00:21,  5.46it/s]2026-02-12 03:30:55,053 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:55,131 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033055-054100 في قاعدة البيانات.
- 77%|███████▋  | 385/500 [01:05<00:19,  6.04it/s]2026-02-12 03:30:55,179 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:55,289 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033055-179438 في قاعدة البيانات.
- 77%|███████▋  | 386/500 [01:05<00:18,  6.12it/s]2026-02-12 03:30:55,339 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:55,439 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033055-339893 في قاعدة البيانات.
- 77%|███████▋  | 387/500 [01:06<00:18,  6.27it/s]2026-02-12 03:30:55,490 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:55,656 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033055-490702 في قاعدة البيانات.
- 78%|███████▊  | 388/500 [01:06<00:19,  5.66it/s]2026-02-12 03:30:55,705 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:55,806 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033055-706082 في قاعدة البيانات.
- 78%|███████▊  | 389/500 [01:06<00:18,  5.93it/s]2026-02-12 03:30:55,853 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:55,972 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033055-853477 في قاعدة البيانات.
- 78%|███████▊  | 390/500 [01:06<00:18,  5.95it/s]2026-02-12 03:30:56,023 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:56,131 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033056-023498 في قاعدة البيانات.
- 78%|███████▊  | 391/500 [01:06<00:18,  6.05it/s]2026-02-12 03:30:56,178 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:56,283 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033056-178111 في قاعدة البيانات.
- 78%|███████▊  | 392/500 [01:06<00:17,  6.20it/s]2026-02-12 03:30:56,336 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:56,432 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033056-336193 في قاعدة البيانات.
- 79%|███████▊  | 393/500 [01:07<00:16,  6.34it/s]2026-02-12 03:30:56,503 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:56,614 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033056-503573 في قاعدة البيانات.
- 79%|███████▉  | 394/500 [01:07<00:17,  6.06it/s]2026-02-12 03:30:56,660 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:56,810 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033056-660798 في قاعدة البيانات.
- 79%|███████▉  | 395/500 [01:07<00:18,  5.74it/s]2026-02-12 03:30:56,885 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:57,023 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033056-885378 في قاعدة البيانات.
- 79%|███████▉  | 396/500 [01:07<00:19,  5.38it/s]2026-02-12 03:30:57,093 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:57,189 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033057-093237 في قاعدة البيانات.
- 79%|███████▉  | 397/500 [01:07<00:18,  5.56it/s]2026-02-12 03:30:57,240 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:57,381 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033057-240460 في قاعدة البيانات.
- 80%|███████▉  | 398/500 [01:08<00:18,  5.45it/s]2026-02-12 03:30:57,429 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:57,573 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033057-430063 في قاعدة البيانات.
- 80%|███████▉  | 399/500 [01:08<00:18,  5.38it/s]2026-02-12 03:30:57,625 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:57,739 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033057-625355 في قاعدة البيانات.
- 80%|████████  | 400/500 [01:08<00:18,  5.55it/s]2026-02-12 03:30:57,793 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:57,889 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033057-793372 في قاعدة البيانات.
- 80%|████████  | 401/500 [01:08<00:16,  5.84it/s]2026-02-12 03:30:57,938 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:58,058 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033057-938811 في قاعدة البيانات.
- 80%|████████  | 402/500 [01:08<00:16,  5.86it/s]2026-02-12 03:30:58,110 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:58,244 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033058-111101 في قاعدة البيانات.
- 81%|████████  | 403/500 [01:08<00:16,  5.72it/s]2026-02-12 03:30:58,295 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:58,402 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033058-295871 في قاعدة البيانات.
- 81%|████████  | 404/500 [01:09<00:16,  5.89it/s]2026-02-12 03:30:58,448 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:58,548 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033058-448363 في قاعدة البيانات.
- 81%|████████  | 405/500 [01:09<00:15,  6.15it/s]2026-02-12 03:30:58,603 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:58,731 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033058-603323 في قاعدة البيانات.
- 81%|████████  | 406/500 [01:09<00:15,  5.92it/s]2026-02-12 03:30:58,784 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:58,890 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033058-784223 في قاعدة البيانات.
- 81%|████████▏ | 407/500 [01:09<00:15,  6.03it/s]2026-02-12 03:30:58,941 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:59,040 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033058-941991 في قاعدة البيانات.
- 82%|████████▏ | 408/500 [01:09<00:14,  6.21it/s]2026-02-12 03:30:59,093 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:59,198 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033059-093856 في قاعدة البيانات.
- 82%|████████▏ | 409/500 [01:09<00:14,  6.24it/s]2026-02-12 03:30:59,248 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:59,395 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033059-248799 في قاعدة البيانات.
- 82%|████████▏ | 410/500 [01:10<00:15,  5.84it/s]2026-02-12 03:30:59,444 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:59,573 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033059-444433 في قاعدة البيانات.
- 82%|████████▏ | 411/500 [01:10<00:15,  5.77it/s]2026-02-12 03:30:59,621 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:59,773 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033059-621958 في قاعدة البيانات.
- 82%|████████▏ | 412/500 [01:10<00:15,  5.51it/s]2026-02-12 03:30:59,824 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:30:59,957 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033059-824722 في قاعدة البيانات.
- 83%|████████▎ | 413/500 [01:10<00:15,  5.50it/s]2026-02-12 03:31:00,008 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:00,110 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033100-008313 في قاعدة البيانات.
- 83%|████████▎ | 414/500 [01:10<00:14,  5.76it/s]2026-02-12 03:31:00,175 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:00,354 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033100-176006 في قاعدة البيانات.
- 83%|████████▎ | 415/500 [01:10<00:16,  5.13it/s]2026-02-12 03:31:00,426 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:00,573 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033100-426864 في قاعدة البيانات.
- 83%|████████▎ | 416/500 [01:11<00:16,  4.95it/s]2026-02-12 03:31:00,623 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:00,830 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033100-623320 في قاعدة البيانات.
- 83%|████████▎ | 417/500 [01:11<00:18,  4.58it/s]2026-02-12 03:31:00,882 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:00,993 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033100-882791 في قاعدة البيانات.
- 84%|████████▎ | 418/500 [01:11<00:16,  4.96it/s]2026-02-12 03:31:01,059 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:01,174 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033101-059324 في قاعدة البيانات.
- 84%|████████▍ | 419/500 [01:11<00:15,  5.12it/s]2026-02-12 03:31:01,239 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:01,365 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033101-239855 في قاعدة البيانات.
- 84%|████████▍ | 420/500 [01:12<00:15,  5.15it/s]2026-02-12 03:31:01,414 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:01,556 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033101-414241 في قاعدة البيانات.
- 84%|████████▍ | 421/500 [01:12<00:15,  5.18it/s]2026-02-12 03:31:01,605 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:01,749 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033101-605514 في قاعدة البيانات.
- 84%|████████▍ | 422/500 [01:12<00:15,  5.18it/s]2026-02-12 03:31:01,808 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:01,929 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033101-808318 في قاعدة البيانات.
- 85%|████████▍ | 423/500 [01:12<00:14,  5.29it/s]2026-02-12 03:31:01,972 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:02,220 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033101-972718 في قاعدة البيانات.
- 85%|████████▍ | 424/500 [01:12<00:16,  4.55it/s]2026-02-12 03:31:02,288 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:02,399 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033102-288686 في قاعدة البيانات.
- 85%|████████▌ | 425/500 [01:13<00:15,  4.82it/s]2026-02-12 03:31:02,445 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:02,549 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033102-445524 في قاعدة البيانات.
- 85%|████████▌ | 426/500 [01:13<00:14,  5.26it/s]2026-02-12 03:31:02,598 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:02,707 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033102-598543 في قاعدة البيانات.
- 85%|████████▌ | 427/500 [01:13<00:13,  5.54it/s]2026-02-12 03:31:02,752 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:02,858 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033102-752247 في قاعدة البيانات.
- 86%|████████▌ | 428/500 [01:13<00:12,  5.82it/s]2026-02-12 03:31:02,907 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:03,100 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033102-907233 في قاعدة البيانات.
- 86%|████████▌ | 429/500 [01:13<00:13,  5.19it/s]2026-02-12 03:31:03,147 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:03,266 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033103-147978 في قاعدة البيانات.
- 86%|████████▌ | 430/500 [01:13<00:12,  5.41it/s]2026-02-12 03:31:03,315 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:03,432 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033103-315094 في قاعدة البيانات.
- 86%|████████▌ | 431/500 [01:14<00:12,  5.58it/s]2026-02-12 03:31:03,478 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:03,624 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033103-479028 في قاعدة البيانات.
- 86%|████████▋ | 432/500 [01:14<00:12,  5.47it/s]2026-02-12 03:31:03,675 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:03,799 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033103-675380 في قاعدة البيانات.
- 87%|████████▋ | 433/500 [01:14<00:12,  5.54it/s]2026-02-12 03:31:03,844 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:04,008 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033103-844869 في قاعدة البيانات.
- 87%|████████▋ | 434/500 [01:14<00:12,  5.28it/s]2026-02-12 03:31:04,079 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:04,199 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033104-079853 في قاعدة البيانات.
- 87%|████████▋ | 435/500 [01:14<00:12,  5.27it/s]2026-02-12 03:31:04,245 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:04,374 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033104-245420 في قاعدة البيانات.
- 87%|████████▋ | 436/500 [01:15<00:11,  5.40it/s]2026-02-12 03:31:04,421 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:04,542 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033104-421921 في قاعدة البيانات.
- 87%|████████▋ | 437/500 [01:15<00:11,  5.55it/s]2026-02-12 03:31:04,590 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:04,750 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033104-590190 في قاعدة البيانات.
- 88%|████████▊ | 438/500 [01:15<00:11,  5.30it/s]2026-02-12 03:31:04,811 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:04,934 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033104-811416 في قاعدة البيانات.
- 88%|████████▊ | 439/500 [01:15<00:11,  5.35it/s]2026-02-12 03:31:04,982 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:05,150 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033104-982766 في قاعدة البيانات.
- 88%|████████▊ | 440/500 [01:15<00:11,  5.10it/s]2026-02-12 03:31:05,201 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:05,333 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033105-201398 في قاعدة البيانات.
- 88%|████████▊ | 441/500 [01:15<00:11,  5.22it/s]2026-02-12 03:31:05,380 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:05,491 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033105-380123 في قاعدة البيانات.
- 88%|████████▊ | 442/500 [01:16<00:10,  5.50it/s]2026-02-12 03:31:05,554 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:05,674 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033105-554093 في قاعدة البيانات.
- 89%|████████▊ | 443/500 [01:16<00:10,  5.49it/s]2026-02-12 03:31:05,721 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:05,833 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033105-721469 في قاعدة البيانات.
- 89%|████████▉ | 444/500 [01:16<00:09,  5.71it/s]2026-02-12 03:31:05,895 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:06,024 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033105-896052 في قاعدة البيانات.
- 89%|████████▉ | 445/500 [01:16<00:09,  5.56it/s]2026-02-12 03:31:06,074 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:06,222 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033106-075160 في قاعدة البيانات.
- 89%|████████▉ | 446/500 [01:16<00:10,  5.40it/s]2026-02-12 03:31:06,275 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:06,400 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033106-275605 في قاعدة البيانات.
- 89%|████████▉ | 447/500 [01:17<00:09,  5.47it/s]2026-02-12 03:31:06,451 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:06,630 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033106-451863 في قاعدة البيانات.
- 90%|████████▉ | 448/500 [01:17<00:10,  5.07it/s]2026-02-12 03:31:06,691 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:06,804 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033106-691548 في قاعدة البيانات.
- 90%|████████▉ | 449/500 [01:17<00:09,  5.25it/s]2026-02-12 03:31:06,857 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:06,983 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033106-857433 في قاعدة البيانات.
- 90%|█████████ | 450/500 [01:17<00:09,  5.35it/s]2026-02-12 03:31:07,034 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:07,163 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033107-034419 في قاعدة البيانات.
- 90%|█████████ | 451/500 [01:17<00:09,  5.41it/s]2026-02-12 03:31:07,215 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:07,363 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033107-215991 في قاعدة البيانات.
- 90%|█████████ | 452/500 [01:18<00:09,  5.28it/s]2026-02-12 03:31:07,415 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:07,557 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033107-415916 في قاعدة البيانات.
- 91%|█████████ | 453/500 [01:18<00:08,  5.24it/s]2026-02-12 03:31:07,611 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:07,738 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033107-611797 في قاعدة البيانات.
- 91%|█████████ | 454/500 [01:18<00:08,  5.33it/s]2026-02-12 03:31:07,791 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:07,933 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033107-791881 في قاعدة البيانات.
- 91%|█████████ | 455/500 [01:18<00:08,  5.26it/s]2026-02-12 03:31:07,985 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:08,147 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033107-985806 في قاعدة البيانات.
- 91%|█████████ | 456/500 [01:18<00:08,  5.07it/s]2026-02-12 03:31:08,215 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:08,338 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033108-215501 في قاعدة البيانات.
- 91%|█████████▏| 457/500 [01:18<00:08,  5.12it/s]2026-02-12 03:31:08,390 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:08,513 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033108-390950 في قاعدة البيانات.
- 92%|█████████▏| 458/500 [01:19<00:07,  5.28it/s]2026-02-12 03:31:08,564 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:08,738 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033108-564153 في قاعدة البيانات.
- 92%|█████████▏| 459/500 [01:19<00:08,  5.00it/s]2026-02-12 03:31:08,809 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:08,988 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033108-809630 في قاعدة البيانات.
- 92%|█████████▏| 460/500 [01:19<00:08,  4.65it/s]2026-02-12 03:31:09,044 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:09,200 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033109-044322 في قاعدة البيانات.
- 92%|█████████▏| 461/500 [01:19<00:08,  4.67it/s]2026-02-12 03:31:09,256 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:09,406 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033109-256198 في قاعدة البيانات.
- 92%|█████████▏| 462/500 [01:20<00:08,  4.73it/s]2026-02-12 03:31:09,471 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:09,614 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033109-471494 في قاعدة البيانات.
- 93%|█████████▎| 463/500 [01:20<00:07,  4.75it/s]2026-02-12 03:31:09,679 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:09,817 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033109-680111 في قاعدة البيانات.
- 93%|█████████▎| 464/500 [01:20<00:07,  4.80it/s]2026-02-12 03:31:09,871 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:10,026 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033109-871424 في قاعدة البيانات.
- 93%|█████████▎| 465/500 [01:20<00:07,  4.80it/s]2026-02-12 03:31:10,086 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:10,234 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033110-086525 في قاعدة البيانات.
- 93%|█████████▎| 466/500 [01:20<00:07,  4.80it/s]2026-02-12 03:31:10,285 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:10,418 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033110-285975 في قاعدة البيانات.
- 93%|█████████▎| 467/500 [01:21<00:06,  4.97it/s]2026-02-12 03:31:10,490 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:10,647 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033110-490860 في قاعدة البيانات.
- 94%|█████████▎| 468/500 [01:21<00:06,  4.78it/s]2026-02-12 03:31:10,700 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:10,840 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033110-700956 في قاعدة البيانات.
- 94%|█████████▍| 469/500 [01:21<00:06,  4.89it/s]2026-02-12 03:31:10,925 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:11,050 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033110-925243 في قاعدة البيانات.
- 94%|█████████▍| 470/500 [01:21<00:06,  4.85it/s]2026-02-12 03:31:11,102 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:11,217 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033111-102762 في قاعدة البيانات.
- 94%|█████████▍| 471/500 [01:21<00:05,  5.14it/s]2026-02-12 03:31:11,268 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:11,411 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033111-268696 في قاعدة البيانات.
- 94%|█████████▍| 472/500 [01:22<00:05,  5.15it/s]2026-02-12 03:31:11,464 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:11,606 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033111-465008 في قاعدة البيانات.
- 95%|█████████▍| 473/500 [01:22<00:05,  5.14it/s]2026-02-12 03:31:11,671 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:11,847 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033111-671822 في قاعدة البيانات.
- 95%|█████████▍| 474/500 [01:22<00:05,  4.80it/s]2026-02-12 03:31:11,901 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:12,036 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033111-901103 في قاعدة البيانات.
- 95%|█████████▌| 475/500 [01:22<00:05,  4.94it/s]2026-02-12 03:31:12,090 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:12,239 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033112-090470 في قاعدة البيانات.
- 95%|█████████▌| 476/500 [01:22<00:04,  4.93it/s]2026-02-12 03:31:12,311 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:12,418 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033112-311396 في قاعدة البيانات.
- 95%|█████████▌| 477/500 [01:23<00:04,  5.11it/s]2026-02-12 03:31:12,483 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:12,619 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033112-483146 في قاعدة البيانات.
- 96%|█████████▌| 478/500 [01:23<00:04,  5.07it/s]2026-02-12 03:31:12,695 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:12,809 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033112-695819 في قاعدة البيانات.
- 96%|█████████▌| 479/500 [01:23<00:04,  5.13it/s]2026-02-12 03:31:12,861 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:12,985 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033112-862119 في قاعدة البيانات.
- 96%|█████████▌| 480/500 [01:23<00:03,  5.28it/s]2026-02-12 03:31:13,051 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:13,197 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033113-051998 في قاعدة البيانات.
- 96%|█████████▌| 481/500 [01:23<00:03,  5.10it/s]2026-02-12 03:31:13,252 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:13,432 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033113-252895 في قاعدة البيانات.
- 96%|█████████▋| 482/500 [01:24<00:03,  4.81it/s]2026-02-12 03:31:13,501 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:13,656 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033113-501622 في قاعدة البيانات.
- 97%|█████████▋| 483/500 [01:24<00:03,  4.71it/s]2026-02-12 03:31:13,709 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:13,831 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033113-709331 في قاعدة البيانات.
- 97%|█████████▋| 484/500 [01:24<00:03,  4.96it/s]2026-02-12 03:31:13,902 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:14,018 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033113-902992 في قاعدة البيانات.
- 97%|█████████▋| 485/500 [01:24<00:02,  5.08it/s]2026-02-12 03:31:14,071 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:14,235 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033114-071672 في قاعدة البيانات.
- 97%|█████████▋| 486/500 [01:24<00:02,  4.93it/s]2026-02-12 03:31:14,305 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:14,426 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033114-305918 في قاعدة البيانات.
- 97%|█████████▋| 487/500 [01:25<00:02,  5.01it/s]2026-02-12 03:31:14,476 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:14,614 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033114-476731 في قاعدة البيانات.
- 98%|█████████▊| 488/500 [01:25<00:02,  5.10it/s]2026-02-12 03:31:14,668 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:14,785 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033114-668444 في قاعدة البيانات.
- 98%|█████████▊| 489/500 [01:25<00:02,  5.31it/s]2026-02-12 03:31:14,838 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:14,949 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033114-838148 في قاعدة البيانات.
- 98%|█████████▊| 490/500 [01:25<00:01,  5.51it/s]2026-02-12 03:31:15,027 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:15,151 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033115-028039 في قاعدة البيانات.
- 98%|█████████▊| 491/500 [01:25<00:01,  5.34it/s]2026-02-12 03:31:15,212 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:15,332 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033115-212351 في قاعدة البيانات.
- 98%|█████████▊| 492/500 [01:25<00:01,  5.40it/s]2026-02-12 03:31:15,388 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:15,507 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033115-388194 في قاعدة البيانات.
- 99%|█████████▊| 493/500 [01:26<00:01,  5.49it/s]2026-02-12 03:31:15,560 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:15,670 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033115-560358 في قاعدة البيانات.
- 99%|█████████▉| 494/500 [01:26<00:01,  5.66it/s]2026-02-12 03:31:15,752 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:15,868 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033115-752113 في قاعدة البيانات.
- 99%|█████████▉| 495/500 [01:26<00:00,  5.47it/s]2026-02-12 03:31:15,925 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:16,070 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033115-925548 في قاعدة البيانات.
- 99%|█████████▉| 496/500 [01:26<00:00,  5.30it/s]2026-02-12 03:31:16,146 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:16,260 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033116-147098 في قاعدة البيانات.
- 99%|█████████▉| 497/500 [01:26<00:00,  5.29it/s]2026-02-12 03:31:16,314 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:16,481 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033116-314559 في قاعدة البيانات.
-100%|█████████▉| 498/500 [01:27<00:00,  5.04it/s]2026-02-12 03:31:16,536 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:16,677 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033116-536346 في قاعدة البيانات.
-100%|█████████▉| 499/500 [01:27<00:00,  5.06it/s]2026-02-12 03:31:16,733 | ArenaFlows.Court.V2 | INFO | ⚪ Sovereign Decree: WAIT | Conf: 0.0% | Mode: NORMAL
-2026-02-12 03:31:16,882 | ArenaFlows.Court.DB | INFO | 🗄️ تم أرشفة القضية CASE-20260212-033116-734020 في قاعدة البيانات.
-100%|██████████| 500/500 [01:27<00:00,  5.00it/s]100%|██████████| 500/500 [01:27<00:00,  5.71it/s]
-2026-02-12 03:31:16,978 | ArenaFlows.Core.Bus | INFO | إيقاف ناقل الرسائل المركزي وخادم النبض.
-   [COUNCIL] Verdict: BUY | Qty: 0.0775 @ 64496.66
- balance sexy {'USDT': np.float64(4998.006164078224)} {'BTCUSDT': np.float64(0.07752339423467819)}
-📝 Trade Recorded: LONG 0.07752339423467819 @ 64297.87877127564 (TS: 1770340500000)
-
-✅ SIMULATION COMPLETE. GENERATING STANDALONE HTML...
-🧬 Calculating ZigZag (Swing Points) for export...
-
-📈 Standalone Canvas Ready: D:\SovereignCanvas\arenaflows_v2_city\reports\flashback\bull_run_canvas_20260212_033116.html
-💰 Final Metrics:
-   Initial Balance: $5,000.00
-   Final Equity: $5370.28
-   PnL: $+370.28 (+7.41%)
-   Trades Executed: 1
