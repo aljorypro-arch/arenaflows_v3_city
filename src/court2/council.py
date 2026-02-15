@@ -77,7 +77,8 @@ class CouncilSession:
                     decision=decision,
                     confidence=confidence,
                     weight=judge_weight,
-                    justification=verdict_data.get("comment", "")
+                    justification=verdict_data.get("comment", ""),
+                    sovereign_filter=verdict_data.get("sovereign_filter", "APPROVED")
                 )
             
             return JudgeVote(judge_id, "WAIT", 0.0, 0.0)
@@ -139,7 +140,7 @@ class CouncilSession:
         from .types import MarketVector
         
         # 0. Protection: Stop if price is missing or zero (Data Crime Prevention)
-        symbol = "BTCUSDT"
+        symbol = next(iter(prices.keys())) if prices else "BTCUSDT"
         current_price = prices.get(symbol, 0.0) if prices else 0.0
         if current_price <= 0:
             logger.warning(f"🚫 Aborting Council Session: Zero Price Detected for {symbol}")
@@ -175,10 +176,20 @@ class CouncilSession:
         
         if self.bus:
             await self.bus.publish("court.verdict", {
+                "symbol": symbol,
                 "decision": verdict.decision,
-                "confidence": verdict.confidence, # verdict.confidence is already 0-1
+                "confidence": verdict.confidence,
                 "mode": verdict.mode,
-                "conflict": verdict.strong_conflict
+                "conflict": verdict.strong_conflict,
+                "votes": [
+                    {
+                        "judge_id": v.judge_id,
+                        "decision": v.decision,
+                        "confidence": v.confidence,
+                        "justification": v.justification,
+                        "sovereign_filter": getattr(v, 'sovereign_filter', 'APPROVED')
+                    } for v in votes
+                ]
             }, "Council")
 
         # 4. Execute (The Mandate)

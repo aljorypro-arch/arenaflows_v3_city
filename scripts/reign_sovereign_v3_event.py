@@ -84,6 +84,9 @@ class MockExecutor:
     async def execute_mandate(self, mandate: dict):
         logger.info(f"🧪 [DRY RUN] Would Execute: {mandate}")
 
+    async def execute_mandate(self, mandate: dict):
+        logger.info(f"🧪 [DRY RUN] Would Execute: {mandate}")
+
 async def main():
     logger.console("👑 Sovereign V3 Starting... (Event-Driven Edition)")
     
@@ -165,6 +168,15 @@ async def main():
     # 3.5 المجلس النهائي
     council = CouncilSession(judges, gate, karma, bus=bus, recorder=recorder)
     
+    # 🧠 COGNITIVE LAYER (Phase 1: ReAct Archivist)
+    from src.intelligence.cognition.archivist import CognitionArchivist
+    cognition_active = True # Feature Flag
+    archivist = None
+    if cognition_active:
+        archivist = CognitionArchivist(bus)
+        asyncio.create_task(archivist.start())
+        logger.console("🧠 Cognition Archivist deployed as a Sidecar.")
+
     # 3.6 Position Manager
     from src.court.position_manager import PositionManager
     position_manager = PositionManager(karma)

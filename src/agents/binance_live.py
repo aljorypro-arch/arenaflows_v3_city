@@ -70,7 +70,14 @@ class BinanceLiveAgent(BaseAgent):
                 ssl_context.check_hostname = False
                 ssl_context.verify_mode = ssl.CERT_NONE
 
-                async with websockets.connect(url, ssl=ssl_context) as ws:
+                async with websockets.connect(
+                    url, 
+                    ssl=ssl_context,
+                    ping_interval=20, # إرسال نبضة كل 20 ثانية
+                    ping_timeout=20,  # اعتبار الاتصال ميتاً إذا لم يرد خلال 20 ثانية
+                    close_timeout=10,
+                    max_size=None     # إزالة حدود حجم الرسالة
+                ) as ws:
                     self._ws = ws
                     self.logger.info("✅ تم الاتصال بنجاح! بدء استقبال البيانات...")
                     
@@ -91,24 +98,20 @@ class BinanceLiveAgent(BaseAgent):
         tasks = []
 
         async with httpx.AsyncClient() as client:
-            # 1. Prepare all requests
+            # 1. Execute sequentially to prevent network congestion/rate limiting
             for symbol in self.symbols:
                 for interval in self.intervals:
                     url = f"https://api.binance.com/api/v3/klines?symbol={symbol.upper()}&interval={interval}&limit={limit}"
-                    tasks.append(self._fetch_single_history(client, symbol, interval, url))
-            
-            # 2. Execute in parallel
-            results = await asyncio.gather(*tasks, return_exceptions=True)
-            
-            # 3. Process results
-            for res in results:
-                if isinstance(res, Exception):
-                    self.logger.error(f"❌ خطأ أثناء جلب التاريخ: {res}")
+                    try:
+                        await self._fetch_single_history(client, symbol, interval, url)
+                        await asyncio.sleep(0.5) # تأخير بسيط لضمان الاستقرار
+                    except Exception as e:
+                        self.logger.error(f"❌ خطأ أثناء جلب تاريخ {symbol} {interval}: {e}")
 
     async def _fetch_single_history(self, client, symbol, interval, url):
         """Helper for parallel fetch."""
         try:
-            resp = await client.get(url, timeout=10.0)
+            resp = await client.get(url, timeout=20.0) # زيادة المهلة لضمان الجلب
             if resp.status_code == 200:
                 klines = resp.json()
                 self.logger.info(f"📥 تم جلب {len(klines)} شمعة تاريخية لـ {symbol} {interval}")

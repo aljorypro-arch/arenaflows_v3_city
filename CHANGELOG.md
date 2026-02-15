@@ -7,6 +7,40 @@
 
 ---
 
+## ⚔️ الإصدار: v10.0.0 - The Fighter's Range (نطاق المقاتل)
+**التاريخ:** 2026-02-15
+
+تطوير جوهري في استراتيجية القتال (Fighter Strategy) عبر إدخال مفهوم "اكتشاف النطاق الديناميكي" (Dynamic Range Discovery) وتعزيز شروط الدخول باستخدام سيولة الحجم (2*V).
+
+### ⭐ الميزات الجديدة (New Features)
+1. **Range Discovery Engine:** إطلاق `Judge_Sovereign_V3_Fighter` القادر على تحديد قنوات السعر آلياً باستخدام نقاط SwingMACD بعد اكتمال الموجات الكبرى (5/C).
+2. **The Triple Point Law (V4):** تطوير `Judge_Sovereign_V4_Fighter` الذي يلتزم بدستور "النقاط الثلاث" لاكتشاف الرينج لضمان سرعة الاستجابة.
+3. **Volume Conviction Filter:** دمج ميزة `_check_volume_climax`؛ القاضي لا يعترف بكسر النطاق إلا إذا كان حجم التداول ضعف المتوسط (2*V).
+4. **Interactive Hakma Navigator:** ترقية سكريبت `Reign_Flashback_judge_hakma.py` ليدعم التنقل اليدوي عبر الـ Index وتسليط الضوء على الشموع المحددة بدقة.
+
+### 🛠️ الإصلاحات والتحسينات (Fixes & Improvements)
+- **Sideways Sensitivity Calibration:** تعديل حساسية اكتشاف السوق الجانبي لتكون أكثر صرامة (1.5% بدلاً من 3.0%).
+- **UI Enhancements:** تحسين لوحة الحكمة (Wisdom Panel) لعرض معطيات الرينج المكتشف لحظياً.
+
+---
+
+## 🧠 الإصدار: v9.0.0 - The Cognitive Awakening (الصحوة الإدراكية)
+**التاريخ:** 2026-02-14
+
+المرحلة الأولى من التحول الإدراكي للنظام. تم تفعيل "الوعي التفسيري" للمحكمة عبر أرشفة مسارات التفكير (Reasoning Traces) دون المساس بالمعمارية الموجهة بالأحداث.
+
+### ⭐ الميزات الجديدة (New Features)
+1. **Explainability Engine (Phase 1):** إطلاق مكوّن `CognitionArchivist` لتسجيل تبريرات القضاة آلياً في `logs/cognition_trace.log`.
+2. **Cognitive Roadmap:** إنشاء وثيقة هادفة للمستقبل (`docs/cognitive-roadmap.md`) تشمل تصميم ToT و Self-Refine.
+3. **Event Enrichment:** ترقية أحداث `court.verdict` لتشمل معرفات الجلسات (`session_id`) وتفاصيل التصويت الكاملة.
+4. **Sovereign Safety Gates:** دمج ضوابط تفعيل صارمة (Feature Flags) في `README.md` لمنع التفعيل العشوائي للمكونات المستقبلية.
+
+### 🛠️ الإصلاحات والتحسينات (Fixes & Improvements)
+- **Council Logic Consolidation:** توحيد توليد معرفات الجلسات لضمان الاتساق بين الأحداث الحية والأرشفة في `judicial_db`.
+- **Sidecar Integration:** دمج المحرك الإدراكي كـ Sidecar غير معطل في `reign_sovereign_v3_event.py`.
+
+---
+
 ## 🧹 الإصدار: v8.1.0 - The Global Cleansing (تطهير السباغيتي)
 **التاريخ:** 2026-02-05
 

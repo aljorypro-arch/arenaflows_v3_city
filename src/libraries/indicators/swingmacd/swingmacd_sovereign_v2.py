@@ -31,6 +31,7 @@ class SwingPoint:
     index: int
     timestamp: Union[pd.Timestamp, datetime, str, int]
     swing_type: str  # "High Swing" | "Low Swing"
+    type: str        # "HIGH" | "LOW" (Engine Format)
     price: float
     histogram: float
     is_virtual: bool = False
@@ -397,6 +398,14 @@ class SwingMACD_Sovereign_V2:
         range_pct = (price_range / avg_price) * 100 if avg_price > 0 else 0
         return range_pct < 2.0
 
+    def is_sideways(self, df: pd.DataFrame) -> bool:
+        if len(df) < 50: return False
+        recent = df['close'].tail(20)
+        price_range = recent.max() - recent.min()
+        avg_price = recent.mean()
+        range_pct = (price_range / avg_price) * 100 if avg_price > 0 else 0
+        return range_pct < 4.0
+
     def _calculate_macd(self, df: pd.DataFrame) -> pd.DataFrame:
         close = df['close']
         ema_fast = close.ewm(span=self.fast_length, adjust=False).mean()
@@ -635,6 +644,7 @@ class SwingMACD_Sovereign_V2:
                 index=s['index'],
                 timestamp=s['time'],
                 swing_type="High Swing" if s['type'] == 'HIGH' else "Low Swing",
+                type=s['type'],
                 price=s['price_at_swing'],
                 histogram=s['hist_at_swing']
             ))

@@ -1,9 +1,19 @@
+import sys
+import os
+
+# 🛡️ SOVEREIGN PATH DISCOVERY
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 import asyncio
 import json
 import logging
-import os
 import httpx
+import subprocess
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Body
+from src.core.bus import MessageBus
 from fastapi.staticfiles import StaticFiles
 from typing import List
 
@@ -171,12 +181,65 @@ async def forge_save(payload: dict = Body(...)):
         except Exception as e:
             return {"status": "error", "message": str(e)}
 
+@app.post("/api/sovereign/zero_state")
+async def sovereign_zero_state():
+    """تطهير كامل للنظام (Zero-State Protocol)"""
+    print("🧹 [WEB_API] Invoking SOVEREIGN ZERO-STATE Protocol...")
+    
+    # 1. Logs
+    logs_to_clear = [
+        os.path.join(PROJECT_ROOT, "logs", "reign_flashback_bull_run_canvas_export.log"),
+        os.path.join(PROJECT_ROOT, "logs", "flashback_cognition.log"),
+        os.path.join(PROJECT_ROOT, "logs", "flashback_trades.log"),
+        os.path.join(PROJECT_ROOT, "logs", "court.log")
+    ]
+    
+    # 2. Database & Data
+    files_to_purge = [
+        os.path.join(PROJECT_ROOT, "data", "court_flashback", "audit_bull_run_canvas.db"),
+        os.path.join(PROJECT_ROOT, "data", "karma_ledger_bull_run_canvas.json")
+    ]
+    
+    purged = []
+    for f in logs_to_clear + files_to_purge:
+        if os.path.exists(f):
+            try:
+                os.remove(f)
+                purged.append(os.path.basename(f))
+            except Exception as e:
+                print(f"⚠️ Failed to purge {f}: {e}")
+
+    return {"status": "success", "purged_files": purged, "message": "System Zeroed"}
+
+@app.post("/api/sovereign/run_flashback")
+async def run_flashback():
+    """تشغيل المحاكاة الكبرى (Bull Run Canvas Export) من الـ UI"""
+    print("🚀 [WEB_API] Launching Bull Run Flashback Simulation...")
+    script_path = os.path.join(PROJECT_ROOT, "scripts", "reign_flashback_bull_run_canvas_export.py")
+    
+    # تحسين التشغيل لتجنب انسداد الأنابيب (Pipe Deadlock) وضمان الاستقرار على ويندوز
+    try:
+        # توجيه المخرجات إلى ملف لوج منفصل بدلاً من الـ PIPEs
+        log_out = open(os.path.join(PROJECT_ROOT, "logs", "flashback_execution.log"), "w", encoding="utf-8")
+        
+        # استخدام subprocess.Popen بشكل منفصل (Detached)
+        process = subprocess.Popen(
+            [sys.executable, script_path], 
+            stdout=log_out, 
+            stderr=subprocess.STDOUT, # دمج الخطأ مع المخرجات
+            cwd=PROJECT_ROOT,
+            creationflags=subprocess.CREATE_NEW_CONSOLE if os.name == 'nt' else 0
+        )
+        return {"status": "launched", "pid": process.pid, "message": "Flashback in progress (New Console)"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
 @app.get("/api/weightandmizen")
 async def get_weight_and_mizen_data():
     """جلب سجل القضايا والأوزان للتايم لاين."""
-    COURT_DIR = "data/court_live"
+    COURT_DIR = os.path.join(PROJECT_ROOT, "data", "court_live")
     if not os.path.exists(COURT_DIR):
-        COURT_DIR = "data/court"
+        COURT_DIR = os.path.join(PROJECT_ROOT, "data", "court")
         
     try:
         cases = []
@@ -201,8 +264,6 @@ async def get_weight_and_mizen_data():
 # --- وظائف التشغيل ---
 
 # تحديد مسار الواجهة بشكل مطلق ومستقل عن CWD
-CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
 STATIC_PATH = os.path.join(PROJECT_ROOT, "admin", "canvas")
 
 # ربط الملفات الثابتة في النطاق العام لضمان عملها مع uvicorn و TestClient
@@ -215,7 +276,8 @@ else:
 async def start_server_async(host: str = "0.0.0.0", port: int = 8000):
     from uvicorn import Config, Server
     
-    config = Config(app=app, host=host, port=port, log_level="error")
+    # تعطيل الـ reload لضمان استقرار السيرفر أثناء توليد الملفات في المحاكاة
+    config = Config(app=app, host=host, port=port, log_level="info", reload=False)
     server = Server(config)
     
     logger.info(f"🚀 تشغيل سيرفر الساحة المتزامن على http://localhost:{port}")
@@ -223,9 +285,9 @@ async def start_server_async(host: str = "0.0.0.0", port: int = 8000):
 
 def start_server(host: str = "127.0.0.1", port: int = 8000):
     import uvicorn
-    uvicorn.run(app, host=host, port=port, log_level="error")
+    uvicorn.run(app, host=host, port=port, log_level="info", reload=False)
 
 if __name__ == "__main__":
     import uvicorn
-    # عند التشغيل المباشر نستخدم uvicorn.run
-    uvicorn.run("src.core.web_server:app", host="0.0.0.0", port=8000, reload=True)
+    # تعطيل الـ reload المباشر لتجنب الانهيار عند حدوث تغييرات في سجلات المحاكاة
+    uvicorn.run("src.core.web_server:app", host="0.0.0.0", port=8000, reload=False)

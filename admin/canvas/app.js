@@ -78,11 +78,29 @@ class ArenaCanvas {
         // أزرار التحكم
         document.getElementById('btn-zoom-in').onclick = () => { this.scale *= 1.2; this.updateGrid(); };
         document.getElementById('btn-zoom-out').onclick = () => { this.scale /= 1.2; this.updateGrid(); };
-        document.getElementById('btn-reset').onclick = () => {
+        document.getElementById('btn-reset').onclick = async (e) => {
+            // UI Reset (Scale/Offset)
             this.scale = 1;
             this.offsetX = 0;
             this.offsetY = 0;
             this.updateGrid();
+
+            // 👑 SOVEREIGN ZERO-STATE COMMAND (Triggered by Alt+Click or Confirmation)
+            if (e.altKey || confirm("⚡ هل تريد تفعيل بروتوكول التصفير الشامل وإعادة تشغيل المحاكاة؟\n(Zero-State Reset & Run Flashback)")) {
+                try {
+                    console.log("🧹 Initializing Sovereign Reset...");
+                    const resetRes = await fetch('/api/sovereign/zero_state', { method: 'POST' });
+                    const rData = await resetRes.json();
+
+                    if (rData.status === "success") {
+                        alert("✅ تم تصفير النظام بنجاح. يتم الآن إطلاق المحاكاة...");
+                        await fetch('/api/sovereign/run_flashback', { method: 'POST' });
+                    }
+                } catch (err) {
+                    console.error("❌ Control Bridge Error:", err);
+                    alert("⚠️ فشل الاتصال بالجسر السيادي.");
+                }
+            }
         };
     }
 

@@ -11,11 +11,13 @@ import pandas_ta as ta  # Fix: Enable pandas_ta extension
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.append(ROOT_DIR)
 
+import subprocess
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from typing import List, Dict, Any
+import subprocess
 from src.core.bus import MessageBus
 from src.data.data_vault import DataVault
 

@@ -12,6 +12,7 @@ class JudgeVote:
     confidence: float
     weight: float
     justification: str | None = None
+    sovereign_filter: str | None = "APPROVED"
 
 @dataclass
 class CourtVerdict:

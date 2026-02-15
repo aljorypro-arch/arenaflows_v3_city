@@ -271,58 +271,56 @@ class BaseAgent(ABC):
     async def can_i_vote(self, decision: Dict[str, Any], symbol: str) -> Dict[str, Any]:
         """
         🛡️ الفلتر السيادي الإلزامي: يمنع الانتحار البرمجي وعكس الاتجاه.
+        تم تحريره لاستعادة "الجوهر الهجومي" (22% PnL Core).
         """
         if decision.get('direction') == "WAIT":
             return decision
 
-
         analysis = self.get_swing_analysis()
-
         market_intent = analysis["market_intent"]
         trend = analysis["trend"]
-        bars_since_change = analysis["bars_since_change"]
-
-        direction = decision.get('direction')
-
-        # 0️⃣ منع فلسفي
-        if decision.get("source") == "MEAN_REVERSION":
-            if market_intent not in ["CORRECTION", "RANGE"]:
-                decision['direction'] = "WAIT"
-                decision['comment'] = (
-                    f"🛑 تعطيل سيادي: Mean Reversion غير مسموح "
-                    f"في نية سوق ({market_intent})"
-                )
-                return decision
-
-        # 1️⃣ منع عكسي
-        bypass_trend = decision.get('bypass_trend_filter', False)
         
-        if not bypass_trend:
-            if direction in ["BUY", "LONG"] and trend == "BEARISH":
-                decision['direction'] = "WAIT"
-                decision['comment'] = f"🚫 شراء ضد ترند هابط ({trend})"
-                return decision
+        # 🧩 استخراج التصنيف الداخلي (Internal Classification)
+        internal_class = decision.get('internal_classification', 'REGULAR')
 
-            if direction in ["SELL", "SHORT"] and trend == "BULLISH":
-                decision['direction'] = "WAIT"
-                decision['comment'] = f"🚫 بيع ضد ترند صاعد ({trend})"
-                return decision
-
-        # 2️⃣ تثبيت الاتجاه
-        if not bypass_trend and bars_since_change < 2:
-            decision['direction'] = "WAIT"
-            decision['comment'] = (
-                f"⏳ الاتجاه ({trend}) لم يثبت بعد ({bars_since_change}/2)"
-            )
-            return decision
-
-        # حفظ التعليق الأصلي إن وجد
+        # حفظ التعليق الأصلي ودمج ختم السيادة (للاستقرار) مع فصله تقنياً
         original_comment = decision.get('comment', '')
-        sovereign_stamp = f"✅ موافقة سيادية: {market_intent} | {trend}"
+        sovereign_stamp = f"⚖️ [Internal: {internal_class}] | {market_intent} | {trend}"
+
+        # ⚔️ SOVEREIGN ENFORCEMENT PROTOCOL
+        direction = decision.get('direction')
         
+        if direction == "SELL" and trend == "BULLISH":
+            return {
+                'direction': "WAIT",
+                'confidence': 1.0,
+                'comment': f"sovereign_filter : 🚫 حظر سيادي: ممنوع البيع والترند صاعد! | {internal_class}",
+                'is_exit': False,
+                'is_sideways': False,
+                'bypass_trend_filter': False,
+                'internal_classification': internal_class
+            }
+
+        if direction == "BUY" and trend == "BEARISH":
+            return {
+                'direction': "WAIT",
+                'confidence': 1.0,
+                'comment': f"sovereign_filter : 🚫 حظر سيادي: ممنوع الشراء والترند هابط! | {internal_class}",
+                'is_exit': False,
+                'is_sideways': False,
+                'bypass_trend_filter': False,
+                'internal_classification': internal_class
+            }
+
+        # --- Stamp Approval for Valid Votes ---
+        # We replace the original comment with the structured Sovereign format if requested, 
+        # or append at least the stamp.
         if original_comment:
             decision['comment'] = f"{original_comment} | {sovereign_stamp}"
         else:
             decision['comment'] = sovereign_stamp
+            
+        decision['sovereign_filter'] = sovereign_stamp
+        decision['internal_classification'] = internal_class
         return decision
  

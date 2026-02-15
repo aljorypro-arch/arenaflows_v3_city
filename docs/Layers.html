@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Layers of AI - المرجع السيادي لطبقات الذكاء</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --text-color: #c9d1d9;
+            --primary-color: #58a6ff;
+            --secondary-color: #8b949e;
+            --accent-color: #238636;
+            --danger-color: #da3633;
+            --warning-color: #d29922;
+            --card-bg: #161b22;
+            --border-color: #30363d;
+            --code-bg: #0d1117;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 40px;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(88, 166, 255, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+
+        .layer-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 60px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .layer-section:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .layer-number {
+            position: absolute;
+            top: -20px;
+            right: 20px;
+            background: var(--bg-color);
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            font-weight: 900;
+            padding: 5px 15px;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+        }
+
+        h2 {
+            color: #fff;
+            font-size: 2.2rem;
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        h3 {
+            color: var(--primary-color);
+            margin-top: 30px;
+            font-size: 1.5rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+
+        .secret-box {
+            background: rgba(35, 134, 54, 0.1);
+            border-right: 4px solid var(--accent-color);
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 6px;
+        }
+
+        .secret-title {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .transition-bridge {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            border: 2px dashed var(--warning-color);
+            padding: 30px;
+            border-radius: 12px;
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .bridge-title {
+            color: var(--warning-color);
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .code-block {
+            background-color: var(--code-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-family: 'Consolas', monospace;
+            direction: ltr;
+            /* Code is always LTR */
+            overflow-x: auto;
+            color: #e6edf3;
+            margin-top: 15px;
+        }
+
+        .highlight {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .concept-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .concept-title {
+            color: #fff;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--secondary-color);
+            margin-top: 80px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🏛️ طبقات الذكاء الاصطناعي</h1>
+            <div class="subtitle">الميثاق الشامل لفهم العقل الرقمي وأسرار السيطرة عليه</div>
+            <p style="margin-top: 20px; max-width: 700px; margin-left: auto; margin-right: auto;">
+                هذا المستند ليس مجرد شرح نظري، بل هو **خريطة ملاحية** لمن يريد أن يفهم كيف تتحول الكهرباء إلى فكر، وكيف
+                يتم ترويض هذا الفكر وتحويله إلى فعل حتمي لا يقبل الخطأ.
+            </p>
+        </header>
+
+        <!-- Layer 1: Hardware -->
+        <div class="layer-section">
+            <div class="layer-number">الطبقة الأولى</div>
+            <h2>العتاد المادي (The Silicon Substrate)</h2>
+            <p>هنا يبدأ كل شيء. قبل أن يكون هناك ذكاء، هناك <strong>كهرباء</strong>. هذه الطبقة هي الأرض الصلبة التي يقف
+                عليها العقل الرقمي.</p>
+
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <span class="concept-title"><i class="fas fa-microchip"></i> وحدات المعالجة (GPUs/TPUs)</span>
+                    ليست مجرد معالجات سريعة، بل هي "مصفوفات متوازية" قادرة على إجراء مليارات العمليات الحسابية في وقت
+                    واحد. الذكاء يحتاج إلى "التوازي" (Parallelism) وليس السرعة الخطية.
+                </div>
+                <div class="concept-card">
+                    <span class="concept-title"><i class="fas fa-memory"></i> الذاكرة الفيديوية (VRAM)</span>
+                    هي "عنق الزجاجة" الحقيقي. حجم الذاكرة يحدد "حجم الدماغ" الذي يمكن تحميله. نموذج ذكي جداً على ذاكرة
+                    صغيرة = ذكاء بطيء أو مشوه.
+                </div>
+            </div>
+
+            <div class="secret-box">
+                <div class="secret-title"><i class="fas fa-key"></i> سر هذه الطبقة: "دقة الأرقام" (Precision)</div>
+                <p>الذكاء لا يحتاج لدقة متناهية. تخفيض الدقة من 32-bit إلى 16-bit أو حتى 4-bit (Quantization) يسمح
+                    بتشغيل عقول عملاقة على أجهزة منزلية دون خسارة تذكر في "الفهم". هذا هو سر نشر الذكاء.</p>
+            </div>
+        </div>
+
+        <!-- Transition 1 -> 2 -->
+        <div class="transition-bridge">
+            <div class="bridge-title">🌉 الجسر الأول: التشفير (Encoding)</div>
+            <p>كيف تنتقل الكهرباء لتصبح "معنى"؟ <br> يتم ذلك عبر تحويل البيانات (نص، صورة) إلى <strong>أرقام</strong>
+                (Tokens & Vectors).</p>
+        </div>
+
+        <!-- Layer 2: Models -->
+        <div class="layer-section">
+            <div class="layer-number">الطبقة الثانية</div>
+            <h2>الفضاء الكامن (The Latent Space)</h2>
+            <p>هذه هي الطبقة الأكثر غموضاً وسحراً. هنا لا توجد كلمات، ولا صور، بل توجد <strong>"علاقات رياضية"</strong>
+                في فضاء متعدد الأبعاد.</p>
+
+            <h3>🧠 كيف يعمل؟ (The Mechanism)</h3>
+            <p>النموذج (Model) لا يحفظ الجمل، بل يحفظ "احتمالية" ظهور كلمة بعد أخرى بناءً على سياق معين. هو "آلة توقع"
+                (Prediction Engine) عملاقة.</p>
+
+            <div class="code-block">
+                # تمثيل مبسط (Conceptual Code)
+                context = "السماء صافية و..."
+                prediction = model.predict_next_word(context)
+                # النتيجة: {"الشمس": 80%, "المطر": 5%, "الأرض": 1%}
+                # النموذج يختار "الشمس" لأنها الأقرب في "المسافة المعنوية"
+            </div>
+
+            <div class="secret-box">
+                <div class="secret-title"><i class="fas fa-key"></i> سر هذه الطبقة: "التحكم في الحرارة" (Temperature)
+                </div>
+                <p>هذا المفتاح يحدد: هل تريد من النموذج أن يختار الكلمة الأكثر احتمالاً دائماً (دقة / Temperature = 0)؟
+                    أم تريده أن يجازف ويختار كلمات أقل احتمالاً (إبداع / Temperature = 0.8)؟ <strong>الهلوسة</strong>
+                    تحدث عندما تكون الحرارة عالية في سياق يتطلب دقة.</p>
+            </div>
+        </div>
+
+        <!-- Transition 2 -> 3 -->
+        <div class="transition-bridge">
+            <div class="bridge-title">🌉 الجسر الثاني: التوجيه (Prompting & Context)</div>
+            <p>النموذج تائه في بحر المعلومات. كيف نجعله يركز؟ <br> السر يكمن في <strong>"نافذة السياق" (Context
+                    Window)</strong>. ما تضعه في الرسالة الأولى (System Prompt) هو "الدستور" الذي يحكم فضاءه الاحتمالي.
+            </p>
+        </div>
+
+        <!-- Layer 3: Orchestration -->
+        <div class="layer-section">
+            <div class="layer-number">الطبقة الثالثة</div>
+            <h2>الأوركسترا والمنطق (Orchestration & Logic)</h2>
+            <p>هنا يتحول "المولد النصي" إلى "نظام ذكي". هذه الطبقة ليست ذكاءً اصطناعياً بحد ذاتها، بل هي <strong>كود
+                    برمجي تقليدي</strong> يدير الذكاء.</p>
+
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <span class="concept-title"><i class="fas fa-sitemap"></i> سلاسل التفكير (Chains)</span>
+                    بدلاً من سؤال واحد، نقسم المهمة لخطوات: (1) فكر، (2) نقد، (3) حسن، (4) أجب. النتيجة تكون أذكى
+                    بمراحل.
+                </div>
+                <div class="concept-card">
+                    <span class="concept-title"><i class="fas fa-database"></i> الذاكرة المعززة (RAG)</span>
+                    النموذج ينسى أو يهلوِس. الحل؟ نربطه بـ "قاعدة بيانات متجهة" (Vector DB). قبل أن يجيب، يبحث في "كتاب
+                    مفتوح" ثم يصيغ الإجابة منه، لا من خياله.
+                </div>
+            </div>
+
+            <div class="secret-box">
+                <div class="secret-title"><i class="fas fa-key"></i> سر هذه الطبقة: "القيود الهيكلية" (Structured
+                    Output)</div>
+                <p>للسيطرة على الذكاء، لا تدعه يتحدث بحرية. <strong>أجبره</strong> على الإخراج بصيغة <code>JSON</code>
+                    محددة أو <code>Pydantic Object</code>. هذا يحول "الثرثرة" إلى "بيانات قابلة للتنفيذ" ويقتل الهلوسة
+                    في مهدها.</p>
+                <div class="code-block">
+                    # مثال: إجبار النموذج على هيكل معين
+                    class Decision(BaseModel):
+                    action: Literal['BUY', 'SELL']
+                    confidence: float
+                    reason: str
+
+                    # النموذج مجبر الآن على ملء هذه الحقول فقط، ولا يمكنه كتابة شعر!
+                </div>
+            </div>
+        </div>
+
+        <!-- Transition 3 -> 4 -->
+        <div class="transition-bridge">
+            <div class="bridge-title">🌉 الجسر الثالث: التجسيد (Tool Use)</div>
+            <p>الذكاء محبوس في صندوق النص. كيف يلمس العالم؟ <br> نمنحه <strong>"أدوات" (Functions)</strong>. نقول له:
+                "أنت لا تستطيع الحساب، لكن يمكنك استدعاء دالة <code>calculator()</code>".</p>
+        </div>
+
+        <!-- Layer 4: Agents -->
+        <div class="layer-section">
+            <div class="layer-number">الطبقة الرابعة</div>
+            <h2>الوكلاء المستقلون (Autonomous Agents)</h2>
+            <p>هنا نصل لأعلى درجات التطور. الوكيل ليس مجرد "مجيب"، بل هو كيان لديه: <strong>هدف (Goal)، ذاكرة (Memory)،
+                    قدرة على التخطيط (Planning)، وأدوات (Tools)</strong>.</p>
+
+            <h3>🔄 حلقة العمل (The Loop)</h3>
+            <p>الوكيل يعمل في حلقة مستمرة: <br> <strong>ملاحظة (Observe) ⬅️ تفكير (Orient) ⬅️ قرار (Decide) ⬅️ فعل
+                    (Act)</strong>.</p>
+
+            <div class="secret-box">
+                <div class="secret-title"><i class="fas fa-key"></i> سر هذه الطبقة: "التغذية الراجعة الذاتية"
+                    (Self-Reflection)</div>
+                <p>الوكيل الغبي يكرر الخطأ. الوكيل الذكي ينظر لنتيجة فعله، وإذا فشل، يقوم بتحديث "خطته" ويحاول بطريقة
+                    أخرى. هذا هو الفرق بين "سكربت" وبين "عميل ذكي".</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 Sovereign AI Protcol | وثيقة معرفية صادقة</p>
+        </footer>
+    </div>
+
+</body>
+
+</html>

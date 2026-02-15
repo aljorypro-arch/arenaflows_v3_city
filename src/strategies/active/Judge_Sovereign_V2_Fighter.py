@@ -28,15 +28,16 @@ class Strategy_Judge_Sovereign_V2_Fighter(BaseAgent):
         current_side = position.get('side', 'NONE')
         
         df = self.get_df()
-        if df is None or len(df) < 500:
-            return await self._format_verdict({"action": "HOLD", "reason": "Insufficient Data"})
+        if df is None or len(df) < 200:
+            return await self._format_verdict({"action": "HOLD", "reason": f"Insufficient Data ({len(df) if df is not None else 0}/200)", "is_sideways": sideways_market})
 
         # 🧠 Wave Intelligence Calculation
         results = self.sovereign.calculate(df, output_format='dataclass', include_waves=True)
+        sideways_market = self._is_sideways(df)
         context: MarketContext = results.get('market_context')
         
         if not context:
-            return await self._format_verdict({"action": "HOLD", "reason": "Analysis Failed"})
+            return await self._format_verdict({"action": "HOLD", "reason": "Analysis Failed", "is_sideways": sideways_market})
 
         # --- 🛡️ ELITE FILTERS (The Final Polish) ---
         is_sqz = self._check_squeeze(df)
@@ -54,45 +55,57 @@ class Strategy_Judge_Sovereign_V2_Fighter(BaseAgent):
         if current_side == "NONE":
             # ⛔ PROTECTION: Only avoid entry in VERY tight squeeze
             if is_sqz and not (has_vol_climax or div_type != "NONE"):
-                return await self._format_verdict({"action": "HOLD", "reason": "Dead Market Protection"})
+                return await self._format_verdict({"action": "HOLD", "reason": "Dead Market Protection", "is_sideways": sideways_market})
 
             # A. Bottom Hunting: End of Correction C
             # Trigger if (Wave C + Confidence > 0.7) OR (Wave C + Divergence/Volume)
             if intent == "Wave C Complete":
-                is_valid_entry = confidence > 0.7 or div_type == "BULLISH" or has_vol_climax
+                is_valid_entry = confidence > 0.60 or div_type == "BULLISH" or has_vol_climax
                 if is_valid_entry:
                     return await self._format_verdict({
                         "action": "BUY",
-                        "reason": f"Bottom Hunt: {intent} (Conf: {confidence:.2f}, Div: {div_type})",
+                        "reason": f"Bottom Hunt: {intent} (Conf: {confidence:.2f}, Div: {div_type}, is_sideways: {sideways_market})",
                         "confidence": max(confidence, 0.85)
                     })
             
             # B. Wave 3 Nitro: Aggressive continuation
-            if "Developing" in intent and trend == "BULLISH" and confidence > 0.75:
+            if "Developing" in intent and trend == "BULLISH" and confidence > 0.60:
                 return await self._format_verdict({
                     "action": "BUY",
                     "reason": f"Nitro Continuation: {intent}",
-                    "confidence": confidence
+                    "confidence": max(confidence, 0.75)
                 })
 
             # C. Top Hunting: End of Impulse 5
             if intent == "Wave 5 Complete":
-                is_valid_entry = confidence > 0.75 or div_type == "BEARISH" or has_vol_climax
+                # 🛡️ PROTECTION: Never Top Hunt if we are in a strong BULLISH Nitro trend
+                if trend == "BULLISH" and confidence > 0.6: 
+                     return await self._format_verdict(details={"action": "HOLD", "reason": "Sovereign Patience: Riding the Nitro Trend", "is_sideways": sideways_market})
+
+                is_valid_entry = confidence > 0.60 or div_type == "BEARISH" or has_vol_climax
                 if is_valid_entry:
-                    return await self._format_verdict({
+                    return await self._format_verdict(details={
                         "action": "SELL", # This will close Long if we have it, or attempt short
-                        "reason": f"Top Hunt: {intent} (Conf: {confidence:.2f}, Div: {div_type})",
+                        "reason": f"Top Hunt:Exit LONG {intent} (Conf: {confidence:.2f}, Div: {div_type} , is_sideways: {sideways_market})",
                         "confidence": max(confidence, 0.85)
                     })
 
-        # --- EXIT LOGIC ---
-        if current_side == "LONG" and (intent == "Wave 5 Complete" or trend == "BEARISH"):
-             return await self._format_verdict({"action": "SELL", "reason": "Wave 5 Exit"})
+        # --- EXIT LOGIC (Sovereign Stubbornness & Bravery) ---
+        if current_side == "LONG":
+            if intent == "Wave 5 Complete":
+                # ⚔️ BRAVERY: Don't exit if we are in a strong BULLISH Nitro trend
+                if trend == "BULLISH" and confidence > 0.6:
+                    return await self._format_verdict(details={"action": "HOLD", "reason": "Sovereign Bravery: Riding the Bull Expansion", "is_sideways": sideways_market})
+                return await self._format_verdict(details={"action": "SELL", "reason": "Exit LONG: Wave 5 Top", "is_exit": True, "confidence": 1.0, "is_sideways": sideways_market})
              
-        if current_side == "SHORT" and (intent == "Wave C Complete" or trend == "BULLISH"):
-             return await self._format_verdict({"action": "BUY", "reason": "Wave C Exit"})
+        elif current_side == "SHORT":
+            if intent == "Wave C Complete":
+                # ⚔️ BRAVERY: Don't exit if we are in a strong BEARISH Nitro trend
+                if trend == "BEARISH" and confidence > 0.6:
+                    return await self._format_verdict(details={"action": "HOLD", "reason": "Sovereign Bravery: Riding the Bear Crash", "is_sideways": sideways_market})
+                return await self._format_verdict(details={"action": "BUY", "reason": "105 Exit SHORT: Wave C Bottom", "is_exit": True, "confidence": 1.0, "is_sideways": sideways_market})
 
-        return await self._format_verdict({"action": "HOLD", "reason": "Scanning for Elite Signals..."})
+        return await self._format_verdict(details={"action": "HOLD", "reason": "Scanning for Elite Signals...", "is_sideways": sideways_market})
 
     # --- 🛠️ HELPER FILTERS ---
 
@@ -103,6 +116,14 @@ class Strategy_Judge_Sovereign_V2_Fighter(BaseAgent):
         dev = df['close'].rolling(20).std() * 2
         bbw = (dev * 2) / basis
         return bool(bbw.iloc[-1] < bbw.rolling(100).quantile(0.2).iloc[-1])
+
+    def _is_sideways(self, df: pd.DataFrame) -> bool:
+        if len(df) < 50: return False
+        recent = df['close'].tail(20)
+        price_range = recent.max() - recent.min()
+        avg_price = recent.mean()
+        range_pct = (price_range / avg_price) * 100 if avg_price > 0 else 0
+        return range_pct < 1.5     
 
     def _check_volume_climax(self, df: pd.DataFrame) -> bool:
         """Detect volume spikes (2x average)"""
@@ -133,6 +154,8 @@ class Strategy_Judge_Sovereign_V2_Fighter(BaseAgent):
             'direction': details.get('action', 'WAIT'),
             'confidence': details.get('confidence', 0),
             'comment': details.get('reason', ''),
+            'is_exit': details.get('is_exit', False),
+            'is_sideways': details.get('is_sideways', False),
             'bypass_trend_filter': details.get('bypass_trend_filter', False)
         }
         return await self.can_i_vote(raw, symbol)

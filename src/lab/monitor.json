@@ -1,1 +1,1 @@
-{"history": [{"time": "2026-02-14 03:35", "open": 68963.12, "high": 68979.86, "low": 68940.0, "close": 68979.85, "volume": 6.11186, "price": 68979.85}], "trades": [], "weights": {"Strategy_Judge_Sovereign_V2_Fighter": [1.0], "Judge_Trend": [1.0], "Judge_MarketMaker": [1.0]}, "balance": [{"time": "2026-02-14 03:35", "usdt": 3000}]}
+{"history": [], "trades": [], "weights": {"Strategy_Judge_Sovereign_V2_Fighter": [], "Judge_Trend": [], "Judge_MarketMaker": []}, "balance": []}

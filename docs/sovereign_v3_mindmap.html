@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArenaFlows Sovereign V3 - Mind Map</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #38bdf8;
+            padding-bottom: 10px;
+            width: 100%;
+        }
+
+        .mermaid {
+            background-color: #1e293b;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 95%;
+            overflow: auto;
+        }
+
+        .legend {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            width: 90%;
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .nodeLabel {
+            font-weight: bold;
+            color: #000 !important;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>👑 ArenaFlows Sovereign V3 - الخارطة الذهنية لمسارات التنفيذ</h1>
+        <p>تتبع المسارات البرمجية للملف الأساسي: <code>scripts/reign_sovereign_v3_event.py</code></p>
+    </div>
+
+    <div class="mermaid">
+        graph LR
+        %% الطبقة السيادية
+        ROOT["👑 <b>Main Entry</b><br />scripts/reign_sovereign_v3_event.py"]
+
+        %% الطبقة الحسية
+        subgraph SensoryLayer ["📡 الطبقة الحسية (Sensory)"]
+        RG["<b>RealityGate</b><br />src/agents/binance_live.py"]
+        BUS["<b>MessageBus</b><br />src/core/bus_v2_multisymbol.py"]
+        BUS_IPC["<b>IPC Port</b><br />9999"]
+        end
+
+        %% طبقة الإدراك
+        subgraph DetectionLayer ["🔍 طبقة الإدراك (Detection)"]
+        WH["<b>Data Warehouse</b><br />src/court2/data_warehouse.py"]
+        SD["<b>Swing Detector</b><br />src/intelligence/swing_event_detector.py"]
+        TQ["<b>Trigger Queue</b><br />src/court2/trigger_queue.py"]
+        end
+
+        %% الطبقة القضائية
+        subgraph JudicialLayer ["⚖️ الطبقة القضائية (Judicial)"]
+        CS["<b>Council Session</b><br />src/court2/council.py"]
+        JUDGES{"<b>The Judges</b><br />active/SpecOps"}
+        KL["<b>Karma Ledger</b><br />src/court/karma_ledger.py"]
+        end
+
+        %% طبقة الذاكرة
+        subgraph MemoryLayer ["🧠 طبقة الذاكرة (Memory)"]
+        ARCH["<b>Cognition Archivist</b><br />src/intelligence/cognition/archivist.py"]
+        JDBC["<b>Judicial DB</b><br />src/court/judicial_db.py"]
+        end
+
+        %% طبقة التنفيذ
+        subgraph ExecutionLayer ["⚔️ طبقة التنفيذ (Execution)"]
+        GATE["<b>Sovereign Gate</b><br />src/execution/gate.py"]
+        EX["<b>Binance Executor</b><br />src/agents/binance_executor_v3.py"]
+        SIM["<b>Sovereign Simulator</b><br />src/simulator/exchange.py"]
+        CONAN["<b>Conan Agent</b><br />src/agents/conan.py"]
+        end
+
+        %% التوصيلات
+        ROOT --> BUS
+        ROOT --> RG
+        RG -- "market.ohlcv" --> BUS
+        BUS -- "Events" --> SD
+        BUS -- "Update" --> WH
+        SD -- "Swings" --> TQ
+        TQ -- "Convene" --> CS
+        CS -- "Consult" --> JUDGES
+        JUDGES -- "Weight" --> KL
+        CS -- "court.verdict" --> BUS
+        BUS -- "Reasoning" --> ARCH
+        BUS -- "History" --> JDBC
+        BUS -- "Mandate" --> GATE
+        GATE -- "Live" --> EX
+        GATE -- "Sim" --> SIM
+        ROOT --> CONAN
+
+        %% التنسيق
+        style ROOT fill:#38bdf8,stroke:#0369a1,stroke-width:4px,color:#000
+        style SensoryLayer fill:#0f172a,stroke:#38bdf8,stroke-dasharray: 5 5
+        style DetectionLayer fill:#0f172a,stroke:#fbbf24,stroke-dasharray: 5 5
+        style JudicialLayer fill:#0f172a,stroke:#f472b6,stroke-dasharray: 5 5
+        style ExecutionLayer fill:#0f172a,stroke:#22c55e,stroke-dasharray: 5 5
+        style MemoryLayer fill:#0f172a,stroke:#a78bfa,stroke-dasharray: 5 5
+
+        style RG fill:#38bdf8,color:#000
+        style BUS fill:#38bdf8,color:#000
+        style SD fill:#fbbf24,color:#000
+        style CS fill:#f472b6,color:#000
+        style GATE fill:#22c55e,color:#000
+        style ARCH fill:#a78bfa,color:#000
+    </div>
+
+    <div class="legend">
+        <div class="legend-item">
+            <div class="color-box" style="background: #38bdf8;"></div><span>الطبقة الحسية (بيانات حية)</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-box" style="background: #fbbf24;"></div><span>طبقة الإدراك (تحليل الهيكل)</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-box" style="background: #f472b6;"></div><span>الطبقة القضائية (اتخاذ القرار)</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-box" style="background: #a78bfa;"></div><span>طبعة الذاكرة (الأرشفة المعرفية)</span>
+        </div>
+        <div class="legend-item">
+            <div class="color-box" style="background: #22c55e;"></div><span>طبقة التنفيذ (تداول وتدقيق)</span>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+        });
+    </script>
+</body>
+
+</html>
