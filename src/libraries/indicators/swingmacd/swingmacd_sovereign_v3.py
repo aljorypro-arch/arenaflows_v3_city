@@ -448,6 +448,14 @@ class SwingMACD_Sovereign_V3:
         df.loc[df['swing_high'], 'price_at_swing'] = df['close']
         df.loc[df['swing_low'], 'price_at_swing'] = df['close']
         
+        # 👑 Structure Label Injection (NEW)
+        df['swing_structure'] = None
+        for s in structured_swings:
+            # We must map back using the index or timestamp. V3 swings have 'index'.
+            # Ensure index is valid for df
+            if s.index in df.index:
+                df.at[s.index, 'swing_structure'] = s.structure
+        
         # Reset Index to preserve Timestamp in to_dict('records')
         df_export = df.reset_index().rename(columns={'index': 'timestamp', 'Date': 'timestamp'})
         # Ensure 'timestamp' column exists (sometimes reset_index names it 'index' or the name of index)

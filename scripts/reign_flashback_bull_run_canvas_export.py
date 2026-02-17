@@ -692,7 +692,7 @@ async def generate_bull_run_canvas():
                 "timestamp": ms_ts,
                 "price": float(r.get('price_at_swing')),
                 "type": "HIGH" if sw_type == "High Swing" else "LOW",
-                "label": "H" if sw_type == "High Swing" else "L",
+                "label": r.get('swing_structure') or ("H" if sw_type == "High Swing" else "L"),
                 "color": "#ff3131" if sw_type == "High Swing" else "#39ff14"
             }
             
