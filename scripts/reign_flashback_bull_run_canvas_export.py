@@ -38,8 +38,9 @@ from src.execution.gate import SovereignGate
 from src.court2.data_warehouse import warehouse
 from src.strategies.active.Judge_TheTrueValue import Judge_TheTrueValue
 from src.strategies.active.Judge_Sovereign_V3_Fighter import Strategy_Judge_Sovereign_V3_Fighter
-from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sovereign
+from src.libraries.indicators.swingmacd.swingmacd_sovereign_v3 import SwingMACD_Sovereign_V3
 from src.intelligence.cognition.archivist import CognitionArchivist
+from src.libraries.indicators.uranus.uranus_v2 import UranusLibrary, MarketStructureEvent
 
 # Logging Setup
 log_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
@@ -107,8 +108,8 @@ async def generate_bull_run_canvas():
     karma = KarmaLedger(storage_path=karma_path)
     
     # 2. Judges Selection
-    # نحن نستخدم القاضي Occurrence لهذا الباك تست
-    from src.strategies.active.Strategy_Judge_Sovereign_V9_Fighter import Strategy_Judge_Sovereign_V9_Fighter
+    # نحن نستخدم القاضي V3 Fighter (Al-Wetra Powered) لهذا الباك تست
+    from src.strategies.active.Judge_Sovereign_V3_Fighter import Strategy_Judge_Sovereign_V3_Fighter
 
     # from src.strategies.active.Judge_Occurrence_V2 import Strategy_Judge_Occurrence_V2
     # from src.strategies.active.Judge_Occurrence_V3_Adaptive import Strategy_Judge_Occurrence_V3_Adaptive
@@ -126,9 +127,9 @@ async def generate_bull_run_canvas():
     # Let's adapt it: The Flashback script expects an object with 'weight' and 'on_market_ohlcv_sync'.
     # BaseAgent has on_market_ohlcv but maybe not exactly what Council expects if it's V2.
     # However, Strategy_Judge_Occurrence is an ACTIVE STRATEGY (V8).
-    # We should treat it as the "Sovereign" source of truth.
+    # V3 Fighter uses Sovereign V3 Engine (Al-Wetra)
     
-    judge_agent = Strategy_Judge_Sovereign_V9_Fighter("Judge_Fighter_V9", bus)
+    judge_agent = Strategy_Judge_Sovereign_V3_Fighter("Judge_Sovereign_V3", bus)
     await judge_agent.setup()
     judge_agent.weight = 100.0
     judges = [judge_agent]
@@ -171,6 +172,10 @@ async def generate_bull_run_canvas():
     archivist = CognitionArchivist(bus, log_path=cog_log_path)
     await archivist.start()
     print(f"🧠 Cognition Archivist activated. Traces -> {cog_log_path}")
+
+    # --- 🛡️ GUARDIAN PROTECTION LAYER ---
+    uranus = UranusLibrary()
+    print("🛡️ Guardian Structural Monitor (Uranus) initialized.")
     
     # 4. Data Loading
     symbol = "BTCUSDT"
@@ -266,8 +271,96 @@ async def generate_bull_run_canvas():
         ts_ms = resolve_ts(ts_raw)
         backtest_now_ms = ts_ms # Sync our global backtest clock
         
+        # � Sovereign Power Metrics
+        def check_sovereign_power(df, current_payload):
+            if len(df) < 10: return False
+            avg_vol = df['volume'].iloc[-10:].mean()
+            vol_spike = current_payload['volume'] > (avg_vol * 1.5)
+            
+            # Velocity: Price change in last 3 candles
+            p_start = df['close'].iloc[-3]
+            p_end = current_payload['close']
+            velocity = abs(p_end - p_start) / p_start * 1000
+            is_fast = velocity > 15 # Sovereign Threshold
+            
+            return vol_spike and is_fast
+
+        # �🛡️ Guardian Structural Check
+        current_idx = len(warehouse.buffers.get(f"{symbol}_{timeframe}", []))
+        df_uranus = warehouse.get_df(symbol, timeframe)
+        
+        # 🧛‍♂️ V-Power Expansion Metric (110% Theory)
+        def check_v_power(uranus, current_side, current_price):
+            if not uranus.swing_highs or not uranus.swing_lows: return False, 0
+            
+            try:
+                if current_side == "SHORT":
+                    # Current Wave: From last Swing High to last Swing Low
+                    last_sh = uranus.swing_highs[-1][1]
+                    last_sl = uranus.swing_lows[-1][1]
+                    wave_len = last_sh - last_sl
+                    if wave_len <= 0: return False, 0
+                    
+                    # Recovery: From SL up to current price
+                    recovery = current_price - last_sl
+                    ratio = recovery / wave_len
+                    return ratio > 1.10, ratio
+                    
+                elif current_side == "LONG":
+                    last_sh = uranus.swing_highs[-1][1]
+                    last_sl = uranus.swing_lows[-1][1]
+                    wave_len = abs(last_sh - last_sl)
+                    if wave_len <= 0: return False, 0
+                    
+                    recovery = abs(current_price - last_sh)
+                    ratio = recovery / wave_len
+                    return ratio > 1.10, ratio
+            except:
+                pass
+            return False, 0
+
+        # sniper_events will hold our high-confidence triggers
+        sniper_events = []
+        
+        if current_idx > 30:
+            # 1. 🧛‍♂️ SNIPER SWEEP (The Underground Solution)
+            # Find the extreme of the last 30 candles (More Major)
+            lookback = 30
+            recent_low = df_uranus['low'].iloc[-lookback:-1].min()
+            recent_high = df_uranus['high'].iloc[-lookback:-1].max()
+            current_low = payload['low']
+            current_high = payload['high']
+            current_close = payload['close']
+            current_vol = payload['volume']
+            avg_vol = df_uranus['volume'].iloc[-20:].mean()
+            
+            # CLIMAX CHECK: Volume must be > 1.5x average to consider it a "Final Sweep"
+            is_climax = current_vol > (avg_vol * 1.5)
+            
+            # Bullish Sweep + Climax = Sniper Exit for SHORTS
+            if current_low < recent_low and current_close > recent_low and is_climax:
+                sniper_events.append({"type": "SNIPER_SWEEP", "direction": "UP", "description": "Underground Bullish Sweep + Volume Climax"})
+            
+            # Bearish Sweep + Climax = Sniper Exit for LONGS
+            if current_high > recent_high and current_close < recent_high and is_climax:
+                sniper_events.append({"type": "SNIPER_SWEEP", "direction": "DOWN", "description": "Underground Bearish Sweep + Volume Climax"})
+
+        # 2. Standard Uranus Checks (Selective)
+        # We increase swing_len dynamically to 5 to ignore wiggles
+        uranus.swing_len = 5
+        struct_events = uranus.process_candle(df_uranus, current_idx - 1) if current_idx > 10 else []
+        
         warehouse.update_candle(payload)
         
+        # FIX: Get real position early for both Guardian and Council
+        current_pos = simulator.get_position(symbol)
+        v2_pos = {
+            "side": current_pos.get("side", "NONE"),
+            "amount": current_pos.get("amount", 0.0),
+            "entry_price": current_pos.get("entry_price", 0.0)
+        } if current_pos else {"side": "NONE", "amount": 0.0, "entry_price": 0.0}
+        current_side = v2_pos.get('side', 'NONE')
+
         from src.core.bus import ArenaEvent
         event = ArenaEvent(priority=1, topic="market.ohlcv", payload=payload, sender="Chronos_Bull")
         
@@ -278,14 +371,6 @@ async def generate_bull_run_canvas():
         for j in judges:
             if hasattr(j, 'on_market_ohlcv_sync'):
                 await j.on_market_ohlcv_sync(event)
-        
-        # FIX: Get real position for the council
-        current_pos = simulator.get_position(symbol)
-        v2_pos = {
-            "side": current_pos.get("side", "NONE"),
-            "amount": current_pos.get("amount", 0.0),
-            "entry_price": current_pos.get("entry_price", 0.0)
-        } if current_pos else {"side": "NONE", "amount": 0.0, "entry_price": 0.0}
 
         await council.convene({symbol: price}, position=v2_pos)
         
@@ -326,6 +411,51 @@ async def generate_bull_run_canvas():
                 "is_bottom_hunt": is_bottom_hunt,
                 "votes": [{"judge": v.judge_id, "direction": v.decision, "confidence": v.confidence * 100, "reason": v.justification} for v in council.last_votes]
             })
+
+            # --- 🛡️ GUARDIAN SNIPER EXIT (Sweep & Major MSS) ---
+            if current_side != "NONE":
+                entry_p = v2_pos.get('entry_price', 0.0)
+                # SOVEREIGN POWER CHECK: Only rescue if the move has REAL strength (The Underground Goal)
+                has_power = check_sovereign_power(df_uranus, payload)
+                
+                # If we are comfortably in profit, we let it breathe, UNLESS there's an extreme power reversal
+                is_in_profit = (current_side == "LONG" and price > entry_p) or \
+                               (current_side == "SHORT" and price < entry_p)
+                
+                # Logic: Exit IF (NOT in profit AND Structural Break) OR (Extreme Power Reversal)
+                should_exit = False
+                exit_reason = ""
+                
+                if not is_in_profit:
+                    # Low-profit or Loss: Be aggressive with structural breaks
+                    for sev in sniper_events:
+                        if (current_side == "LONG" and sev["direction"] == "DOWN") or (current_side == "SHORT" and sev["direction"] == "UP"):
+                            should_exit, exit_reason = True, f"🛡️ RESCUE (Sweep): {sev['description']}" ; break
+                    
+                    if not should_exit:
+                        for sev in struct_events:
+                            if isinstance(sev, MarketStructureEvent) and sev.type == "MSS":
+                                if (current_side == "LONG" and sev.direction == "DOWN") or (current_side == "SHORT" and sev.direction == "UP"):
+                                    should_exit, exit_reason = True, f"🛡️ RESCUE (MSS): {sev.description}" ; break
+                
+                # EXTREME POWER REVERSAL: Catch the "Change in Power" even if in profit (The Circle in the Image)
+                has_power = check_sovereign_power(df_uranus, payload)
+                is_v_power, v_ratio = check_v_power(uranus, current_side, price)
+
+                # if not should_exit:
+                #     if is_v_power:
+                #         should_exit, exit_reason = True, f"🛡️ V-POWER EXIT ({v_ratio:.1%}): Impulse Expansion"
+                #     elif has_power:
+                #         for sev in struct_events:
+                #             if isinstance(sev, MarketStructureEvent) and sev.type == "MSS":
+                #                  if (current_side == "LONG" and sev.direction == "DOWN") or (current_side == "SHORT" and sev.direction == "UP"):
+                #                      should_exit, exit_reason = True, f"🛡️ SOVEREIGN POWER EXIT: {sev.description}" ; break
+
+                if should_exit:
+                    print(f"   [� SOVEREIGN] {exit_reason} | Strength Detected! Closing {current_side} @ {price}")
+                    await simulator.create_order(symbol=symbol, side="EXIT", type="MARKET", amount=v2_pos.get('amount', 0.0))
+                    trade_events.append({"timestamp": ts_ms, "action": "EXIT", "price": price, "size": v2_pos.get('amount', 0.0), "guardian": True, "reason": exit_reason})
+                    return
 
             if direction in ["BUY", "SELL"] and confidence >= 0.01:
                 # 🛡️ POSITION GUARD: Prevent opening multiple positions in the same direction
@@ -460,14 +590,15 @@ async def generate_bull_run_canvas():
     print(f"📝 Trade Ledger saved to: {ledger_path}")
     
     # 7.5 CALCULATE SOVEREIGN WAVES for export
-    print("🧬 Calculating Sovereign Waves for export...")
-    engine = SwingMACD_Sovereign()
+    print("🧬 Calculating Sovereign Waves (V3 Al-Wetra) for export...")
+    engine = SwingMACD_Sovereign_V3()
     results = engine.calculate(chart_df, include_waves=True, output_format='dataclass')
     
     def add_truth_layer(swings_df: pd.DataFrame):
         swings_df = swings_df.copy()
         if len(swings_df) < 2: return swings_df
         # طول كل موجة
+        # V3 has absolute price difference, but let's re-calculate here for chart layers
         swings_df["wave_length"] = swings_df["price"].diff().abs()
         # نسبة التغير مقارنة بالموجة السابقة
         swings_df["wave_decay"] = swings_df["wave_length"] / swings_df["wave_length"].shift(1)
@@ -487,6 +618,10 @@ async def generate_bull_run_canvas():
                 "price": float(r.get('price_at_swing')),
                 "type": "HIGH" if r.get('swing_type') == "High Swing" else "LOW"
             })
+    
+    print(f"📊 Extracted {len(sw_list)} swings for overlay.")
+    if len(sw_list) > 0:
+        print(f"🔍 Sample Swing: {sw_list[0]}")
     
     swings_df = pd.DataFrame(sw_list)
     if not swings_df.empty:
@@ -547,7 +682,10 @@ async def generate_bull_run_canvas():
     for i, r in enumerate(results['candles']):
         if r.get('swing_type'):
             sw_type = r.get('swing_type')
-            ts_obj = pd.to_datetime(r.get('timestamp'))
+            raw_ts = r.get('timestamp')
+            if raw_ts is None: continue
+            
+            ts_obj = pd.to_datetime(raw_ts)
             ms_ts = int(ts_obj.value // 10**6)
             
             sw_item = {
@@ -721,6 +859,54 @@ async def generate_bull_run_canvas():
         window.injectSovereignWaves = function() {
             const chart = sovereignInternalChart;
             if (!chart || !SOVEREIGN_SWINGS_DATA.length) return;
+            
+            // 🛡️ REGISTER CUSTOM MOTHER RANGE OVERLAY (v10 Fix)
+            klinecharts.registerOverlay({
+                name: 'sovereignMotherRange',
+                needDefaultPointFigure: false,
+                needDefaultXAxisFigure: false,
+                needDefaultYAxisFigure: false,
+                createPointFigures: ({ overlay, coordinates }) => {
+                    if (coordinates.length === 2) {
+                        const styles = overlay.styles || {};
+                        const rectStyles = styles.rect || {};
+                        const textStyles = styles.text || {};
+                        return [
+                            {
+                                type: 'rect',
+                                attrs: {
+                                    x: Math.min(coordinates[0].x, coordinates[1].x),
+                                    y: Math.min(coordinates[0].y, coordinates[1].y),
+                                    width: Math.abs(coordinates[0].x - coordinates[1].x),
+                                    height: Math.abs(coordinates[0].y - coordinates[1].y)
+                                },
+                                styles: {
+                                    style: 'stroke_fill',
+                                    color: rectStyles.fillColor || 'rgba(197, 160, 89, 0.35)',
+                                    borderColor: rectStyles.strokeColor || 'rgba(197, 160, 89, 0.8)',
+                                    borderSize: rectStyles.strokeWidth || 1.5
+                                }
+                            },
+                            {
+                                type: 'text',
+                                attrs: {
+                                    x: Math.min(coordinates[0].x, coordinates[1].x) + 5,
+                                    y: Math.min(coordinates[0].y, coordinates[1].y) + 5,
+                                    text: overlay.extendData || ''
+                                },
+                                styles: {
+                                    color: textStyles.color || '#c5a059',
+                                    family: textStyles.family || 'Outfit',
+                                    size: textStyles.size || 12,
+                                    weight: 'bold'
+                                }
+                            }
+                        ];
+                    }
+                    return [];
+                }
+            });
+
             const points = SOVEREIGN_SWINGS_DATA.map(s => ({ timestamp: s.timestamp, value: s.price }));
             chart.createOverlay({
                 name: 'sovereignWaves',
@@ -736,7 +922,7 @@ async def generate_bull_run_canvas():
             if (window.SOVEREIGN_RANGE_BOXES) {
                 window.SOVEREIGN_RANGE_BOXES.forEach((box, index) => {
                     chart.createOverlay({
-                        name: 'rect',
+                        name: 'sovereignMotherRange',
                         id: 'sovereign_mother_range_' + index,
                         groupId: 'sovereign_mother_ranges',
                         extendData: 'Mother Range Area',
@@ -875,10 +1061,14 @@ async def generate_bull_run_canvas():
     # Simply inject the standalone script at the beginning of the script tag
     html_standalone = html_template.replace("<script>", f"<script>\n{standalone_datafeed}\n")
     
-    # Update title
+    # Update title with Sovereign State
+    final_state = "UNDEFINED"
+    if results.get('market_context'):
+        final_state = results['market_context'].state
+        
     html_standalone = html_standalone.replace(
         "Sovereign Canvas Pro | كانفاس السيادة المحترف",
-        f"Bull Run Audit {start_ts.strftime('%Y-%m-%d')} | Sovereign Canvas Export"
+        f"🦁 {final_state} | Sovereign V3 Flashback | {start_ts.strftime('%Y-%m-%d')}"
     )
     
     # Remove Heartbeat (periodic updates) to prevent chart duplication
