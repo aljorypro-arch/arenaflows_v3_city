@@ -59,8 +59,8 @@
         #sovereign-hud {
             position: absolute;
             top: 10px;
-            left: 10px;
-            right: 10px;
+            /* left: 10px; */
+            right: 30px;
             z-index: 1000;
             display: flex;
             justify-content: center;
@@ -139,6 +139,20 @@
         <div class="hud-card">
             <span class="hud-label">Sovereign State</span>
             <span id="hud-status" class="hud-value" style="color: var(--buy-green);">ACTIVE 🛰️</span>
+        </div>
+        <div class="hud-card"
+            style="cursor: pointer; align-items: center; justify-content: center; transition: all 0.3s; flex: 1;"
+            onclick="toggleAllSovereignDrawings()" onmouseover="this.style.background='rgba(57, 255, 20, 0.1)'"
+            onmouseout="this.style.background='var(--panel-bg)'">
+            <span class="hud-label">Global Visibility</span>
+            <span id="hud-all-toggle" class="hud-value color-neon" style="font-size: 14px;">HIDE ALL 👁️</span>
+        </div>
+        <div class="hud-card"
+            style="cursor: pointer; align-items: center; justify-content: center; transition: all 0.3s; flex: 1;"
+            onclick="toggleSovereignWaves()" onmouseover="this.style.background='rgba(57, 255, 20, 0.1)'"
+            onmouseout="this.style.background='var(--panel-bg)'">
+            <span class="hud-label">Wave Visibility</span>
+            <span id="hud-waves-toggle" class="hud-value color-neon" style="font-size: 14px;">HIDE WAVES 🌊</span>
         </div>
     </div>
 
@@ -617,6 +631,31 @@
 
                 console.log("Chart v10 initialization successful.");
 
+                // 🗓️ SOVEREIGN TIME FORMAT OVERRIDE
+                // Force KLineCharts to show full date+time
+                chart.setStyles({
+                    xAxis: {
+                        tickText: {
+                            family: 'Outfit',
+                            size: 10,
+                            color: '#7d8590'
+                        }
+                    },
+                    // Custom formatting for the crosshair tooltip
+                    crosshair: {
+                        horizontal: {
+                            text: { family: 'Outfit', weight: 'bold' }
+                        },
+                        vertical: {
+                            text: { family: 'Outfit', weight: 'bold' }
+                        }
+                    }
+                });
+
+                // [REMOVED] setCustomConfig/setCustomApi causing crash in V10-beta.
+                // Reverting to default formatter + Styles.
+
+
                 // Inject waves after a short delay
                 setTimeout(() => {
                     injectSovereignWaves();
@@ -630,6 +669,47 @@
             setInterval(updateHUD, 3000);
             updateHUD();
         };
+
+        // --- 👁️ VISIBILITY CONTROLLERS ---
+        let allVisible = true;
+        let wavesVisible = true;
+
+        function toggleAllSovereignDrawings() {
+            if (!sovereignInternalChart) return;
+            allVisible = !allVisible;
+
+            // All identifiable overlays in this simulation
+            const allIds = [
+                'sovereign_zigzag_main',
+                'sovereign_trades_main',
+                'sovereign_decisions_main'
+            ];
+
+            // Handle range boxes specifically (up to 20)
+            for (let i = 0; i < 20; i++) allIds.push(`sovereign_mother_range_${i}`);
+
+            allIds.forEach(id => {
+                sovereignInternalChart.overrideOverlay({ id: id, visible: allVisible });
+            });
+
+            const btn = document.getElementById('hud-all-toggle');
+            btn.innerText = allVisible ? 'HIDE ALL 👁️' : 'SHOW ALL 🚫';
+            btn.className = allVisible ? 'hud-value color-neon' : 'hud-value color-gold';
+        }
+
+        function toggleSovereignWaves() {
+            if (!sovereignInternalChart) return;
+            wavesVisible = !wavesVisible;
+
+            sovereignInternalChart.overrideOverlay({
+                id: 'sovereign_zigzag_main',
+                visible: wavesVisible
+            });
+
+            const btn = document.getElementById('hud-waves-toggle');
+            btn.innerText = wavesVisible ? 'HIDE WAVES 🌊' : 'SHOW WAVES 🚫';
+            btn.className = wavesVisible ? 'hud-value color-neon' : 'hud-value color-gold';
+        }
     </script>
 </body>
 

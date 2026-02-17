@@ -18,7 +18,8 @@ class Strategy_Judge_Sovereign_V9_Fighter(BaseAgent):
         self.vars = {
             "mother_range": None, # {high, low, anchor_index, anchor_type}
             "internal_swings": 0,
-            "last_wave_event": None
+            "last_wave_event": None,
+            "current_side": "NONE" # Track position state for Observer mode
         }
         self.debugger = get_debugger()
         self.sovereign = SwingMACD_Sovereign_V2(debug=False)
@@ -31,6 +32,8 @@ class Strategy_Judge_Sovereign_V9_Fighter(BaseAgent):
         """
         position = my_pos or kwargs.get('position', {})
         current_side = position.get('side', 'NONE')
+        self.vars["current_side"] = current_side # Sync for _format_verdict override
+
         
         df = self.get_df()
         if df is None or len(df) < 200:
@@ -242,6 +245,14 @@ class Strategy_Judge_Sovereign_V9_Fighter(BaseAgent):
         if 'mother_range' in details:
             raw['mother_range'] = details['mother_range']
             
+        # --- ⚖️ SOVEREIGN OBSERVER OVERRIDE ---
+        # If in a trade, force HOLD but preserve the original analysis reason with a prefix.
+        current_side = self.vars.get("current_side", "NONE")
+        if current_side != "NONE":
+            raw['direction'] = "HOLD"
+            raw['comment'] = f"أنا في صفقة ({current_side}) وأرى أن: {raw['comment']}"
+            raw['internal_classification'] = "OBSERVER_MODE"
+
         return await self.can_i_vote(raw, symbol)
 
     def _check_compression(self, swings: List[Any]) -> bool:

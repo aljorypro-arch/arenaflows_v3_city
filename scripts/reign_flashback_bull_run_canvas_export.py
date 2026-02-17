@@ -134,12 +134,23 @@ async def generate_bull_run_canvas():
     judges = [judge_agent]
     
     # Council & Infrastructure
-    simulator = SovereignExchange("Simulator", bus, initial_balance=5000.0, silent_mode=True)
-    await simulator.reset(initial_usdt=5000.0)
-    gate = SovereignGate(bus, None, simulator, mode="DEMO", leverage=10.0)
-    
-    # Storage
+    # Council & Infrastructure
+    # CRITICAL FIX: silent_mode=False is REQUIRED for DB query to work!
+    # And we must use an ISOLATED DB path to avoid corrupting live data.
     db_dir = os.path.join(project_root, "data", "court_flashback")
+    os.makedirs(db_dir, exist_ok=True)
+    
+    simulator_db_path = os.path.join(db_dir, "simulator_flashback.db")
+    if os.path.exists(simulator_db_path):
+        try: os.remove(simulator_db_path)
+        except: pass
+        
+    simulator = SovereignExchange("Simulator", bus, initial_balance=5000.0, silent_mode=False) # Silent=False enables DB
+    simulator.db_path = simulator_db_path # Override DB path
+    simulator._init_db() # Explicitly initialize the new DB file (Create Tables)
+    await simulator.reset(initial_usdt=5000.0)
+    
+    gate = SovereignGate(bus, None, simulator, mode="DEMO", leverage=10.0)
     os.makedirs(db_dir, exist_ok=True)
     recorder_path = os.path.join(db_dir, "audit_bull_run_canvas.db")
     if os.path.exists(recorder_path):
@@ -211,7 +222,8 @@ async def generate_bull_run_canvas():
     equity_history = [] 
     trades_ledger = []  
     backtest_now_ms = 0 # Track current simulation time
-    
+    case_id_counter = 0 # Global Court Case Counter
+
     def resolve_ts(ts_raw):
         if not ts_raw: return int(time.time() * 1000)
         try:
@@ -231,15 +243,8 @@ async def generate_bull_run_canvas():
         nonlocal backtest_now_ms
         p = event.payload
         if p.get("status") in ["FILLED", "PARTIALLY_FILLED"]:
-            # Prioritize provided timestamp (if any), otherwise use backtest clock
-            ts_raw = p.get("timestamp") or p.get("time")
-            if ts_raw:
-                try:
-                    ts_ms = int(pd.to_datetime(ts_raw).timestamp() * 1000)
-                except:
-                    ts_ms = backtest_now_ms
-            else:
-                ts_ms = backtest_now_ms
+            # In simulation, we ALWAYS want alignment with the backtest clock
+            ts_ms = backtest_now_ms
             
             # Avoid duplicate markers at the exact same millisecond
             if not any(t['timestamp'] == ts_ms and t['action'] == p.get("side") for t in trade_events):
@@ -252,7 +257,7 @@ async def generate_bull_run_canvas():
                 print(f"📝 Trade Recorded: {p.get('side')} {p.get('amount', 0.0)} @ {p.get('price', 0.0)} (TS: {ts_ms})")
 
     async def sovereign_trigger(payload):
-        nonlocal backtest_now_ms
+        nonlocal backtest_now_ms, case_id_counter
         ts_raw = payload.get("timestamp") or payload.get("time")
         symbol = payload.get("symbol")
         price = payload.get("close")
@@ -290,6 +295,7 @@ async def generate_bull_run_canvas():
         # Record for Chart
         votes_count = len(council.last_votes) if hasattr(council, 'last_votes') else -1
         if votes_count > 0:
+            case_id_counter += 1 # New Court Case
             from src.court2.mizan import decide
             direction, confidence, sc = decide(council.last_votes)
             
@@ -308,6 +314,7 @@ async def generate_bull_run_canvas():
 
             # Record judgment for report
             judgment_history.append({
+                "case_id": case_id_counter, # 🆔 Linked Case ID
                 "timestamp": ts_ms,
                 "price": price,
                 "direction": direction,
@@ -332,26 +339,54 @@ async def generate_bull_run_canvas():
                 leveraged_usdt = equity * 0.2 * 5.0
                 qty = leveraged_usdt / price
                 
-                print(f"   [COUNCIL] Verdict: {direction} | Qty: {qty:.4f} @ {price}")
+                print(f"   [COUNCIL #{case_id_counter}] Verdict: {direction} | Qty: {qty:.4f} @ {price}")
 
                 # Direct synchronous execution to avoid Race Conditions (Prevents Liquidation Loop)
-                await simulator.create_order(
+                # FIX: Capture the order result and process event synchronously for Determinism
+                order_result = await simulator.create_order(
                     symbol=symbol,
                     side="LONG" if direction == "BUY" else "SHORT",
                     type="MARKET",
                     amount=qty
                 )
                 
-                # Manual record is now strictly fallback or redundant, let's keep it but ensure uniqueness
-                # if not any(t['timestamp'] == ts_ms for t in trade_events):
-                #      trade_events.append({
-                #         "timestamp": ts_ms,
-                #         "action": "BUY" if direction == "BUY" else "SELL",
-                #         "price": price,
-                #         "size": qty
-                #     })
+                if order_result and "order_id" in order_result:
+                    oid = order_result["order_id"]
+                    import sqlite3
+                    conn_db = sqlite3.connect(simulator.db_path)
+                    cursor_db = conn_db.cursor()
+                    cursor_db.execute("SELECT order_id, symbol, side, type, price, amount, status, timestamp, pnl FROM orders WHERE order_id = ?", (oid,))
+                    row = cursor_db.fetchone()
+                    conn_db.close()
+                else:
+                    row = None
 
-    bus.subscribe("trade.order_status", on_trade_event)
+                if row:
+                    # Map DB columns to payload
+                    trade_payload = {
+                        "order_id": row[0],
+                        "symbol": row[1],
+                        "side": row[2],
+                        "type": row[3],
+                        "price": row[4],
+                        "amount": row[5],
+                        "status": row[6],
+                        "timestamp": row[7],
+                        "pnl": row[8]
+                    }
+
+                    # FORCE Timestamp to Backtest Time for visual alignment!
+                    trade_payload['timestamp'] = backtest_now_ms
+                    
+                    # Force FILLED status if needed
+                    if trade_payload.get('status') == 'PENDING':
+                         trade_payload['status'] = 'FILLED' 
+
+                    # Call the recorder synchronously
+                    from src.core.bus import ArenaEvent
+                    await on_trade_event(ArenaEvent(priority=1, topic="trade.order_status", payload=trade_payload, sender="Simulator_Sync"))
+
+    # bus.subscribe("trade.order_status", on_trade_event) # ❌ ABANDONED FOR DETERMINISM
 
     # 🧬 Warming up Warehouse
     print(f"🧬 Warming up Warehouse with {len(warmup_df)} prior candles...")
@@ -529,9 +564,11 @@ async def generate_bull_run_canvas():
                 match = swings_df[swings_df['timestamp'] == r.get('timestamp')]
                 if not match.empty:
                     row = match.iloc[0]
-                    if row.get("compression"): sw_item["label"] += " (C)"
+                    if row.get("compression"): 
+                        sw_item["label"] = "السوق يختنق ⚠️"
+                        sw_item["color"] = "#ffcc00" # Warning Gold
                     if row.get("breakout_valid"): 
-                        sw_item["label"] = "Expansion"
+                        sw_item["label"] = "الهروب الصاروخي 🚀"
                         sw_item["color"] = "#00ffff" # Cyan for Expansion
 
             swings_data.append(sw_item)
@@ -544,24 +581,28 @@ async def generate_bull_run_canvas():
         m_range = entry.get("mother_range")
         if m_range and not current_box:
             # Start a new range box
-            # Resolve start_ts from index if possible
             try:
-                actual_start_ts = int(chart_df.index[m_range['anchor_index']].value // 10**6)
-            except:
+                # 🩹 FIX: Use absolute index from full 'data_df' to get the correct historical timestamp
+                anchor_ts = data_df.index[m_range['anchor_index']]
+                actual_start_ts = int(anchor_ts.value // 10**6)
+                
+                # Safety: if for some reason index is ahead of current time, cap it
+                if actual_start_ts > entry["timestamp"]:
+                    actual_start_ts = entry["timestamp"]
+            except Exception as e:
+                print(f"⚠️ [V9] Failed to resolve anchor index: {e}")
                 actual_start_ts = entry["timestamp"]
 
             current_box = {
                 "start_ts": actual_start_ts,
                 "high": m_range['high'],
                 "low": m_range['low'],
-                "color": "rgba(255, 255, 255, 0.1)"
+                "color": "rgba(197, 160, 89, 0.25)" # Sovereign Gold (More Solid)
             }
             
         elif not m_range and current_box:
             # Range ended (Breakout or Peak)
-            # Extend 50 candles into the future as requested
-            future_extension = 50 * 15 * 60 * 1000 # 50 * 15m in ms
-            current_box["end_ts"] = entry["timestamp"] + future_extension
+            current_box["end_ts"] = entry["timestamp"]
             range_boxes.append(current_box)
             current_box = None
             
@@ -629,12 +670,28 @@ async def generate_bull_run_canvas():
 
     # Prepare Correct Trade Events for Overlays
     mapped_trades = []
+    
+    # 🗺️ TRADE MAPPING LOGIC with Case ID
     for t in trade_events:
         action = "BUY" if t['action'] == "LONG" else ("SELL" if t['action'] == "SHORT" else "EXIT")
+        
+        # Link to Judgment/Case ID
+        case_id = "#"
+        # Find closest judgment before or equal to this timestamp
+        closest_jd = None
+        for jd in judgment_history:
+            if abs(jd['timestamp'] - t['timestamp']) < 60000: # Within 1 minute tolerance
+                closest_jd = jd
+                break
+        
+        if closest_jd:
+            case_id = str(closest_jd.get('case_id', '?'))
+
         mapped_trades.append({
-            "timestamp": t['timestamp'],
+            "timestamp": t['timestamp'], # Already in ms from backtest_now_ms
             "price": float(t['price']),
-            "action": action
+            "action": action,
+            "case_id": case_id
         })
 
     # 8. READ CANVAS TEMPLATE
@@ -668,23 +725,34 @@ async def generate_bull_run_canvas():
             chart.createOverlay({
                 name: 'sovereignWaves',
                 id: 'sovereign_zigzag_main',
+                groupId: 'sovereign_waves',
                 points: points,
                 extendData: SOVEREIGN_SWINGS_DATA,
                 visible: true,
                 zLevel: 999
             });
             
-            // 🟦 INJECT RANGE BOXES
+            // 🟦 INJECT RANGE BOXES (Mother Range Areas)
             if (window.SOVEREIGN_RANGE_BOXES) {
                 window.SOVEREIGN_RANGE_BOXES.forEach((box, index) => {
                     chart.createOverlay({
                         name: 'rect',
-                        extendData: 'Mother Range',
+                        id: 'sovereign_mother_range_' + index,
+                        groupId: 'sovereign_mother_ranges',
+                        extendData: 'Mother Range Area',
+                        visible: true,
+                        zLevel: -10, // Force behind candles
                         points: [
                             { timestamp: box.start_ts, value: box.high },
                             { timestamp: box.end_ts, value: box.low }
                         ],
-                        styles: { rect: { fillColor: 'rgba(255, 255, 255, 0.05)', strokeColor: 'rgba(255, 255, 255, 0.4)', strokeWidth: 1 } }
+                        styles: { 
+                            rect: { 
+                                fillColor: box.color || 'rgba(197, 160, 89, 0.25)', 
+                                strokeColor: 'rgba(197, 160, 89, 0.6)', 
+                                strokeWidth: 1 
+                            } 
+                        }
                     });
                 });
             }
@@ -738,6 +806,26 @@ async def generate_bull_run_canvas():
                                 weight: '900' // Extra Bold
                             }
                         });
+
+                        // 3. CASE ID (The "115" style)
+                        if (d.case_id && d.case_id !== '#' && d.case_id !== '?') {
+                            figures.push({
+                                type: 'text',
+                                attrs: {
+                                    x: coord.x,
+                                    y: isBuy ? coord.y + 55 : (isSell ? coord.y - 70 : coord.y - 60),
+                                    text: '#' + d.case_id,
+                                    align: 'center',
+                                    baseline: 'middle'
+                                },
+                                styles: { 
+                                    color: '#ffffff',
+                                    size: 14,
+                                    family: 'Outfit',
+                                    weight: 'bold'
+                                }
+                            });
+                        }
                     }
                     return figures;
                 }
@@ -817,28 +905,44 @@ async def generate_bull_run_canvas():
                 html_standalone[end_idx + len("}, 3000);"):]
             print("✅ Changed delayed injection to immediate injection")
     
-    # 🩹 FIX: Inject Time Format for X-Axis (User Reported Issue)
-    # Ensure candles show Date + Time (HH:mm) instead of just Date
+    # 🩹 FIX: Inject Time Format for X-Axis (Advanced User Solution)
     chart_init_line = "const chart = klinecharts.init('chart-container');"
     chart_style_fix = """
             const chart = klinecharts.init('chart-container');
-            // 🕒 FIX: Force X-Axis to show Date + Time
+            
+            // 🕒 ADVANCED TIME FORMAT FIX (v10-beta1 solution)
             chart.setStyles({
                 xAxis: {
-                    tickText: {
-                        color: '#7d8590',
-                        size: 10,
-                        family: 'Outfit',
-                        paddingTop: 5,
-                        paddingBottom: 5,
-                        // Custom formatter for timestamp
-                        format: (timestamp) => {
-                             const d = new Date(timestamp);
-                             return `${d.getMonth()+1}/${d.getDate()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+                    tickText: { family: 'Outfit', size: 10, color: '#7d8590' },
+                    dateTimeFormat: {
+                        long: 'YYYY-MM-DD HH:mm', 
+                        short: 'HH:mm', 
+                        format: (timestamp, format) => {
+                            const date = new Date(timestamp);
+                            const hours = date.getHours().toString().padStart(2, '0');
+                            const minutes = date.getMinutes().toString().padStart(2, '0');
+                            const day = date.getDate().toString().padStart(2, '0');
+                            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                            
+                            if (format === 'short') {
+                                return `${hours}:${minutes}`;
+                            }
+                            return `${day}/${month} ${hours}:${minutes}`;
                         }
                     }
                 },
-                // Dark Mode Grid
+                crosshair: {
+                    horizontal: { text: { family: 'Outfit', weight: 'bold' } },
+                    vertical: {
+                        text: { 
+                            family: 'Outfit', weight: 'bold',
+                            formatter: (data) => {
+                                const date = new Date(data.timestamp);
+                                return `${date.getDate()}/${date.getMonth()+1} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                            }
+                        }
+                    }
+                },
                 grid: {
                     horizontal: { show: true, color: '#1a1d23' },
                     vertical: { show: true, color: '#1a1d23' }
@@ -847,7 +951,7 @@ async def generate_bull_run_canvas():
     """
     if chart_init_line in html_standalone:
         html_standalone = html_standalone.replace(chart_init_line, chart_style_fix)
-        print("✅ Injected X-Axis Time Format Fix")
+        print("✅ Injected ADVANCED X-Axis Time Format Fix")
     
     # 11. SAVE STANDALONE HTML
     reports_dir = os.path.join(project_root, "reports", "flashback")

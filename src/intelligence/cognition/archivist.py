@@ -27,9 +27,17 @@ class CognitionArchivist:
         if not self.is_running: return
         
         payload = event.payload
+        
+        # [NEW] Determine Timestamp Priority
+        market_ts = payload.get("market_timestamp")
+        system_ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        final_ts = market_ts if market_ts else system_ts
+
         # Extract reasoning trace
         trace = {
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "timestamp": final_ts,
+            "close_candle": payload.get("close_price", 0.0),
+            "timestamp_flashback": system_ts,
             "symbol": payload.get("symbol", "N/A"),
             "verdict": payload.get("decision", "WAIT"),
             "confidence": payload.get("confidence", 0.0),

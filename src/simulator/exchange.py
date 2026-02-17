@@ -372,6 +372,8 @@ class SovereignExchange(BaseAgent):
         else:
             self.orders.append(order)
             logger.info(f"⏳ تعليق طلب LIMIT بسعر {order.price}")
+            
+        return {"status": "SUCCESS", "order_id": order_id} # Return ID for sync logic
 
     async def _execute_market_order(self, order: LocalOrder, stop_loss: float = None, take_profit: float = None) -> None:
         """تنفيذ أمر بسعر السوق الحالي."""

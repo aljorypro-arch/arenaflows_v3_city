@@ -172,11 +172,20 @@ class CouncilSession:
         self.last_votes = votes
 
         # 3. Log & Publish (Side Effects)
+        # 3. Log & Publish (Side Effects)
         self._log_verdict(verdict)
+
+        # [NEW] Extract Market Timestamp EARLY
+        market_ts = None
+        if not main_df.empty:
+            last_idx = main_df.index[-1]
+            market_ts = str(last_idx) # Convert to string safely
         
         if self.bus:
             await self.bus.publish("court.verdict", {
                 "symbol": symbol,
+                "market_timestamp": market_ts,      # <--- NEW FIELD
+                "close_price": current_price,       # <--- NEW FIELD
                 "decision": verdict.decision,
                 "confidence": verdict.confidence,
                 "mode": verdict.mode,

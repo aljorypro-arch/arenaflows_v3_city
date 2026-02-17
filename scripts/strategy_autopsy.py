@@ -1,71 +1,114 @@
+import argparse
 import pandas as pd
-import pandas_ta as ta
-from datetime import datetime
+import numpy as np
+from datetime import datetime, timedelta
+from termcolor import colored
+import sys
 import os
 
-def inspect_all_strategies(target_time_str="2026-01-21 16:00:00"):
-    parquet_path = r"data/parquet_db/BTCUSDT_1m.parquet"
-    if not os.path.exists(parquet_path):
-        print("Data file not found.")
-        return
+# Add project root to sys.path for direct execution
+sys.path.append(os.getcwd())
 
-    df = pd.read_parquet(parquet_path)
-    df['timestamp'] = pd.to_datetime(df['timestamp'])
-    df.set_index('timestamp', inplace=True)
+from src.libraries.indicators.swingmacd.swingmacd_sovereign_v2 import SwingMACD_Sovereign_V2, SwingPoint
 
-    # --- INDICATORS SETUP ---
-    # 1. Titan Indicators
-    df['ema_fast'] = ta.ema(df['close'], length=16)
-    df['ema_slow'] = ta.ema(df['close'], length=33)
-    df['rsi'] = ta.rsi(df['close'], length=14)
-    # Heiken Ashi
-    df_ha = df.copy()
-    df_ha['ha_close'] = (df_ha['open'] + df_ha['high'] + df_ha['low'] + df_ha['close']) / 4
-    df_ha['ha_open'] = (df_ha['open'].shift(1) + df_ha['close'].shift(1)) / 2
-    df['ha_green'] = df_ha['ha_close'] > df_ha['ha_open']
-    df['ha_red'] = df_ha['ha_close'] < df_ha['ha_open']
-    
-    # 2. WhaleHunter Indicators (Volume & Bias)
-    df['vol_ma'] = ta.sma(df['volume'], length=20)
-    df['vol_breakout'] = df['volume'] > (df['vol_ma'] * 1.5) # Using 1.5x filter
-    
-    target_time = pd.Timestamp(target_time_str)
-    start_window = target_time - pd.Timedelta(minutes=30)
-    end_window = target_time + pd.Timedelta(minutes=30)
-    
-    subset = df.loc[start_window:end_window].copy()
-    
-    print("="*80)
-    print(f"🕵️  STRATEGY AUTOPSY REPORT: Why did they miss 16:00?")
-    print("="*80)
-    
-    print(f"\n1. SOVEREIGN TITAN (Optimized)")
-    print(f"{'Time':<10} | {'Price':<8} | {'Cross?':<8} | {'RSI':<5} | {'HA':<6} | {'Trigger?'}")
-    print("-" * 60)
-    for t, row in subset.iterrows():
-        if t.minute % 5 != 0: continue
-        dc = "✅" if row['ema_fast'] < row['ema_slow'] else "❌"
-        rsi_ok = "✅" if row['rsi'] > 29 else "⛔"
-        ha = "🟥" if row['ha_red'] else "🟩"
-        trigger = "❌"
-        # Old Logic: Cross + RSI + HA
-        if row['ema_fast'] < row['ema_slow'] and row['rsi'] > 29 and row['ha_red']:
-            trigger = "🔥"
-        print(f"{t.strftime('%H:%M'):<10} | {row['close']:<8.0f} | {dc:<8} | {row['rsi']:<5.1f} {rsi_ok} | {ha:<6} | {trigger}")
+# --- CONFIG ---
+DATA_FILE = "data/flashback_data_15m.csv"
 
-    print(f"\n2. WHALE HUNTER (Volume Only)")
-    print(f"{'Time':<10} | {'Vol':<8} | {'AvgVol':<8} | {'Spike?':<8} | {'Trigger?'}")
-    print("-" * 60)
-    for t, row in subset.iterrows():
-        if t.minute % 5 != 0: continue
-        spike = "✅" if row['vol_breakout'] else "❌"
-        # Logic: Vol Spike
-        trigger = "🔥" if row['vol_breakout'] else "❌"
-        print(f"{t.strftime('%H:%M'):<10} | {row['volume']:<8.0f} | {row['vol_ma']:<8.0f} | {spike:<8} | {trigger}")
+def load_data(limit_ts=None):
+    print(f"📂 Loading data from {DATA_FILE}...")
+    try:
+        df = pd.read_csv(DATA_FILE)
+        df['timestamp'] = pd.to_datetime(df['timestamp'])
+        df.set_index('timestamp', inplace=True)
+        
+        if limit_ts:
+            limit = pd.to_datetime(limit_ts)
+            df = df[df.index <= limit]
+            
+        return df
+    except FileNotFoundError:
+        print(colored("❌ CRITICAL: Data file not found!", "red"))
+        return None
 
-    print("\n🧐 DIAGNOSIS:")
-    print("   - TITAN missed because EMA Cross (Death Cross) LAGS behind the drop.")
-    print("   - WHALE HUNTER likely saw volume spikes, but was blocked by Court/Cooldown or Bias?")
+def analyze_v9_metrics(df):
+    """
+    Simulates the V9 logic on the provided dataframe slice.
+    """
+    print("🧠 Engaging Sovereign V9 Engine...")
     
+    # 1. SwingMACD Analysis
+    sm = SwingMACD_Sovereign_V2(debug=False)
+    results = sm.calculate(df, output_format='dataclass', include_waves=True)
+    swings = results.get('swings', [])
+    context = results.get('market_context')
+    
+    last_price = df['close'].iloc[-1]
+    
+    # 2. Volume Analysis
+    vol_ma = df['volume'].rolling(20).mean().iloc[-1]
+    last_vol = df['volume'].iloc[-1]
+    is_vol_climax = last_vol > (vol_ma * 2.0)
+    
+    # 3. Mother Range Logic (Reconstruction)
+    # We look back for the last major wave event
+    mother_range = None
+    # Ideally, we'd scan the whole history, but for autopsy we look at the immediate structure
+    # This is a simplified reconstruction for diagnostics
+    
+    return {
+        "price": last_price,
+        "volume": last_vol,
+        "vol_ma": vol_ma,
+        "is_vol_climax": is_vol_climax,
+        "intent": context.market_intent,
+        "trend": context.trend,
+        "confidence": context.confidence,
+        "swings_count": len(swings)
+    }
+
+def print_report(ts, metrics):
+    print("\n" + "="*60)
+    print(colored(f"💀 AUTOPSY REPORT: {ts}", "white", attrs=['bold', 'reverse']))
+    print("="*60)
+    
+    print(f"\n🔹 Market Context:")
+    print(f"   Price:        {metrics['price']:.2f}")
+    print(f"   Trend:        {colored(metrics['trend'], 'green' if metrics['trend'] == 'BULLISH' else 'red')}")
+    print(f"   Wave Intent:  {colored(metrics['intent'], 'yellow')}")
+    print(f"   Confidence:   {metrics['confidence']*100:.1f}%")
+
+    print(f"\n🔹 V9 Pillars Check:")
+    
+    # Volume
+    vol_status = "✅ STRONG" if metrics['is_vol_climax'] else "❌ WEAK"
+    vol_color = "green" if metrics['is_vol_climax'] else "red"
+    print(f"   1. Volume ({metrics['volume']:.0f}):   {colored(vol_status, vol_color)} (Avg: {metrics['vol_ma']:.0f})")
+    
+    # Structure (Simplified)
+    print(f"   2. Structure:     {metrics['swings_count']} Swings Detected")
+    
+    print("\n" + "="*60)
+    print(colored("💡 DIAGNOSIS:", "cyan"))
+    
+    if not metrics['is_vol_climax']:
+        print("   - FAILED: Volume is too low for a V9 breakout.")
+    
+    if "Wave 5" in metrics['intent']:
+        print("   - WARNING: Wave 5 detected. Expect Reversal or Range.")
+        
+    print("="*60 + "\n")
+
 if __name__ == "__main__":
-    inspect_all_strategies()
+    parser = argparse.ArgumentParser(description='Sovereign V9 Autopsy')
+    parser.add_argument('timestamp', nargs='+', type=str, help='Target Timestamp (YYYY-MM-DD HH:MM:SS)')
+    args = parser.parse_args()
+    
+    # Handle timestamp with spaces
+    ts_str = " ".join(args.timestamp)
+    
+    df = load_data(ts_str)
+    if df is not None and not df.empty:
+        metrics = analyze_v9_metrics(df)
+        print_report(ts_str, metrics)
+    else:
+        print("❌ No data available for this timestamp.")
