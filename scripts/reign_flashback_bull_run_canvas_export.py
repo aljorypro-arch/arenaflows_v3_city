@@ -732,7 +732,7 @@ async def generate_bull_run_canvas():
                 zLevel: 999
             });
             
-            // 🟦 INJECT RANGE BOXES (Mother Range Areas)
+            // 🟦 INJECT RANGE BOXES (Mother Range Areas) - Sovereign Final Fix
             if (window.SOVEREIGN_RANGE_BOXES) {
                 window.SOVEREIGN_RANGE_BOXES.forEach((box, index) => {
                     chart.createOverlay({
@@ -741,17 +741,22 @@ async def generate_bull_run_canvas():
                         groupId: 'sovereign_mother_ranges',
                         extendData: 'Mother Range Area',
                         visible: true,
-                        zLevel: -10, // Force behind candles
+                        zLevel: 10, // Bring forward slightly
                         points: [
                             { timestamp: box.start_ts, value: box.high },
                             { timestamp: box.end_ts, value: box.low }
                         ],
                         styles: { 
                             rect: { 
-                                fillColor: box.color || 'rgba(197, 160, 89, 0.25)', 
-                                strokeColor: 'rgba(197, 160, 89, 0.6)', 
-                                strokeWidth: 1 
-                            } 
+                                fillColor: box.color || 'rgba(197, 160, 89, 0.35)', // Slightly more opaque
+                                strokeColor: 'rgba(197, 160, 89, 0.8)', 
+                                strokeWidth: 1.5 
+                            },
+                            text: {
+                                color: '#c5a059',
+                                family: 'Outfit',
+                                size: 12
+                            }
                         }
                     });
                 });
@@ -905,42 +910,39 @@ async def generate_bull_run_canvas():
                 html_standalone[end_idx + len("}, 3000);"):]
             print("✅ Changed delayed injection to immediate injection")
     
-    # 🩹 FIX: Inject Time Format for X-Axis (Advanced User Solution)
+    # 🩹 FIX: Inject Time Format & Styles (v10-beta1 solution)
     chart_init_line = "const chart = klinecharts.init('chart-container');"
     chart_style_fix = """
-            const chart = klinecharts.init('chart-container');
-            
-            // 🕒 ADVANCED TIME FORMAT FIX (v10-beta1 solution)
-            chart.setStyles({
-                xAxis: {
-                    tickText: { family: 'Outfit', size: 10, color: '#7d8590' },
-                    dateTimeFormat: {
-                        long: 'YYYY-MM-DD HH:mm', 
-                        short: 'HH:mm', 
-                        format: (timestamp, format) => {
-                            const date = new Date(timestamp);
-                            const hours = date.getHours().toString().padStart(2, '0');
-                            const minutes = date.getMinutes().toString().padStart(2, '0');
-                            const day = date.getDate().toString().padStart(2, '0');
-                            const month = (date.getMonth() + 1).toString().padStart(2, '0');
-                            
-                            if (format === 'short') {
-                                return `${hours}:${minutes}`;
-                            }
+            // 🕒 ADVANCED TIME FORMAT & STYLE FIX (Confirmed v10-beta1 API)
+            const chart = klinecharts.init('chart-container', {
+                formatter: {
+                    formatDate: (params) => {
+                        const { timestamp, type } = params;
+                        const date = new Date(timestamp);
+                        const hours = date.getHours().toString().padStart(2, '0');
+                        const minutes = date.getMinutes().toString().padStart(2, '0');
+                        const day = date.getDate().toString().padStart(2, '0');
+                        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                        const year = date.getFullYear();
+                        
+                        // For X-Axis Tick Labels
+                        if (type === 'xAxis') {
                             return `${day}/${month} ${hours}:${minutes}`;
                         }
+                        // For Crosshair Tooltip
+                        return `${year}-${month}-${day} ${hours}:${minutes}`;
                     }
+                }
+            });
+            
+            chart.setStyles({
+                xAxis: {
+                    tickText: { family: 'Outfit', size: 10, color: '#7d8590' }
                 },
                 crosshair: {
                     horizontal: { text: { family: 'Outfit', weight: 'bold' } },
                     vertical: {
-                        text: { 
-                            family: 'Outfit', weight: 'bold',
-                            formatter: (data) => {
-                                const date = new Date(data.timestamp);
-                                return `${date.getDate()}/${date.getMonth()+1} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-                            }
-                        }
+                        text: { family: 'Outfit', weight: 'bold' }
                     }
                 },
                 grid: {
@@ -951,7 +953,7 @@ async def generate_bull_run_canvas():
     """
     if chart_init_line in html_standalone:
         html_standalone = html_standalone.replace(chart_init_line, chart_style_fix)
-        print("✅ Injected ADVANCED X-Axis Time Format Fix")
+        print("✅ Injected ADVANCED X-Axis Time Format Fix (v10 API)")
     
     # 11. SAVE STANDALONE HTML
     reports_dir = os.path.join(project_root, "reports", "flashback")

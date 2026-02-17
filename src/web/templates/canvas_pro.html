@@ -633,6 +633,7 @@
 
                 // 🗓️ SOVEREIGN TIME FORMAT OVERRIDE
                 // Force KLineCharts to show full date+time
+                /* [Conflict Fix] Commenting out old styles to let the injector take control
                 chart.setStyles({
                     xAxis: {
                         tickText: {
@@ -641,7 +642,6 @@
                             color: '#7d8590'
                         }
                     },
-                    // Custom formatting for the crosshair tooltip
                     crosshair: {
                         horizontal: {
                             text: { family: 'Outfit', weight: 'bold' }
@@ -651,6 +651,7 @@
                         }
                     }
                 });
+                */
 
                 // [REMOVED] setCustomConfig/setCustomApi causing crash in V10-beta.
                 // Reverting to default formatter + Styles.
