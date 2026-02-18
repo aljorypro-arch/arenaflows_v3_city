@@ -37,8 +37,7 @@ from src.simulator.exchange import SovereignExchange
 from src.execution.gate import SovereignGate
 from src.court2.data_warehouse import warehouse
 from src.strategies.active.Judge_TheTrueValue import Judge_TheTrueValue
-from src.strategies.active.Judge_Sovereign_V3_Fighter import Strategy_Judge_Sovereign_V3_Fighter
-from src.libraries.indicators.swingmacd.swingmacd_sovereign_v3 import SwingMACD_Sovereign_V3
+from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import SwingMACD_Sovereign_V4
 from src.intelligence.cognition.archivist import CognitionArchivist
 from src.libraries.indicators.uranus.uranus_v2 import UranusLibrary, MarketStructureEvent
 
@@ -108,8 +107,8 @@ async def generate_bull_run_canvas():
     karma = KarmaLedger(storage_path=karma_path)
     
     # 2. Judges Selection
-    # نحن نستخدم القاضي V3 Fighter (Al-Wetra Powered) لهذا الباك تست
-    from src.strategies.active.Judge_Sovereign_V3_Fighter import Strategy_Judge_Sovereign_V3_Fighter
+    # نحن نستخدم القاضي V4 Supreme لهذا الباك تست
+    from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
 
     # from src.strategies.active.Judge_Occurrence_V2 import Strategy_Judge_Occurrence_V2
     # from src.strategies.active.Judge_Occurrence_V3_Adaptive import Strategy_Judge_Occurrence_V3_Adaptive
@@ -129,7 +128,7 @@ async def generate_bull_run_canvas():
     # However, Strategy_Judge_Occurrence is an ACTIVE STRATEGY (V8).
     # V3 Fighter uses Sovereign V3 Engine (Al-Wetra)
     
-    judge_agent = Strategy_Judge_Sovereign_V3_Fighter("Judge_Sovereign_V3", bus)
+    judge_agent = Strategy_Judge_Sovereign_V4_Supreme("Judge_Sovereign_V4_Supreme", bus)
     await judge_agent.setup()
     judge_agent.weight = 100.0
     judges = [judge_agent]
@@ -457,9 +456,13 @@ async def generate_bull_run_canvas():
                     trade_events.append({"timestamp": ts_ms, "action": "EXIT", "price": price, "size": v2_pos.get('amount', 0.0), "guardian": True, "reason": exit_reason})
                     return
 
-            if direction in ["BUY", "SELL"] and confidence >= 0.01:
-                # 🛡️ POSITION GUARD: Prevent opening multiple positions in the same direction
+            if direction in ["BUY", "SELL", "EXIT"] and confidence >= 0.01:
+                # 🛡️ POSITION GUARD: Prevent opening multiple positions in the same direction or exiting if NONE
                 current_side = v2_pos.get('side', 'NONE')
+                
+                if direction == "EXIT" and current_side == "NONE":
+                    return
+                
                 if (direction == "BUY" and current_side == "LONG") or \
                    (direction == "SELL" and current_side == "SHORT"):
                     return
@@ -473,11 +476,12 @@ async def generate_bull_run_canvas():
 
                 # Direct synchronous execution to avoid Race Conditions (Prevents Liquidation Loop)
                 # FIX: Capture the order result and process event synchronously for Determinism
+                order_side = "LONG" if direction == "BUY" else ("SHORT" if direction == "SELL" else "EXIT")
                 order_result = await simulator.create_order(
                     symbol=symbol,
-                    side="LONG" if direction == "BUY" else "SHORT",
+                    side=order_side,
                     type="MARKET",
-                    amount=qty
+                    amount=qty if direction != "EXIT" else v2_pos.get('amount', 0.0)
                 )
                 
                 if order_result and "order_id" in order_result:
@@ -590,8 +594,8 @@ async def generate_bull_run_canvas():
     print(f"📝 Trade Ledger saved to: {ledger_path}")
     
     # 7.5 CALCULATE SOVEREIGN WAVES for export
-    print("🧬 Calculating Sovereign Waves (V3 Al-Wetra) for export...")
-    engine = SwingMACD_Sovereign_V3()
+    print("🧬 Calculating Sovereign Waves (V4 Supreme Engine) for export...")
+    engine = SwingMACD_Sovereign_V4()
     results = engine.calculate(chart_df, include_waves=True, output_format='dataclass')
     
     def add_truth_layer(swings_df: pd.DataFrame):
@@ -611,13 +615,23 @@ async def generate_bull_run_canvas():
 
     # Extract Swings for Truth Layer Analysis
     sw_list = []
-    for r in results['candles']:
-        if r.get('swing_type'):
+    # V2/V3 Compatibility: Check for 'swings' list of objects first
+    if results.get('swings'):
+        for s in results['swings']:
             sw_list.append({
-                "timestamp": r.get('timestamp'),
-                "price": float(r.get('price_at_swing')),
-                "type": "HIGH" if r.get('swing_type') == "High Swing" else "LOW"
+                "timestamp": s.timestamp if hasattr(s, 'timestamp') else s.get('timestamp'),
+                "price": float(s.price if hasattr(s, 'price') else s.get('price')),
+                "type": "HIGH" if (getattr(s, 'type', None) or s.get('type')) == "HIGH" else "LOW"
             })
+    else:
+        # Fallback to candle scanning (V3 style)
+        for r in results.get('candles', []):
+            if r.get('swing_type'):
+                sw_list.append({
+                    "timestamp": r.get('timestamp'),
+                    "price": float(r.get('price_at_swing')),
+                    "type": "HIGH" if r.get('swing_type') == "High Swing" else "LOW"
+                })
     
     print(f"📊 Extracted {len(sw_list)} swings for overlay.")
     if len(sw_list) > 0:
@@ -710,56 +724,66 @@ async def generate_bull_run_canvas():
                         sw_item["color"] = "#00ffff" # Cyan for Expansion
 
             swings_data.append(sw_item)
-            
-    # 🏛️ MOTHER RANGE VISUALIZATION
-    range_boxes = []
-    current_box = None
-    
-    for entry in judgment_history:
-        m_range = entry.get("mother_range")
-        if m_range and not current_box:
-            # Start a new range box
-            try:
-                # 🩹 FIX: Use absolute index from full 'data_df' to get the correct historical timestamp
-                anchor_ts = data_df.index[m_range['anchor_index']]
-                actual_start_ts = int(anchor_ts.value // 10**6)
-                
-                # Safety: if for some reason index is ahead of current time, cap it
-                if actual_start_ts > entry["timestamp"]:
-                    actual_start_ts = entry["timestamp"]
-            except Exception as e:
-                print(f"⚠️ [V9] Failed to resolve anchor index: {e}")
-                actual_start_ts = entry["timestamp"]
 
-            current_box = {
-                "start_ts": actual_start_ts,
-                "high": m_range['high'],
-                "low": m_range['low'],
-                "color": "rgba(197, 160, 89, 0.25)" # Sovereign Gold (More Solid)
-            }
-            
-        elif not m_range and current_box:
-            # Range ended (Breakout or Peak)
-            current_box["end_ts"] = entry["timestamp"]
-            range_boxes.append(current_box)
-            current_box = None
-            
-        # 🚀 LABEL: break_Rung
-        if entry.get("internal_classification") == "MOTHER_RANGE_BREAKOUT":
+    # 🗂️ MARKET STATE VISUALIZATION (V4 Engine States)
+    last_v4_state = None
+    for r in results.get('candles', []):
+        curr_v4_state = r.get('market_state_name')
+        if curr_v4_state and curr_v4_state != last_v4_state:
+            ts_obj = pd.to_datetime(r['timestamp'])
+            ms_ts = int(ts_obj.value // 10**6)
             swings_data.append({
-                "timestamp": entry["timestamp"],
-                "price": entry["price"],
-                "type": "BREAKOUT",
-                "label": "break_Rung",
-                "color": "#ff3131"
+                "timestamp": ms_ts,
+                "price": float(r['high'] * 1.005),
+                "type": "STATE",
+                "label": f"🏛️ {curr_v4_state}",
+                "color": "#ffea00" # GOLD
             })
+            last_v4_state = curr_v4_state
             
-    # If range is still active at the end, extend it
-    if current_box:
-        current_box["end_ts"] = candle_data[-1]["timestamp"] + (50 * 15 * 60 * 1000) # +50 candles
-        range_boxes.append(current_box)
-    sim_start_ms = int(start_ts.value // 10**6)
-    sim_start_price = chart_df.loc[start_ts, 'low'] * 0.9998
+    # 🏛️ MOTHER RANGE VISUALIZATION (From V4 Engine States)
+    range_boxes = []
+    active_range_start = None
+    
+    # Scan candles for RANGE states
+    candles = results.get('candles', [])
+    for i, r in enumerate(candles):
+        curr_v4_state = r.get('market_state_name', '')
+        if "RANGE" in curr_v4_state:
+            if active_range_start is None:
+                active_range_start = i
+        else:
+            if active_range_start is not None:
+                # Range ended
+                # Range ended
+                r_start_ts = int(pd.to_datetime(candles[active_range_start]['timestamp']).value // 10**6)
+                r_end_ts = int(pd.to_datetime(candles[i-1]['timestamp']).value // 10**6)
+                
+                # Get max/min in this range from the data
+                sub_df = chart_df.iloc[active_range_start:i]
+                range_boxes.append({
+                    "start_ts": r_start_ts,
+                    "end_ts": r_end_ts,
+                    "high": float(sub_df['high'].max()),
+                    "low": float(sub_df['low'].min()),
+                    "color": "rgba(255, 255, 255, 0.1)" # Semi-transparent white
+                })
+                active_range_start = None
+
+    # Handle active range at end
+    if active_range_start is not None:
+        r_start_ts = int(pd.to_datetime(candles[active_range_start]['timestamp']).value // 10**6)
+        r_end_ts = int(pd.to_datetime(candles[-1]['timestamp']).value // 10**6)
+        sub_df = chart_df.iloc[active_range_start:]
+        range_boxes.append({
+            "start_ts": r_start_ts,
+            "end_ts": r_end_ts,
+            "high": float(sub_df['high'].max()),
+            "low": float(sub_df['low'].min()),
+            "color": "rgba(255, 255, 255, 0.1)"
+        })
+    sim_start_ms = int(pd.to_datetime(start_ts).value // 10**6)
+    sim_start_price = float(chart_df.loc[start_ts, 'low']) * 0.9998
     swings_data.append({
         "timestamp": sim_start_ms,
         "price": sim_start_price,
@@ -767,6 +791,20 @@ async def generate_bull_run_canvas():
         "label": "🚀 SIM START",
         "color": "#007bff" # Blue like the user requested
     })
+    
+    # 🛡️ 50% BARRIER VIOLATION MARKERS
+    for r in results.get('candles', []):
+        alert = r.get('sovereign_alert')
+        if isinstance(alert, str) and "50% BARRIER VIOLATED" in alert:
+            ts_obj = pd.to_datetime(r['timestamp'])
+            ms_ts = int(ts_obj.value // 10**6)
+            swings_data.append({
+                "timestamp": ms_ts,
+                "price": float(r['low'] * 0.995),
+                "type": "VIOLATION",
+                "label": "⚠️ 50% BARRIER",
+                "color": "#ff3131"
+            })
 
     # Add special labels for Shallow Corrections (P1-P4)
     if results.get('waves'):
@@ -836,7 +874,14 @@ async def generate_bull_run_canvas():
     template_path = os.path.join(os.path.dirname(__file__), "..", "src", "web", "templates", "canvas_pro.html")
     with open(template_path, 'r', encoding='utf-8') as f:
         html_template = f.read()
-    
+       # Calculate final state for report metrics
+    # results = sovereign.calculate(df, output_format='dataclass', include_waves=True) # This line is already present earlier in the function
+    final_state = "UNDEFINED"
+    if results.get('market_context'):
+        ctx = results['market_context']
+        # V2 compatibility: state might be missing
+        final_state = getattr(ctx, 'state', ctx.market_intent if hasattr(ctx, 'market_intent') else 'V2_ANALYSIS')
+
     # 9. CREATE STANDALONE DATAFEED
     standalone_datafeed = """
         // 🔒 STANDALONE DATA - INJECTED BY SOVEREIGN EXPORT ENGINE
@@ -851,7 +896,8 @@ async def generate_bull_run_canvas():
         window.updateHUD = function() {
             const m = SOVEREIGN_METRICS;
             document.getElementById('hud-balance').innerText = '$' + m.final_balance.toLocaleString();
-            document.getElementById('hud-price').innerText = 'SOVEREIGN V9: MOTHER RANGE PROTOCOL';
+            document.getElementById('hud-price').innerText = 'MARKET PULSE: ' + (m.market_state || 'UNDEFINED');
+            document.getElementById('hud-price').style.color = '#ffea00'; // Gold for state
             document.getElementById('hud-status').innerText = 'PnL: ' + (m.pnl >= 0 ? '+' : '') + '$' + m.pnl.toFixed(2) + ' (' + m.pnl_pct.toFixed(2) + '%)';
             document.getElementById('hud-status').style.color = m.pnl >= 0 ? '#39ff14' : '#ff3131';
         };
@@ -1054,9 +1100,9 @@ async def generate_bull_run_canvas():
         "pnl": pnl,
         "pnl_pct": pnl_pct,
         "mdd": mdd,
+        "market_state": final_state,
         "trades_count": len(trade_events)
-    }))
-    
+    }))    
     # 10. INJECT DATA INTO TEMPLATE
     # Simply inject the standalone script at the beginning of the script tag
     html_standalone = html_template.replace("<script>", f"<script>\n{standalone_datafeed}\n")
@@ -1064,7 +1110,8 @@ async def generate_bull_run_canvas():
     # Update title with Sovereign State
     final_state = "UNDEFINED"
     if results.get('market_context'):
-        final_state = results['market_context'].state
+        ctx = results['market_context']
+        final_state = getattr(ctx, 'state', ctx.market_intent if hasattr(ctx, 'market_intent') else 'V2_ANALYSIS')
         
     html_standalone = html_standalone.replace(
         "Sovereign Canvas Pro | كانفاس السيادة المحترف",
@@ -1147,14 +1194,17 @@ async def generate_bull_run_canvas():
     
     # 11. SAVE STANDALONE HTML
     reports_dir = os.path.join(project_root, "reports", "flashback")
+    logs_dir = os.path.join(project_root, "logs")
     os.makedirs(reports_dir, exist_ok=True)
     ts = datetime.now().strftime('%Y%m%d_%H%M%S')
     output_path = os.path.join(reports_dir, f"bull_run_canvas_{ts}.html")
+    logs_path = os.path.join(logs_dir, "flashback_cognition.log")
     
     with open(output_path, 'w', encoding='utf-8') as f:
         f.write(html_standalone)
     
     print(f"\n📈 Standalone Canvas Ready: {os.path.abspath(output_path)}")
+    print(f"\n🧠 Flashback Cognition Log: {os.path.abspath(logs_path)}")
     print(f"💰 Final Metrics:")
     print(f"   Initial Balance: $5,000.00")
     print(f"   Final Equity: ${total_equity:.2f}")

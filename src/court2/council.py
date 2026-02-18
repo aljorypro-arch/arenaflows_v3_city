@@ -65,6 +65,7 @@ class CouncilSession:
                 decision: Decision = "WAIT"
                 if raw_dir in ["BUY", "LONG"]: decision = "BUY"
                 elif raw_dir in ["SELL", "SHORT"]: decision = "SELL"
+                elif raw_dir == "EXIT": decision = "EXIT"
                 
                 # Normalize Confidence: Force 0.0 to 1.0 range
                 conf_raw = float(verdict_data.get("confidence", 0.0))

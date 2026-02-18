@@ -4,7 +4,7 @@ import numpy as np
 from typing import Dict, Any, Optional, List
 from src.core.agent import BaseAgent
 from src.tools.debugger.debugger_core import get_debugger
-from src.libraries.indicators.swingmacd.swingmacd_sovereign_v3 import SwingMACD_Sovereign_V3, MarketContext
+from src.libraries.indicators.swingmacd.swingmacd_sovereign_v2 import SwingMACD_Sovereign_V2, MarketContext
 
 class Strategy_Judge_Sovereign_V3_Fighter(BaseAgent):
     """
@@ -17,7 +17,7 @@ class Strategy_Judge_Sovereign_V3_Fighter(BaseAgent):
     async def setup(self):
         self.vars = {}
         self.debugger = get_debugger()
-        self.sovereign = SwingMACD_Sovereign_V3(debug=False)
+        self.sovereign = SwingMACD_Sovereign_V2(debug=False)
         self.required_timeframes = ['15m']
         self.logger.info(f'[Sovereign_V3_Fighter] 🚀 تم إطلاق قاضي النطاق الديناميكي (V3).')
 
@@ -39,6 +39,18 @@ class Strategy_Judge_Sovereign_V3_Fighter(BaseAgent):
         
         if not context:
             return await self._format_verdict({"action": "HOLD", "reason": "Sovereign Analysis Failed", "is_sideways": True})
+
+        # 👑 COMPATIBILITY: V2 fallback for 'state'
+        m_state = getattr(context, 'state', 'UNDEFINED')
+        if m_state == "UNDEFINED":
+            # Map V2 patterns to V3 states
+            wave_p = getattr(context, 'wave', '').upper()
+            if "IMPULSE" in wave_p:
+                m_state = "ZIGZAG_BULL" if context.trend == "BULLISH" else "ZIGZAG_BEAR"
+            elif "CORRECTION" in wave_p:
+                m_state = "RANGE_CHOP"
+            else:
+                m_state = "ZIGZAG_BULL" if context.trend == "BULLISH" else "ZIGZAG_BEAR" # Aggressive default for V2
 
         # 📏 Dynamic Range Discovery (Manual Logic)
         range_info = self._get_dynamic_range(swings) # {high, low, center}
@@ -91,40 +103,37 @@ class Strategy_Judge_Sovereign_V3_Fighter(BaseAgent):
 
         # 2. 🛡️ RANGE / CHOP PROTECTION
         # If we are in specific Range states, we DO NOT enter unless it's a breakout
-        if "RANGE" in context.state or "CHOP" in context.state:
+        if "RANGE" in m_state or "CHOP" in m_state:
              # Exception: Breakout Logic (Price > Recent HH for Bull, < Recent LL for Bear)
              # For now, we HOLD and wait for the Structure to resolved to ZigZag
              return await self._format_verdict({
                  "action": "HOLD",
-                 "reason": f"🛡️ Sovereign Hold: Market requires clarity. State: {context.state}",
+                 "reason": f"🛡️ Sovereign Hold: Market requires clarity. State: {m_state}",
                  "is_sideways": True,
                  "confidence": 0.0
              })
 
         # 3. ⏳ CHRONO-FATIGUE (The Chord)
-        # If we see exhaustion in a trend, we prepare for reversal or exit
-        if context.chord_warning and current_side == "LONG":
-            # We don't exit purely on warning, but we tighten stops or take profit
-            # For now, let's just log it, or maybe exit if we are weak
-            pass 
-
+        # In V2, we might not have chord_warning, check attribute
+        has_chord = getattr(context, 'chord_warning', False)
+        
         # 3. 🚀 STRUCTURAL ENTRY (The Grand Secret)
         if current_side == "NONE":
             # Buy on Higher High with GOOD Efficiency (No Warning)
-            if context.state == "ZIGZAG_BULL" and not context.chord_warning:
-                 # Check for Volume
-                if has_vol_spike:
-                    return await self._format_verdict({
-                        "action": "BUY",
-                        "reason": f"Sovereign Entry: Clean HH + Volume (Wetra OK). Price: {current_price}",
-                        "confidence": 0.90
-                    })
-                elif confidence > 0.7:
+            if m_state == "ZIGZAG_BULL" and not has_chord:
+                  # Check for Volume
+                 if has_vol_spike:
                      return await self._format_verdict({
-                        "action": "BUY",
-                        "reason": f"Sovereign Entry: Structural Strength (Wetra OK). Price: {current_price}",
-                        "confidence": 0.80
-                    })
+                         "action": "BUY",
+                         "reason": f"Sovereign Entry: Clean HH + Volume. Price: {current_price}",
+                         "confidence": 0.90
+                     })
+                 elif confidence > 0.7:
+                      return await self._format_verdict({
+                         "action": "BUY",
+                         "reason": f"Sovereign Entry: Structural Strength. Price: {current_price}",
+                         "confidence": 0.80
+                     })
 
             # ⛔ PROTECTION: Range Discovery Phase
             if (intent == "Wave 5 Complete" or intent == "Wave C Complete") or is_in_range:
@@ -136,20 +145,20 @@ class Strategy_Judge_Sovereign_V3_Fighter(BaseAgent):
                     
                     # Check for Volume-Confirmed Breakout WITH STATE CONFLUENCE
                     if intent == "Wave C Complete" and current_price > range_info['high'] and has_vol_spike:
-                        if "BULL" in context.state or "POSSIBLE_BULL" in context.state:
+                        if "BULL" in m_state or "POSSIBLE_BULL" in m_state:
                              return await self._format_verdict({
-                                 "action": "BUY",
-                                 "reason": f"Sovereign Breakout BUY: Range broken + State {context.state} + Volume. Price: {current_price}",
-                                 "confidence": 0.90
-                             })
+                                  "action": "BUY",
+                                  "reason": f"Sovereign Breakout BUY: Range broken + State {m_state} + Volume. Price: {current_price}",
+                                  "confidence": 0.90
+                              })
                     
                     if intent == "Wave 5 Complete" and current_price < range_info['low'] and has_vol_spike:
-                         if "BEAR" in context.state or "POSSIBLE_BEAR" in context.state:
-                             return await self._format_verdict({
-                                 "action": "SELL",
-                                 "reason": f"Sovereign Breakout SELL: Range broken + State {context.state} + Volume. Price: {current_price}",
-                                 "confidence": 0.90
-                             })
+                          if "BEAR" in m_state or "POSSIBLE_BEAR" in m_state:
+                              return await self._format_verdict({
+                                  "action": "SELL",
+                                  "reason": f"Sovereign Breakout SELL: Range broken + State {m_state} + Volume. Price: {current_price}",
+                                  "confidence": 0.90
+                              })
                         
                 # No range established yet or breakout without volume? HOLD
                 reason = f"Holding: {intent}. Establishing Dynamic Range..."

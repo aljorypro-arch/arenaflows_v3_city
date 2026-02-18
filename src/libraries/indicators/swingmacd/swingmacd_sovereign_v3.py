@@ -251,17 +251,16 @@ class SwingMACD_Sovereign_V3:
         
         # A. TRENDING STATE (ZigZag)
         # Bull: L -> H -> HL -> HH (Standard Impulse)
-        # Or: HH -> HL -> HH (Continuation)
-        if (len(chain) >= 3 and chain[-3:] == ['HH', 'HL', 'HH']) or \
-           (len(chain) >= 4 and chain[-4:] == ['L', 'H', 'HL', 'HH']):
+        # We allow 'L'/'H' to acts as 'LL'/'HH' for starting sequences
+        norm_chain = [c.replace('L', 'LL').replace('H', 'HH') if len(c) == 1 else c for c in chain]
+
+        if (len(norm_chain) >= 3 and norm_chain[-3:] == ['HH', 'HL', 'HH']):
             state = "ZIGZAG_BULL"
             bias = "CONTINUATION_UP"
             confidence = 0.8
             
         # Bear: H -> L -> LH -> LL (Standard Impulse)
-        # Or: LL -> LH -> LL (Continuation)
-        elif (len(chain) >= 3 and chain[-3:] == ['LL', 'LH', 'LL']) or \
-             (len(chain) >= 4 and chain[-4:] == ['H', 'L', 'LH', 'LL']):
+        elif (len(norm_chain) >= 3 and norm_chain[-3:] == ['LL', 'LH', 'LL']):
             state = "ZIGZAG_BEAR"
             bias = "CONTINUATION_DOWN"
             confidence = 0.8
@@ -313,23 +312,15 @@ class SwingMACD_Sovereign_V3:
             confidence = 0.6
             sovereign_alert += " | ⚠️ COIL: Volatility Squeeze"
 
-        # Flat Range (Bullish context): HH -> HL -> HH (Equal/Lower) -> HL
-        # Often appears as HH -> HL -> LH (weak) -> HL
-        elif len(chain) >= 4 and chain[-4:] == ['HH', 'HL', 'LH', 'HL']: 
+        # Flat Range: HH -> LL -> LH -> HL (Alternating without expansion)
+        elif len(chain) >= 4 and chain[-4:] == ['HH', 'LL', 'LH', 'HL']:
             state = "RANGE_FLAT"
             bias = "NEUTRAL"
             confidence = 0.5
+            sovereign_alert += " | ⚠️ FLAT: Horizontal Channel"
             
-        # Standard Flat: H -> L -> H (Equal) -> L (Equal)
-        # Representation in structure might be H -> L -> LH -> HL if close? 
-        # For now, rely on LH/HL sequences
-        elif len(chain) >= 3 and chain[-3:] == ['HL', 'LH', 'HL']:
-             state = "RANGE_CHOP"
-             bias = "NEUTRAL"
-             confidence = 0.4
-             sovereign_alert += " | ⚠️ CHOP: No clear trend"
-
-        elif len(chain) >= 3 and chain[-3:] == ['LH', 'HL', 'LH']:
+        # Standard Flat / Chop: HL -> LH -> HL (Contracting peaks)
+        elif len(chain) >= 3 and chain[-3:] in [['HL', 'LH', 'HL'], ['LH', 'HL', 'LH']]:
              state = "RANGE_CHOP"
              bias = "NEUTRAL"
              confidence = 0.4
@@ -416,12 +407,12 @@ class SwingMACD_Sovereign_V3:
             if row.get('swing_high', False):
                 raw_swings.append({
                     'type': 'HIGH', 'index': df.index.get_loc(idx) if not isinstance(idx, int) else idx,
-                    'time': idx, 'price_at_swing': row['close'], 'hist_at_swing': row['histogram']
+                    'time': idx, 'price_at_swing': row['high'], 'hist_at_swing': row['histogram']
                 })
             elif row.get('swing_low', False):
                 raw_swings.append({
                     'type': 'LOW', 'index': df.index.get_loc(idx) if not isinstance(idx, int) else idx,
-                    'time': idx, 'price_at_swing': row['close'], 'hist_at_swing': row['histogram']
+                    'time': idx, 'price_at_swing': row['low'], 'hist_at_swing': row['histogram']
                 })
                 
         # 3. 👑 Structure Engine Execution
@@ -445,16 +436,18 @@ class SwingMACD_Sovereign_V3:
         df.loc[df['swing_low'], 'swing_type'] = 'Low Swing'
         
         # Populate price_at_swing for swings
-        df.loc[df['swing_high'], 'price_at_swing'] = df['close']
-        df.loc[df['swing_low'], 'price_at_swing'] = df['close']
+        df.loc[df['swing_high'], 'price_at_swing'] = df['high']
+        df.loc[df['swing_low'], 'price_at_swing'] = df['low']
         
         # 👑 Structure Label Injection (NEW)
         df['swing_structure'] = None
         for s in structured_swings:
-            # We must map back using the index or timestamp. V3 swings have 'index'.
-            # Ensure index is valid for df
-            if s.index in df.index:
-                df.at[s.index, 'swing_structure'] = s.structure
+            # Use timestamp to map back to DatetimeIndex
+            try:
+                df.at[s.timestamp, 'swing_structure'] = s.structure
+            except Exception:
+                # Fallback if timestamp not found (rare)
+                pass
         
         # Reset Index to preserve Timestamp in to_dict('records')
         df_export = df.reset_index().rename(columns={'index': 'timestamp', 'Date': 'timestamp'})

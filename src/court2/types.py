@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from typing import Literal, Dict
 
-Decision = Literal["BUY", "SELL", "WAIT"]
+Decision = Literal["BUY", "SELL", "WAIT", "EXIT"]
 Mode = Literal["NORMAL", "DEGRADED", "EMERGENCY"]
 
 @dataclass
