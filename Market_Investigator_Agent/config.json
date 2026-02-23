@@ -1,0 +1,5 @@
+{
+    "window_minutes": 5,
+    "trigger_percent": 1.2,
+    "timeframe_seconds": 10
+}

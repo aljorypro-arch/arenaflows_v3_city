@@ -44,29 +44,42 @@ class AIBridge:
             "Be objective, precise, and favor capital preservation over risky profits."
         )
         
-        # دمج السياق الفني إذا وجد
-        full_context = ""
-        if market_context:
-            full_context = f"Market Context: {json.dumps(market_context, indent=2)}\n"
-        
-        # 📜 فحص السابقة القضائية (Stare Decisis Check)
-        precedent = StareDecisis.consult(prompt, market_context)
-        if precedent:
-            self.logger.info(f"⚖️ تم تطبيق السابقة القضائية (تجنب استدعاء الذكاء الاصطناعي).")
-            # نحترم السابقة ونعيدها فوراً
-            return SimpleNamespace(
-                verdict=precedent.get("verdict", "WAIT"),
-                reasoning="[PRECEDENT] " + precedent.get("reasoning", "Historical Decision"),
-                evidence="[PRECEDENT] " + precedent.get("evidence", "Matching Historical Case")
-            )
-
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
+            # دمج السياق الفني إذا وجد
+            full_context = ""
+            if market_context:
+                try:
+                    if isinstance(market_context, dict):
+                        ctx_json = json.dumps(market_context, indent=2, ensure_ascii=False)
+                        full_context = f"Market Context: {ctx_json}\n"
+                    else:
+                        full_context = f"Market Context: {str(market_context)}\n"
+                except:
+                    full_context = f"Market Context: [Complex Data Object]\n"
+            
+            # 📜 فحص السابقة القضائية (Stare Decisis Check)
+            # التأكد من صحة المدخلات لتجنب أخطاء الدمج داخل StareDecisis
+            safe_prompt_in = str(prompt)
+            precedent = StareDecisis.consult(safe_prompt_in, market_context)
+            if precedent:
+                self.logger.info(f"⚖️ تم تطبيق السابقة القضائية (تجنب استدعاء الذكاء الاصطناعي).")
+                p_reason = str(precedent.get("reasoning", "Historical Decision"))
+                p_evidence = str(precedent.get("evidence", "Matching Historical Case"))
+                return SimpleNamespace(
+                    verdict=precedent.get("verdict", "WAIT"),
+                    reasoning=f"[PRECEDENT] {p_reason}",
+                    evidence=f"[PRECEDENT] {p_evidence}"
+                )
+
+            # بناء البرومبت النهائي باستخدام f-strings (حصن سيادي ضد الخطأ)
+            final_prompt = f"{str(system_prompt or '')}\n\n{str(full_context or '')}\nQuery: {str(prompt or '')}"
+
+            async with httpx.AsyncClient(timeout=60.0) as client:
                 response = await client.post(
                     f"{self.base_url}/api/generate",
                     json={
                         "model": self.model,
-                        "prompt": f"{system_prompt}\n\n{full_context}\nQuery: {prompt}",
+                        "prompt": final_prompt,
                         "stream": False,
                         "format": "json"
                     }
@@ -116,7 +129,7 @@ class AIBridge:
                 evidence="Timeout Error"
             )
         except Exception as e:
-            self.logger.error(f"❌ فشل الاتصال بالعقل السيادي: {type(e).__name__}: {e}")
+            self.logger.error(f"❌ فشل الاتصال بالعقل السيادي: {str(type(e).__name__)}: {str(e)}")
             return SimpleNamespace(
                 verdict="WAIT",
                 reasoning=f"Sovereign Bridge Failure: {str(e)}",

@@ -1,0 +1,26 @@
+{
+  "trigger_event": {
+    "type": "TEST_TRIGGER",
+    "direction": "UP",
+    "change_percent": 1.5,
+    "start_price": 50000,
+    "current_price": 50750,
+    "detected_at": "2026-02-23T04:30:00Z"
+  },
+  "market_context": {
+    "current_price": 65165.53,
+    "volume_24h": 835915255.4113848,
+    "change_24h": -4.328
+  },
+  "funding_data": {
+    "lastFundingRate": "0.00003451",
+    "nextFundingTime": 1771833600000,
+    "markPrice": "65124.30000000"
+  },
+  "news_snapshot": {
+    "source": "CryptoNews_Stream",
+    "captured_at": "2026-02-23T01:29:24.304419",
+    "status": "Monitoring Active"
+  },
+  "collection_time": "2026-02-23T01:29:24.304432"
+}

@@ -27,6 +27,8 @@ class CognitionArchivist:
         if not self.is_running: return
         
         payload = event.payload
+        self.logger.info(f"DEBUG: [Archivist] Received verdict for {payload.get('symbol')} - Votes: {len(payload.get('votes', []))}")
+        # print(f"DEBUG: Archivist received verdict for {payload.get('symbol')} - Votes count: {len(payload.get('votes', []))}")
         
         # [NEW] Determine Timestamp Priority
         market_ts = payload.get("market_timestamp")

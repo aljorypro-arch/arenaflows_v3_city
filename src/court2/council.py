@@ -17,6 +17,7 @@ class CouncilSession:
         self.recorder = recorder
         self.last_mandate = None
         self.last_votes = []
+        self.logger = logger
         
         # Event-Driven Support
         self.trigger_reason = None  # من TriggerQueue
@@ -28,6 +29,8 @@ class CouncilSession:
         """
         judge_id = getattr(judge, "name", "Unknown")
         judge_weight = getattr(judge, "weight", 1.0)
+        self.logger.info(f"DEBUG: Consulting Judge {judge_id}...")
+    
 
         if self.karma:
             try:
@@ -103,7 +106,9 @@ class CouncilSession:
 
         votes = []
         try:
+            # self.logger.info(f"DEBUG: Starting Round 1 with {len(self.judges)} judges...")
             votes = await self._round1(market, market_snapshot)
+            self.logger.info(f"DEBUG: Got {len(votes)} votes.")
             valid_votes = [v for v in votes if v.weight > 0]
             decision, conf, sc = decide(valid_votes)
         except asyncio.TimeoutError:
@@ -183,6 +188,7 @@ class CouncilSession:
             market_ts = str(last_idx) # Convert to string safely
         
         if self.bus:
+            # self.logger.info(f"DEBUG: Publishing court.verdict with {len(votes)} votes...")
             await self.bus.publish("court.verdict", {
                 "symbol": symbol,
                 "market_timestamp": market_ts,      # <--- NEW FIELD

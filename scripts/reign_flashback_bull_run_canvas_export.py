@@ -37,6 +37,7 @@ from src.simulator.exchange import SovereignExchange
 from src.execution.gate import SovereignGate
 from src.court2.data_warehouse import warehouse
 from src.strategies.active.Judge_TheTrueValue import Judge_TheTrueValue
+from src.strategies.active.Judge_Investigator import Judge_Investigator
 from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import SwingMACD_Sovereign_V4
 from src.intelligence.cognition.archivist import CognitionArchivist
 from src.libraries.indicators.uranus.uranus_v2 import UranusLibrary, MarketStructureEvent
@@ -73,6 +74,7 @@ def zero_state_reset(project_root):
         os.path.join(project_root, "logs", "reign_flashback_bull_run_canvas_export.log"),
         os.path.join(project_root, "logs", "flashback_cognition.log"),
         os.path.join(project_root, "logs", "flashback_trades.log"),
+        os.path.join(project_root, "logs", "flashback_swingmacd.log"),
         os.path.join(project_root, "logs", "court.log")
     ]
     for l in logs_to_clear:
@@ -128,9 +130,13 @@ async def generate_bull_run_canvas():
     # However, Strategy_Judge_Occurrence is an ACTIVE STRATEGY (V8).
     # V3 Fighter uses Sovereign V3 Engine (Al-Wetra)
     
+    from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
+    
+    # 🏛️ The Primary Judge (Technical Excellence)
     judge_agent = Strategy_Judge_Sovereign_V4_Supreme("Judge_Sovereign_V4_Supreme", bus)
     await judge_agent.setup()
     judge_agent.weight = 100.0
+    
     judges = [judge_agent]
     
     # Council & Infrastructure
@@ -260,6 +266,10 @@ async def generate_bull_run_canvas():
                 })
                 print(f"📝 Trade Recorded: {p.get('side')} {p.get('amount', 0.0)} @ {p.get('price', 0.0)} (TS: {ts_ms})")
 
+    # --- 🏗️ INDICATOR LOGGING LAYER ---
+    indicator_log_path = os.path.join(log_dir, "flashback_swingmacd.log")
+    indicator_engine = SwingMACD_Sovereign_V4() # Dedicated engine for per-candle tracking
+
     async def sovereign_trigger(payload):
         nonlocal backtest_now_ms, case_id_counter
         ts_raw = payload.get("timestamp") or payload.get("time")
@@ -361,16 +371,41 @@ async def generate_bull_run_canvas():
         current_side = v2_pos.get('side', 'NONE')
 
         from src.core.bus import ArenaEvent
+        # 🏛️ Standard Protocol: Attach DF to payload for Judges (Investigator)
+        payload["df"] = df_uranus.iloc[:current_idx]
         event = ArenaEvent(priority=1, topic="market.ohlcv", payload=payload, sender="Chronos_Bull")
         
         # Activate SL/TP
         await simulator.on_ohlcv_update(event)
         
-        # Update all judges
+        # Update all judges (This will sync DF to Judge_Investigator if it supports on_market_ohlcv_sync)
         for j in judges:
             if hasattr(j, 'on_market_ohlcv_sync'):
                 await j.on_market_ohlcv_sync(event)
 
+        # 📊 RECORD INDICATOR STATE (Per Candle)
+        ind_results = indicator_engine.calculate(df_uranus.iloc[:current_idx], output_format='dataclass')
+        if ind_results.get('market_context'):
+            ctx = ind_results['market_context']
+            ind_payload = {
+                "timestamp": ts_ms,
+                "price": price,
+                "trend": ctx.trend,
+                "state": ctx.state,
+                "bias": ctx.bias,
+                "confidence": ctx.confidence,
+                "structure_strength": ctx.structure_strength,
+                "fatigue_index": ctx.fatigue_index,
+                "efficiency": ctx.efficiency_score,
+                "retracement_ratio": ctx.retracement_ratio,
+                "chord_warning": ctx.chord_warning,
+                "is_50_safe": ind_results.get('is_50_barrier_safe', True),
+                "sovereign_alert": ctx.sovereign_alert
+            }
+            with open(indicator_log_path, 'a', encoding='utf-8') as f_ind:
+                f_ind.write(json.dumps(ind_payload) + "\n")
+
+        # 🏛️ Convene Council (Clean call)
         await council.convene({symbol: price}, position=v2_pos)
         
         # 📈 Record Equity for MDD
@@ -383,33 +418,43 @@ async def generate_bull_run_canvas():
             from src.court2.mizan import decide
             direction, confidence, sc = decide(council.last_votes)
             
-            # Update simulator price so Market Orders work
-            simulator.current_prices[symbol] = price
-            
-            # 🛡️ Track Mother Range for Visualization
-            v9_vars = getattr(judge_agent, 'vars', {})
-            m_range = v9_vars.get("mother_range")
-            current_intent = v9_vars.get("last_wave_event", "SCANNING")
-            internal_class = direction if direction else "SCANNING"
-            
-            # 🔱 Visual Marker: Top Hunt
-            is_top_hunt = (current_intent == "Wave 5 Complete")
-            is_bottom_hunt = (current_intent == "Wave C Complete")
-
-            # Record judgment for report
-            judgment_history.append({
-                "case_id": case_id_counter, # 🆔 Linked Case ID
+            # --- 🛡️ SOVEREIGN JUDICIAL PROTOCOL ---
+            # Record judgment for report (including all votes)
+            current_judgment = {
+                "case_id": case_id_counter, 
                 "timestamp": ts_ms,
                 "price": price,
                 "direction": direction,
                 "confidence": confidence * 100,
-                "internal_classification": internal_class,
-                "mother_range": m_range,
-                "intent": current_intent,
-                "is_top_hunt": is_top_hunt,
-                "is_bottom_hunt": is_bottom_hunt,
-                "votes": [{"judge": v.judge_id, "direction": v.decision, "confidence": v.confidence * 100, "reason": v.justification} for v in council.last_votes]
-            })
+                "internal_classification": "WAIT", # Default
+                "votes": []
+            }
+            
+            for v in council.last_votes:
+                current_judgment["votes"].append({
+                    "judge": v.judge_id,
+                    "direction": v.decision,
+                    "confidence": v.confidence * 100,
+                    "reason": v.justification
+                })
+
+            # Update simulator price so Market Orders work
+            simulator.current_prices[symbol] = price
+            
+            # 🛡️ Track Mother Range for Visualization (Judge V4 Specifics)
+            judge_v4 = next((j for j in judges if j.__class__.__name__ == "Strategy_Judge_Sovereign_V4_Supreme"), None)
+            v9_vars = getattr(judge_v4, 'vars', {}) if judge_v4 else {}
+            m_range = v9_vars.get("mother_range")
+            current_intent = v9_vars.get("last_wave_event", "SCANNING")
+            
+            current_judgment["mother_range"] = m_range
+            current_judgment["intent"] = current_intent
+            current_judgment["is_top_hunt"] = (current_intent == "Wave 5 Complete")
+            current_judgment["is_bottom_hunt"] = (current_intent == "Wave C Complete")
+            
+            judgment_history.append(current_judgment)
+
+            # 🏛️ BROADCAST TO ARCHIVIST: Published automatically by CouncilSession.convene
 
             # --- 🛡️ GUARDIAN SNIPER EXIT (Sweep & Major MSS) ---
             if current_side != "NONE":
@@ -782,6 +827,51 @@ async def generate_bull_run_canvas():
             "low": float(sub_df['low'].min()),
             "color": "rgba(255, 255, 255, 0.1)"
         })
+    # 🏛️ STRUCTURAL GEOMETRIC LINES (Trendlines for Triangles/Megaphones)
+    structural_lines = []
+    
+    # Scan candles for GEOMETRIC states
+    candles = results.get('candles', [])
+    swings = results.get('swings', [])
+    
+    for i, r in enumerate(candles):
+        state = r.get('market_state_name', '')
+        if state in ["RANGE_CONTRACTING", "RANGE_EXPANDING"]:
+            # Find the last 4 swings that formed this state
+            # Current index in candles is i
+            swings_up_to_now = [s for s in swings if s.index <= i]
+            if len(swings_up_to_now) >= 4:
+                s1, s2, s3, s4 = swings_up_to_now[-4:]
+                
+                # Check if we already added a line for this sequence to avoid duplicates
+                line_id = f"{state}_{s1.index}_{s4.index}"
+                if not any(l.get('id') == line_id for l in structural_lines):
+                    # Line 1: Connect Highs
+                    highs = [s for s in [s1, s2, s3, s4] if s.type == 'HIGH']
+                    if len(highs) >= 2:
+                        structural_lines.append({
+                            "id": line_id + "_top",
+                            "points": [
+                                {"timestamp": int(pd.to_datetime(highs[0].timestamp).value // 10**6), "value": float(highs[0].price)},
+                                {"timestamp": int(pd.to_datetime(highs[-1].timestamp).value // 10**6), "value": float(highs[-1].price)}
+                            ],
+                            "color": "#ffea00" if state == "RANGE_CONTRACTING" else "#ff3131",
+                            "dash": state == "RANGE_CONTRACTING"
+                        })
+                    
+                    # Line 2: Connect Lows
+                    lows = [s for s in [s1, s2, s3, s4] if s.type == 'LOW']
+                    if len(lows) >= 2:
+                        structural_lines.append({
+                            "id": line_id + "_bottom",
+                            "points": [
+                                {"timestamp": int(pd.to_datetime(lows[0].timestamp).value // 10**6), "value": float(lows[0].price)},
+                                {"timestamp": int(pd.to_datetime(lows[-1].timestamp).value // 10**6), "value": float(lows[-1].price)}
+                            ],
+                            "color": "#ffea00" if state == "RANGE_CONTRACTING" else "#39ff14",
+                            "dash": state == "RANGE_CONTRACTING"
+                        })
+
     sim_start_ms = int(pd.to_datetime(start_ts).value // 10**6)
     sim_start_price = float(chart_df.loc[start_ts, 'low']) * 0.9998
     swings_data.append({
@@ -891,6 +981,7 @@ async def generate_bull_run_canvas():
         window.SOVEREIGN_JUDGMENTS = {JUDGMENTS};
         window.SOVEREIGN_METRICS = {METRICS};
         window.SOVEREIGN_RANGE_BOXES = {RANGE_BOXES};
+        window.SOVEREIGN_STRUCTURAL_LINES = {STRUCTURAL_LINES};
         
         // --- OVERRIDE SYSTEM FUNCTIONS (v10 STANDALONE FIX) ---
         window.updateHUD = function() {
@@ -988,6 +1079,46 @@ async def generate_bull_run_canvas():
                                 color: '#c5a059',
                                 family: 'Outfit',
                                 size: 12
+                            }
+                        }
+                    });
+                });
+            }
+
+            // 📐 INJECT STRUCTURAL GEOMETRIC LINES (Trendlines)
+            if (window.SOVEREIGN_STRUCTURAL_LINES) {
+                window.SOVEREIGN_STRUCTURAL_LINES.forEach((line, index) => {
+                    chart.createOverlay({
+                        name: 'segment',
+                        id: 'sovereign_struct_line_' + index,
+                        groupId: 'sovereign_structural_geometrics',
+                        points: line.points,
+                        visible: true,
+                        styles: {
+                            line: {
+                                color: line.color || '#ffea00',
+                                size: 2,
+                                dash: line.dash ? [5, 5] : []
+                            }
+                        }
+                    });
+                });
+            }
+
+            // 📐 INJECT STRUCTURAL GEOMETRIC LINES (Trendlines)
+            if (window.SOVEREIGN_STRUCTURAL_LINES) {
+                window.SOVEREIGN_STRUCTURAL_LINES.forEach((line, index) => {
+                    chart.createOverlay({
+                        name: 'segment',
+                        id: 'sovereign_struct_line_' + index,
+                        groupId: 'sovereign_structural_geometrics',
+                        points: line.points,
+                        visible: true,
+                        styles: {
+                            line: {
+                                color: line.color || '#ffea00',
+                                size: 2,
+                                dash: line.dash ? [5, 5] : []
                             }
                         }
                     });
@@ -1093,6 +1224,7 @@ async def generate_bull_run_canvas():
     standalone_datafeed = standalone_datafeed.replace("{SWINGS_DATA}", json.dumps(swings_data))
     standalone_datafeed = standalone_datafeed.replace("{JUDGMENTS}", json.dumps(judgment_history))
     standalone_datafeed = standalone_datafeed.replace("{RANGE_BOXES}", json.dumps(range_boxes))
+    standalone_datafeed = standalone_datafeed.replace("{STRUCTURAL_LINES}", json.dumps(structural_lines))
     standalone_datafeed = standalone_datafeed.replace("{METRICS}", json.dumps({
         "initial_balance": 5000.0,
         "final_balance": final_bal,

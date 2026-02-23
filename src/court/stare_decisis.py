@@ -50,31 +50,28 @@ class StareDecisis:
     def generate_hash(cls, prompt: str, context: Optional[Dict[str, Any]]) -> str:
         """
         توليد "بصمة الحالة" (Case Fingerprint).
-        يجب أن تكون البصمة ذكية: تتجاهل الفروقات الطفيفة في الأسعار وتركز على الجوهر.
-        للبساطة الآن: سنعتمد على نص السؤال + أهم المؤشرات من السياق.
         """
-        # تجهيز النص الأساسي للهاش
-        core_str = prompt.strip().lower()
+        # تجهيز النص الأساسي للهاش (ضمان أنه نص)
+        core_str = str(prompt).strip().lower()
         
-        if context:
-            # استخراج العوامل الجوهرية فقط (لتجنب التكرار بسبب تغير السعر البسيط)
-            # مثال: RSI=70.5 يشبه RSI=70.6 -> يمكن تحويله إلى نطاق (Bucketing)
-            
-            # 1. RSI Bucket (e.g., 70-75)
+        if context and isinstance(context, dict):
+            # 1. RSI Bucket (Safe cast)
             if 'rsi' in context:
-                rsi = float(context['rsi'])
-                rsi_bucket = int(rsi // 5) * 5 # 70, 75, 80...
-                core_str += f"|rsi:{rsi_bucket}"
+                try:
+                    rsi = float(context['rsi'])
+                    rsi_bucket = int(rsi // 5) * 5
+                    core_str += f"|rsi:{rsi_bucket}"
+                except: pass
             
-            # 2. Trend
+            # 2. Trend (Safe cast)
             if 'trend' in context:
-                core_str += f"|trend:{context['trend']}"
+                core_str += "|trend:" + str(context['trend'])
                 
-            # 3. Volatility
+            # 3. Volatility (Safe cast)
             if 'volatility' in context:
-                core_str += f"|vol:{context['volatility']}"
+                core_str += "|vol:" + str(context['volatility'])
 
-        # توليد الهاش
+        # توليد الهاش البرمجي
         return hashlib.md5(core_str.encode("utf-8")).hexdigest()
 
     @classmethod

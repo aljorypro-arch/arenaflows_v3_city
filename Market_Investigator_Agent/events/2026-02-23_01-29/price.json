@@ -1,0 +1,8 @@
+{
+  "type": "TEST_TRIGGER",
+  "direction": "UP",
+  "change_percent": 1.5,
+  "start_price": 50000,
+  "current_price": 50750,
+  "detected_at": "2026-02-23T04:30:00Z"
+}

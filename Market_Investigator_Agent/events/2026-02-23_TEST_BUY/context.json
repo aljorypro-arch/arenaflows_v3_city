@@ -1,0 +1,8 @@
+{
+    "trigger_event": {
+        "detected_at": "2026-02-23T04:55:00.000000",
+        "type": "SIMULATED_OPPORTUNITY",
+        "direction": "UP",
+        "magnitude": "2.5%"
+    }
+}
