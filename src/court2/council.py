@@ -130,7 +130,7 @@ class CouncilSession:
         )
         return verdict, votes
 
-    async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None, trigger_reason: Any = None):
+    async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None, trigger_reason: Any = None, governor_state: str = None):
         """
         Legacy Interface Compatibility Layer.
         Orchestrates the V2 logic + Execution Side Effects + Archiving.
@@ -139,6 +139,7 @@ class CouncilSession:
             prices: أسعار السوق الحالية
             position: المركز الحالي (إن وجد)
             trigger_reason: سبب انعقاد الجلسة (من Event System)
+            governor_state: حالة السوق من المحافظ السيادي (إن وجدت)
         """
         # حفظ trigger_reason
         self.trigger_reason = trigger_reason
@@ -193,6 +194,7 @@ class CouncilSession:
                 "symbol": symbol,
                 "market_timestamp": market_ts,      # <--- NEW FIELD
                 "close_price": current_price,       # <--- NEW FIELD
+                "governor_state": governor_state,   # <--- STATE FROM GOVERNOR
                 "decision": verdict.decision,
                 "confidence": verdict.confidence,
                 "mode": verdict.mode,

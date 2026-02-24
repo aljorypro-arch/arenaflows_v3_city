@@ -41,6 +41,7 @@ from src.strategies.active.Judge_Investigator import Judge_Investigator
 from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import SwingMACD_Sovereign_V4
 from src.intelligence.cognition.archivist import CognitionArchivist
 from src.libraries.indicators.uranus.uranus_v2 import UranusLibrary, MarketStructureEvent
+from src.governor.sovereign_governor import SovereignGovernor
 
 # Logging Setup
 log_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
@@ -224,9 +225,17 @@ async def generate_bull_run_canvas():
     print(f"🔹 Bull Run Period: {start_ts} to {end_ts}")
     print(f"📊 Analyzing {len(simulation_df)} candles for the story ({len(chart_df)} on chart).")
 
+    # 🏛️ INITIALIZE SOVEREIGN GOVERNOR
+    logs_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
+    trades_log = os.path.join(logs_dir, "flashback_trades.log")
+    cognition_log = os.path.join(logs_dir, "flashback_cognition.log")
+    governor = SovereignGovernor(trades_log, cognition_log)
+    
     # Visual Tracking
+    case_id_counter = 100
     trade_events = []
     judgment_history = []
+    governor_history = [] # Track status for UI
     equity_history = [] 
     trades_ledger = []  
     equity_history = [] 
@@ -271,7 +280,7 @@ async def generate_bull_run_canvas():
     indicator_engine = SwingMACD_Sovereign_V4() # Dedicated engine for per-candle tracking
 
     async def sovereign_trigger(payload):
-        nonlocal backtest_now_ms, case_id_counter
+        nonlocal backtest_now_ms, case_id_counter, governor_history
         ts_raw = payload.get("timestamp") or payload.get("time")
         symbol = payload.get("symbol")
         price = payload.get("close")
@@ -385,6 +394,20 @@ async def generate_bull_run_canvas():
 
         # 📊 RECORD INDICATOR STATE (Per Candle)
         ind_results = indicator_engine.calculate(df_uranus.iloc[:current_idx], output_format='dataclass')
+        
+        # 🏛️ UPDATE GOVERNOR
+        results_v4 = ind_results.get('dataclass') if 'dataclass' in ind_results else ind_results
+        swings_v4 = results_v4.get('swings', [])
+        governor.evaluate_market_consciousness(
+            {'instability': 0.1},
+            swings_v4
+        )
+        governor_history.append({
+            "timestamp": ts_ms,
+            "state": governor.state.regime.name,
+            "regime": governor.active_regime.value
+        })
+
         if ind_results.get('market_context'):
             ctx = ind_results['market_context']
             ind_payload = {
@@ -406,7 +429,11 @@ async def generate_bull_run_canvas():
                 f_ind.write(json.dumps(ind_payload) + "\n")
 
         # 🏛️ Convene Council (Clean call)
-        await council.convene({symbol: price}, position=v2_pos)
+        await council.convene(
+            {symbol: price},
+            position=v2_pos,
+            governor_state=governor.state.regime.name
+        )
         
         # 📈 Record Equity for MDD
         equity_history.append(simulator.get_total_equity())
@@ -512,12 +539,24 @@ async def generate_bull_run_canvas():
                    (direction == "SELL" and current_side == "SHORT"):
                     return
 
-                # Calculate Qty: 20% of capital with 5x leverage
+                # 🏛️ GOVERNOR GATE: Consult the Supreme Brain before entry
+                if direction in ["BUY", "SELL"]:
+
+                    if not governor.is_participation_allowed(
+                        "Sovereign_V4_Supreme"
+                    ):
+                        print(
+                            f"[🏛️ GOVERNOR] BLOCK: "
+                            f"State is {governor.state.regime.name}"
+                        )
+                        return
+                # Calculate Qty: 20% of capital with 5x leverage * Governor Multiplier
+                risk_mult = governor.get_risk_multiplier()
                 equity = simulator.get_total_equity()
-                leveraged_usdt = equity * 0.2 * 5.0
+                leveraged_usdt = equity * 0.2 * 5.0 * risk_mult
                 qty = leveraged_usdt / price
                 
-                print(f"   [COUNCIL #{case_id_counter}] Verdict: {direction} | Qty: {qty:.4f} @ {price}")
+                print(f"   [COUNCIL #{case_id_counter}] Verdict: {direction} | Qty: {qty:.4f} @ {price} | Mult: {risk_mult}x")
 
                 # Direct synchronous execution to avoid Race Conditions (Prevents Liquidation Loop)
                 # FIX: Capture the order result and process event synchronously for Determinism
@@ -982,13 +1021,21 @@ async def generate_bull_run_canvas():
         window.SOVEREIGN_METRICS = {METRICS};
         window.SOVEREIGN_RANGE_BOXES = {RANGE_BOXES};
         window.SOVEREIGN_STRUCTURAL_LINES = {STRUCTURAL_LINES};
+        window.SOVEREIGN_GOVERNOR_HISTORY = {GOVERNOR_HISTORY};
         
         // --- OVERRIDE SYSTEM FUNCTIONS (v10 STANDALONE FIX) ---
         window.updateHUD = function() {
             const m = SOVEREIGN_METRICS;
             document.getElementById('hud-balance').innerText = '$' + m.final_balance.toLocaleString();
-            document.getElementById('hud-price').innerText = 'MARKET PULSE: ' + (m.market_state || 'UNDEFINED');
-            document.getElementById('hud-price').style.color = '#ffea00'; // Gold for state
+            
+            // 🧠 GOVERNOR HUD INJECTION
+            const latestGov = SOVEREIGN_GOVERNOR_HISTORY[SOVEREIGN_GOVERNOR_HISTORY.length - 1] || {};
+            const govState = latestGov.state || 'SLEEP';
+            const govRegime = latestGov.regime || 'UNKNOWN';
+            
+            document.getElementById('hud-price').innerText = 'JUDGE: ' + (m.market_state || 'UNDEFINED') + ' | GOV: ' + govState;
+            document.getElementById('hud-price').style.color = govState === 'ACTIVE' ? '#39ff14' : (govState === 'SLEEP' ? '#7d8590' : '#ffea00');
+            
             document.getElementById('hud-status').innerText = 'PnL: ' + (m.pnl >= 0 ? '+' : '') + '$' + m.pnl.toFixed(2) + ' (' + m.pnl_pct.toFixed(2) + '%)';
             document.getElementById('hud-status').style.color = m.pnl >= 0 ? '#39ff14' : '#ff3131';
         };
@@ -1235,6 +1282,8 @@ async def generate_bull_run_canvas():
         "market_state": final_state,
         "trades_count": len(trade_events)
     }))    
+    
+    standalone_datafeed = standalone_datafeed.replace("{GOVERNOR_HISTORY}", json.dumps(governor_history))
     # 10. INJECT DATA INTO TEMPLATE
     # Simply inject the standalone script at the beginning of the script tag
     html_standalone = html_template.replace("<script>", f"<script>\n{standalone_datafeed}\n")

@@ -7,6 +7,23 @@
 
 ---
 
+## 📐 الإصدار: v9.6.0 - The Geometric Awakening (الصحوة الهندسية)
+**التاريخ:** 2026-02-23
+
+تحول بصري وهيكلي شامل في عرض البيانات، مع التركيز على الرسم الهندسي المائل للنماذج السعرية وتعزيز شفافية البيانات في وضع Flashback.
+
+### ⭐ الميزات الجديدة (New Features)
+1. **Geometric Structural Rendering:** تفعيل رسم المثلثات والقنوات المتسعة (Contracting/Expanding) عبر خطوط مائلة تربط القمم والقيعان الهيكلية بدلاً من الصناديق التقليدية.
+2. **Enhanced Flashback Logging:** ترقية ملف `flashback_swingmacd.log` ليشمل تفاصيل تقنية عميقة لكل شمعة (Bias, Retracement Ratio, Chord Warning, 50% Safety).
+3. **High-Fidelity Trade Labels:** توسيع وتصحيح ملصقات التداول على الشارت وإزاحة النصوص لمنع تداخلها مع بيانات الشموع.
+4. **Structural Truth Layer:** استخراج وحقن مصفوفة `SOVEREIGN_STRUCTURAL_LINES` مباشرة في محرك الرندر (KlineCharts v10).
+
+### 🛠️ الإصلاحات والتحسينات (Fixes & Improvements)
+- **Label Offset Correction:** حل مشكلة التداخل البصري لبيانات الصفقات عند نقاط الاختراق.
+- **Indicator State Sync:** ضمان تزامن بيانات المؤشر المصدرة مع الأحداث المالية في تقارير HTML.
+
+---
+
 ## ⚔️ الإصدار: v10.0.0 - The Fighter's Range (نطاق المقاتل)
 **التاريخ:** 2026-02-15
 

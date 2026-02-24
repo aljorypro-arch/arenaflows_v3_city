@@ -39,6 +39,7 @@ class CognitionArchivist:
         trace = {
             "timestamp": final_ts,
             "close_candle": payload.get("close_price", 0.0),
+            "state": payload.get("governor_state", "UNKNOWN"),
             "timestamp_flashback": system_ts,
             "symbol": payload.get("symbol", "N/A"),
             "verdict": payload.get("decision", "WAIT"),
