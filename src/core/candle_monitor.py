@@ -51,12 +51,13 @@ class SovereignCandleMonitor:
         """
         # حساب وقت إغلاق الشمعة (تقريباً إلى أقرب 15 دقيقة مثلاً)
         current_candle_close = self._round_to_timeframe(current_time)
-        
-        # التحقق من أننا في شمعة جديدة
+
+        # ✅ FIX: عند أول تشغيل — نضبط للفترة السابقة حتى ينعقد المجلس فور تغيّر الشمعة
         if self.last_candle_close_time is None:
-            # أول مرة، حفظ الوقت الحالي
-            self.last_candle_close_time = current_candle_close
-            logger.info(f"🕐 Initial candle timestamp: {current_candle_close}")
+            from datetime import timedelta
+            prev_period = current_candle_close - timedelta(minutes=self.timeframe_minutes)
+            self.last_candle_close_time = prev_period
+            logger.info(f"🕐 CandleMonitor ready. Waiting for next {self.timeframe_minutes}m candle after {prev_period.strftime('%H:%M')}")
             return
         
         if current_candle_close > self.last_candle_close_time:

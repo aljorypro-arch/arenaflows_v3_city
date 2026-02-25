@@ -191,7 +191,7 @@ async def generate_bull_run_canvas():
     
     print("🔄 Loading 15m data...")
     # ✅ استخدام نفس مصدر بيانات السكريبت القديم الناجح (1000+ شمعة)
-    data_path = os.path.join(project_root, "data", "flashback_data_15m.csv")
+    data_path = os.path.join(project_root, "data", "flashback_data_today_15m.csv")
 
     if not os.path.exists(data_path):
         # fallback للـ parquet إذا لم يوجد CSV

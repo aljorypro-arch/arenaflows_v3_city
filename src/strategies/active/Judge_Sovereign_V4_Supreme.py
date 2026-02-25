@@ -44,10 +44,13 @@ class Strategy_Judge_Sovereign_V4_Supreme(BaseAgent):
         """
         position = my_pos or kwargs.get('position', {})
         current_side = position.get('side', 'NONE')
+        symbol = symbol or "BTCUSDT"
         
-        df = self.get_df()
+        from src.court2.data_warehouse import warehouse
+        df = warehouse.get_df(symbol, "15m")
+        
         if df is None or len(df) < 100:
-            return await self._format_verdict({"action": "HOLD", "reason": "Warmup...", "is_sideways": True})
+            return await self._format_verdict({"action": "HOLD", "reason": f"Warmup... ({len(df) if df is not None else 0}/100)", "is_sideways": True})
 
         # 🧠 V4.5 Ultimate Calculation
         results = self.sovereign.calculate(df, output_format='dataclass')

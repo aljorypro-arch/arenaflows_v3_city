@@ -13,6 +13,7 @@ import asyncio
 import logging
 import sys
 import os
+import argparse
 from datetime import datetime
 
 # إضافة مسار المشروع
@@ -36,16 +37,17 @@ from src.core.candle_monitor import SovereignCandleMonitor
 from src.court2.event_types import CourtEvent, EventType
 
 from src.court2.council import CouncilSession
-from src.court2.judges.trend import Judge_Trend
-from src.court2.judges.market_maker import Judge_MarketMaker
 from src.court2.data_warehouse import warehouse
 from src.court.karma_ledger import KarmaLedger
 from src.court.judicial_db import JudicialRecorderDB
 from src.agents.wave_judge import WaveJudge
 from src.simulator.exchange import SovereignExchange
 from src.execution.gate import SovereignGate
+from src.intelligence.reinforcement.reinforcement_layer import ReinforcementLayer
 
-from src.court.judge_loader import JudgeLoader
+# 👑 نفس القاضي الفائز في جلسات الفلاش باك
+from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
+
 from src.agents.conan import ConanAgent
 
 # ==============================================================================
@@ -91,20 +93,40 @@ async def main():
     logger.console("👑 Sovereign V3 Starting... (Event-Driven Edition)")
     
     # 🏁 Control Flags
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--chart", action="store_true", help="Enable Live CLI Chart")
+    cli_args, _ = parser.parse_known_args()
+    
+    ENABLE_CHART = cli_args.chart
     COUNCIL_ACTIVE = True
     
     # 1. القلب النابض
     bus = MessageBus()
-    karma = KarmaLedger()
+
+    # 🎓 SOVEREIGN KNOWLEDGE TRANSFER: تحميل أوزان الفلاش باك
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    FLASHBACK_KARMA_PATH = os.path.join(project_root, "data", "karma_ledger_bull_run_canvas_TF_15m.json")
+    LIVE_KARMA_PATH      = os.path.join(project_root, "data", "karma_ledger_live.json")
+
+    import shutil
+    if os.path.exists(FLASHBACK_KARMA_PATH) and not os.path.exists(LIVE_KARMA_PATH):
+        shutil.copy(FLASHBACK_KARMA_PATH, LIVE_KARMA_PATH)
+        logger.console("🎓 [TRANSFER] Flashback training weights loaded into Live System!")
+    elif os.path.exists(LIVE_KARMA_PATH):
+        logger.console("📚 [LIVE] Existing live karma detected — using live weights.")
+    else:
+        logger.console("🆕 [LIVE] No flashback training found — starting fresh.")
+
+    karma = KarmaLedger(storage_path=LIVE_KARMA_PATH)
     
     # 🎯 Event-Driven Court System Components
     event_detector = SwingEventDetector(symbol="BTCUSDT")
-    trigger_queue = CourtTriggerQueue(cooldown_minutes=5)
-    candle_monitor = SovereignCandleMonitor(timeframe_minutes=5)
+    trigger_queue = CourtTriggerQueue(cooldown_minutes=15)  # ✅ 15m Cooldown
+    candle_monitor = SovereignCandleMonitor(timeframe_minutes=15)  # ✅ 15m Timeframe
     
     logger.console("🎯 Event-Driven Court System activated")
-    logger.info(f"   → Cooldown: 5 minutes between sessions")
-    logger.info(f"   → Trigger: Swing formations only")
+    logger.info(f"   → Cooldown: 15 minutes between sessions")
+    logger.info(f"   → Trigger: 15m Swing formations only")
     logger.info(f"   → Log file: logs/reign_v3_event.log")
     
     # تحميل الإعدادات السيادية
@@ -123,31 +145,39 @@ async def main():
     asyncio.create_task(conan.run())
     logger.console("🕵️‍♂️ Conan has been deployed to the battlefield.")
 
-    # 2. استدعاء القضاة (ديناميكياً عبر المحمل)
-    logger.info("🧩 جاري استدعاء القضاة عبر نظام الملحقات (Plugin System)...")
-    strategies_path = os.path.join(os.path.dirname(__file__), "..", "src", "strategies", "active")
-    plugin_judges = JudgeLoader.load_judges_from_folder(strategies_path, bus)
-    
-    # -- Spec Ops Selection --
-    target_judges_names = [
-        "Judge_Sovereign_Fusion",      # ⚖️ The Fusion Executive
-        "Strategy_Judge_Sovereign_V2_Fighter"  # ⚔️ The Wave Fighter (New Winner)
-    ]
-    
-    all_names = [j.name for j in plugin_judges]
-    logger.info(f"Available Plugin Judges: {all_names}")
-    
-    judges = [j for j in plugin_judges if j.name in target_judges_names]
-    
-    # 🏛️ Adding the NEW Sovereign V2 Core Judges
-    judges.append(Judge_Trend(weight=4.5))
-    judges.append(Judge_MarketMaker(weight=3.5))
-    
-    logger.console(f"⚔️ Spec Ops Team Activated: {[getattr(j, 'name', 'CoreJudge') for j in judges]}")
-    
+    # 2. 👑 تحميل نفس القاضي الفائز في جلسات الفلاش باك (Strategy_Judge_Sovereign_V4_Supreme)
+    logger.info("🧩 جاري تهيئة القاضي السيادي V4 Supreme (نفس قاضي الفلاش باك)...")
+    judge_agent = Strategy_Judge_Sovereign_V4_Supreme("Judge_Sovereign_V4_Supreme", bus)
+    await judge_agent.setup()
+    # تحميل الوزن من الكارما إذا وُجد — وإلا استخدام وزن الفلاش باك الافتراضي (100.0)
+    trained_weight = karma.judges_weights.get("Judge_Sovereign_V4_Supreme", 100.0)
+    judge_agent.weight = trained_weight
+    judges = [judge_agent]
+
+    # 📊 طباعة أوزان القضاة المحمّلة
+    logger.console("📊 [KARMA] Loaded judge weights from flashback training:")
+    for jname, jweight in karma.judges_weights.items():
+        status = "✅ ACTIVE" if jweight >= karma.BAN_THRESHOLD else "⛔ BANNED"
+        logger.console(f"   → {jname}: {jweight:.2f} {status}")
+
+    # 🌟 REINFORCEMENT LAYER: يستكمل التعلم من الأنماط الذهبية
+    patterns_path = os.path.join(project_root, "data", "golden_patterns.json")
+    active_judge_ids = [getattr(j, 'name', j.__class__.__name__) for j in judges]
+    reinforcement = ReinforcementLayer(
+        karma_ledger=karma,
+        patterns_path=patterns_path,
+        active_judges=active_judge_ids,
+    )
+    if reinforcement.golden_patterns:
+        logger.console(f"🌟 [REINFORCEMENT] {len(reinforcement.golden_patterns)} golden patterns loaded from flashback!")
+    else:
+        logger.console("🆕 [REINFORCEMENT] No golden patterns yet — will build from live trades.")
+
+    logger.console(f"⚔️ Active Judge: Judge_Sovereign_V4_Supreme | Weight: {judge_agent.weight:.2f}")
+
     # 🛑 Wave Oracle (Background)
     wave_oracle = WaveJudge("WaveOracle", bus)
-    
+
     if not judges:
         logger.critical("⚠️ لم يتم العثور على أي قاضٍ!")
     
@@ -195,6 +225,40 @@ async def main():
         json.dump(monitor_data, f)
         
     logger.info(f"📺 تم ضبط تردد البث إلى لوحة القيادة: {monitor_path}")
+    
+    def render_cli_chart(symbol):
+        """رسم الشارت في الطرفية."""
+        if not ENABLE_CHART or not monitor_data["history"]:
+            return
+        
+        try:
+            import plotext as plt
+            # تحويل البيانات لتنسيق plotext
+            h = monitor_data["history"][-40:] # آخر 40 شمعة
+            dates = [x["time"].split()[-1] for x in h] # الوقت فقط
+            indices = list(range(len(dates)))
+            
+            ohlc = {
+                "Open": [x["open"] for x in h],
+                "High": [x["high"] for x in h],
+                "Low": [x["low"] for x in h],
+                "Close": [x["close"] for x in h]
+            }
+            
+            plt.clf()
+            plt.theme("dark")
+            plt.title(f"🚀 ArenaFlows Live: {symbol} (Latest 40 Candles)")
+            # استخدام المؤشرات للرسم والتواريخ للملصقات
+            plt.candlestick(indices, ohlc)
+            plt.xticks(indices[::5], dates[::5])
+            
+            plt.xlabel("Time")
+            plt.ylabel("Price")
+            plt.show()
+            # إضافة سطر فارغ لمنع الالتصاق بالسجلات القادمة
+            print("\n" + "-"*30 + "\n")
+        except Exception as e:
+            logger.debug(f"Chart rendering error: {e}")
 
     # --- Sovereign Dynamic Symbol Control ---
     active_symbol_file = os.path.abspath(os.path.join(os.path.dirname(__file__), "../data/active_symbol.json"))
@@ -239,9 +303,9 @@ async def main():
         # 2. الحصول على سبب الانعقاد
         trigger_reason = trigger_queue.get_trigger_reason(candle_time)
         
-        logger.console(f"⚖️ Court convening due to: {trigger_reason.get('primary_event_type', 'EVENTS')}")
-        logger.info(f"   → Events pending: {trigger_reason.get('total_events_pending', 0)}")
-        logger.info(f"   → Time since first event: {trigger_reason.get('time_since_first_event', 0):.1f}m")
+        logger.console(f"⚖️ Court convening due to: {trigger_reason.primary_event.event_type.value if trigger_reason else 'EVENTS'}")
+        logger.info(f"   → Events pending: {trigger_reason.total_pending if trigger_reason else 0}")
+        logger.info(f"   → Time since first event: {trigger_reason.time_since_first_event if trigger_reason else 0:.1f}s")
         
         # 3. جلب الأسعار الحالية
         prices = market_source.get_current_prices()
@@ -302,21 +366,49 @@ async def main():
         """تحديث بيانات لوحة القيادة + كشف الأحداث."""
         try:
             payload = event.payload
-            
+
             # Skip historical data
             if payload.get("is_history"):
                 return
 
             symbol = payload.get("symbol")
-            
             refresh_active_symbol()
 
             # Filter: Active symbol only
             if symbol != current_active_symbol:
                 return
 
-            # Filter: 5m timeframe for display
-            if payload.get("timeframe") != "5m":
+            tf = payload.get("timeframe", "")
+
+            # ✅ FIX: معالجة شمعات 15m لتشغيل المجلس (قبل أي return آخر)
+            if tf == "15m":
+                try:
+                    raw_ts = payload.get("timestamp")
+                    dt_obj = datetime.fromisoformat(raw_ts)
+
+                    # كشف الـ Swings من بيانات 15m
+                    df_15m = warehouse.get_df(symbol, "15m")
+                    if df_15m is not None and len(df_15m) >= 50:
+                        df_recent = df_15m.tail(100) if len(df_15m) > 100 else df_15m
+                        events = event_detector.detect_events(
+                            df_recent,
+                            current_price=payload.get("close"),
+                            current_time=dt_obj
+                        )
+                        for evt in events:
+                            trigger_queue.add_event(evt)
+                            logger.info(f"📢 Swing detected: {evt.event_type.value} @ {evt.price:.2f}")
+
+                    # تشغيل المجلس عند إغلاق الشمعة 15m
+                    await candle_monitor.check_candle_close(dt_obj)
+                    # ❗ لا تضع هنا logger — الذي في candle_monitor نفسه يسجّل عند الإغلاق فعلاً
+
+                except Exception as e:
+                    logger.debug(f"15m candle processing error: {e}")
+                return  # لا نحتاج معالجة العرض لشمعات 15m
+
+            # Filter: 5m timeframe for display only
+            if tf != "5m":
                 return
 
             raw_ts = payload.get("timestamp")
@@ -332,7 +424,7 @@ async def main():
                 "volume": payload.get("volume"),
                 "price": payload.get("close")
             }
-            
+
             # Update-or-Append Logic
             if monitor_data["history"]:
                 last_candle = monitor_data["history"][-1]
@@ -342,7 +434,7 @@ async def main():
                     monitor_data["history"].append(candle_entry)
             else:
                 monitor_data["history"].append(candle_entry)
-            
+
             # Memory trim
             if len(monitor_data["history"]) > 200:
                 monitor_data["history"] = monitor_data["history"][-200:]
@@ -366,11 +458,10 @@ async def main():
                 current_w = 1.0
                 if monitor_data["weights"][j.name]:
                     current_w = monitor_data["weights"][j.name][-1]
-                
                 if monitor_data["weights"][j.name] and len(monitor_data["weights"][j.name]) == len(monitor_data["history"]):
                      monitor_data["weights"][j.name][-1] = current_w
                 elif monitor_data["weights"][j.name] and len(monitor_data["weights"][j.name]) > len(monitor_data["history"]):
-                     pass 
+                     pass
                 else:
                      monitor_data["weights"][j.name].append(current_w)
 
@@ -378,36 +469,18 @@ async def main():
             with open(monitor_path, "w") as f:
                 json.dump(monitor_data, f)
             
-            # 🎯 EVENT DETECTION - الإضافة الجديدة
-            try:
-                # Get latest candles from warehouse (15m for swing detection)
-                df_15m = warehouse.get_df(symbol, "15m")
-                
-                if df_15m is not None and len(df_15m) >= 50:
-                    # Take last 100 candles for efficiency
-                    df_recent = df_15m.tail(100) if len(df_15m) > 100 else df_15m
-                    
-                    # Detect swing events
-                    events = event_detector.detect_events(
-                        df_recent,
-                        current_price=payload.get("close"),
-                        current_time=dt_obj
-                    )
-                    
-                    # Add events to trigger queue
-                    for evt in events:
-                        trigger_queue.add_event(evt)
-                        logger.info(f"📢 Swing detected: {evt.event_type.value} @ {evt.price:.2f}")
-                
-                # Check candle close (only for 15m candles)
-                if payload.get("timeframe") == "15m":
-                    await candle_monitor.check_candle_close(dt_obj)
-                    
-            except Exception as e:
-                logger.debug(f"Event detection error: {e}")
-                
+            # --- Live Chart Update ---
+            if ENABLE_CHART:
+                render_cli_chart(symbol)
+            
+            # --- Broadcast Update for CLI ---
+            await bus.publish("monitor.update", {
+                "balance": balance,
+                "weights": {j.name: monitor_data["weights"][j.name][-1:] for j in judges}
+            }, sender="ReignV3.Monitor")
+
         except Exception as e:
-            pass # Ignore write collisions
+            pass  # Ignore write collisions
 
     # الاشتراك في قناة السوق
     bus.subscribe("market.ohlcv", monitor_feed)
@@ -484,12 +557,37 @@ async def main():
     async def pulse_heart():
         while True:
             await bus.publish("system.heartbeat", {"status": "ALIVE", "time": datetime.now().isoformat()}, "Sovereign_Core")
-            
-            positions = [
-                {"symbol": "BTCUSDT", "side": "LONG", "entry": 42500, "size": 0.1, "pnl": 15.5}
-            ]
+
+            # ✅ FIX: بث الرصيد الحقيقي من المحاكي (monitor.update)
+            real_balance = simulator.get_total_equity()
+            await bus.publish("monitor.update", {"balance": round(real_balance, 2)}, "Sovereign_Core")
+
+            # ✅ FIX: بث وزن القاضي الحقيقي لعرضه في الـ CLI (karma.update)
+            judge_karma = karma.judges_weights.get("Judge_Sovereign_V4_Supreme", 1.0)
+            await bus.publish("karma.update", {"karma": round(judge_karma, 2)}, "Sovereign_Core")
+
+            # ✅ FIX: بث المركز الحقيقي من المحاكي
+            real_pos = simulator.get_position("BTCUSDT")
+            if real_pos and real_pos.get("side") and real_pos.get("side") != "NONE":
+                current_btc_price = simulator.current_prices.get("BTCUSDT", real_pos.get("entry_price", 0))
+                entry = real_pos.get("entry_price", 0)
+                pnl_pct = 0.0
+                if entry > 0 and current_btc_price > 0:
+                    if real_pos["side"] == "LONG":
+                        pnl_pct = (current_btc_price - entry) / entry * 100
+                    else:
+                        pnl_pct = (entry - current_btc_price) / entry * 100
+                positions = [{
+                    "symbol": "BTCUSDT",
+                    "side": real_pos["side"],
+                    "entry": round(entry, 2),
+                    "size": round(real_pos.get("amount", 0.0), 4),
+                    "pnl": round(pnl_pct, 2)
+                }]
+            else:
+                positions = []  # لا توجد مراكز مفتوحة
+
             await bus.publish("monitor.positions", {"positions": positions}, "Sovereign_Core")
-            
             await asyncio.sleep(5)
 
     # 9. التشغيل

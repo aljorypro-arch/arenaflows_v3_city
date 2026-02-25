@@ -36,6 +36,7 @@ class SwingEventDetector:
         # تتبع آخر swing معروف
         self.last_swing_high_index = None
         self.last_swing_low_index = None
+        self.last_reversal_direction = None  # 🛡️ تتبع آخر اتجاه تم التبليغ عنه صعوداً/هبوطاً
         
         logger.info(f"🔍 SwingEventDetector initialized for {symbol}")
     
@@ -57,102 +58,107 @@ class SwingEventDetector:
             قائمة بالأحداث المكتشفة
         """
         events = []
-        
+
         try:
-            # تشغيل محرك Swing
-            swing_result = self.swing_engine.calculate(df)
-            
-            if not swing_result or 'swings' not in swing_result:
+            # ✅ FIX: SwingMACD_Vector.محرك calculate() يُرجع list من dicts ليس dict['swings']
+            results = self.swing_engine.calculate(df)
+
+            if not results or not isinstance(results, list):
+                logger.debug("⚠️ SwingMACD_Vector returned empty list")
                 return events
-            
-            swings = swing_result['swings']
-            if swings is None or len(swings) == 0:
-                return events
-            
-            # البحث عن آخر swing high
-            swing_highs = swings[swings['type'] == 1]  # 1 = High
-            if len(swing_highs) > 0:
-                latest_high = swing_highs.iloc[-1]
+
+            # ✅ تحويل النتائج للبحث عن swing points
+            high_swings = []
+            low_swings  = []
+
+            for i, rec in enumerate(results):
+                st = rec.get('swing_type')
+                if st == "High Swing":
+                    high_swings.append({
+                        'index': i,
+                        'price': rec.get('price_at_swing') or rec.get('high', 0),
+                        'bars_ago': len(results) - 1 - i
+                    })
+                elif st == "Low Swing":
+                    low_swings.append({
+                        'index': i,
+                        'price': rec.get('price_at_swing') or rec.get('low', 0),
+                        'bars_ago': len(results) - 1 - i
+                    })
+
+            # ✅ Swing High جديد
+            if high_swings:
+                latest_high = high_swings[-1]
                 latest_high_index = latest_high['index']
-                
-                # التحقق من أنه swing جديد
+
                 if self.last_swing_high_index is None or latest_high_index > self.last_swing_high_index:
                     self.last_swing_high_index = latest_high_index
-                    
-                    # إصدار حدث
+
                     event = CourtEvent(
                         event_type=EventType.SWING_HIGH_FORMED,
                         symbol=self.symbol,
                         timestamp=current_time,
                         price=float(latest_high['price']),
                         metadata={
-                            "swing_index": int(latest_high_index),
-                            "bars_ago": int(latest_high.get('bars_ago', 0)),
-                            "previous_low_price": float(latest_high.get('previous_opposite_price', 0)),
+                            "swing_index": latest_high_index,
+                            "bars_ago": latest_high['bars_ago'],
                             "detector": "SwingEventDetector"
                         },
                         detector_name="SwingEventDetector",
-                        priority=2  # مهم
+                        priority=2
                     )
-                    
                     events.append(event)
-                    logger.info(f"🔺 Swing High formed at {event.price:.2f} (index={latest_high_index})")
-            
-            # البحث عن آخر swing low
-            swing_lows = swings[swings['type'] == -1]  # -1 = Low
-            if len(swing_lows) > 0:
-                latest_low = swing_lows.iloc[-1]
+                    logger.info(f"🔺 Swing High formed @ {event.price:.2f} (index={latest_high_index}, bars_ago={latest_high['bars_ago']})")
+
+            # ✅ Swing Low جديد
+            if low_swings:
+                latest_low = low_swings[-1]
                 latest_low_index = latest_low['index']
-                
-                # التحقق من أنه swing جديد
+
                 if self.last_swing_low_index is None or latest_low_index > self.last_swing_low_index:
                     self.last_swing_low_index = latest_low_index
-                    
-                    # إصدار حدث
+
                     event = CourtEvent(
                         event_type=EventType.SWING_LOW_FORMED,
                         symbol=self.symbol,
                         timestamp=current_time,
                         price=float(latest_low['price']),
                         metadata={
-                            "swing_index": int(latest_low_index),
-                            "bars_ago": int(latest_low.get('bars_ago', 0)),
-                            "previous_high_price": float(latest_low.get('previous_opposite_price', 0)),
+                            "swing_index": latest_low_index,
+                            "bars_ago": latest_low['bars_ago'],
                             "detector": "SwingEventDetector"
                         },
                         detector_name="SwingEventDetector",
-                        priority=2  # مهم
+                        priority=2
                     )
-                    
                     events.append(event)
-                    logger.info(f"🔻 Swing Low formed at {event.price:.2f} (index={latest_low_index})")
-            
-            # كشف انعكاسات الاتجاه
-            if len(swing_highs) >= 2 and len(swing_lows) >= 2:
-                reversal_event = self._detect_reversal(swing_highs, swing_lows, current_time, current_price)
-                if reversal_event:
-                    events.append(reversal_event)
-            
+                    logger.info(f"🔻 Swing Low formed @ {event.price:.2f} (index={latest_low_index}, bars_ago={latest_low['bars_ago']})")
+
+            # ✅ Reversal كشف الانعكاس
+            if len(high_swings) >= 2 and len(low_swings) >= 2:
+                rev = self._detect_reversal_v2(high_swings[-2:], low_swings[-2:], current_time, current_price)
+                if rev:
+                    events.append(rev)
+
         except Exception as e:
             logger.error(f"❌ Error detecting swing events: {e}")
             import traceback
             traceback.print_exc()
-        
+
         return events
-    
-    def _detect_reversal(
+    def _detect_reversal_v2(
         self,
-        swing_highs: Any,
-        swing_lows: Any,
+        last_two_highs: List[Dict],
+        last_two_lows: List[Dict],
         current_time: datetime,
         current_price: float
     ) -> Optional[CourtEvent]:
         """
-        كشف انعكاس الاتجاه (Swing Reversal).
+        كشف انعكاس الاتجاه (Swing Reversal) باستخدام القوائم (v2).
         
         Args:
-            swing_highs: DataFrame للقمم
-            swing_lows: DataFrame للقيعان
+            last_two_highs: قائمة بآخر قمتين
+            last_two_lows: قائمة بآخر قاعين
             current_time: الوقت الحالي
             current_price: السعر الحالي
             
@@ -160,51 +166,54 @@ class SwingEventDetector:
             حدث انعكاس إذا وُجد
         """
         try:
-            # الحصول على آخر قمتين وآخر قاعين
-            last_two_highs = swing_highs.iloc[-2:]['price'].values
-            last_two_lows = swing_lows.iloc[-2:]['price'].values
+            if len(last_two_highs) != 2 or len(last_two_lows) != 2:
+                return None
+                
+            high1, high2 = last_two_highs[0]['price'], last_two_highs[1]['price']
+            low1, low2 = last_two_lows[0]['price'], last_two_lows[1]['price']
             
             # كشف Higher High + Higher Low (انعكاس صعودي)
-            if len(last_two_highs) == 2 and len(last_two_lows) == 2:
-                higher_high = last_two_highs[1] > last_two_highs[0]
-                higher_low = last_two_lows[1] > last_two_lows[0]
+            if high2 > high1 and low2 > low1:
+                if self.last_reversal_direction == "BULLISH":
+                    return None
                 
-                if higher_high and higher_low:
-                    return CourtEvent(
-                        event_type=EventType.SWING_REVERSAL,
-                        symbol=self.symbol,
-                        timestamp=current_time,
-                        price=current_price,
-                        metadata={
-                            "direction": "BULLISH",
-                            "pattern": "Higher High + Higher Low",
-                            "detector": "SwingEventDetector"
-                        },
-                        detector_name="SwingEventDetector",
-                        priority=3  # طارئ
-                    )
+                self.last_reversal_direction = "BULLISH"
+                return CourtEvent(
+                    event_type=EventType.SWING_REVERSAL,
+                    symbol=self.symbol,
+                    timestamp=current_time,
+                    price=current_price,
+                    metadata={
+                        "direction": "BULLISH",
+                        "pattern": "Higher High + Higher Low",
+                        "detector": "SwingEventDetector"
+                    },
+                    detector_name="SwingEventDetector",
+                    priority=3  # طارئ
+                )
+            
+            # كشف Lower Low + Lower High (انعكاس هبوطي)
+            if low2 < low1 and high2 < high1:
+                if self.last_reversal_direction == "BEARISH":
+                    return None
                 
-                # كشف Lower Low + Lower High (انعكاس هبوطي)
-                lower_low = last_two_lows[1] < last_two_lows[0]
-                lower_high = last_two_highs[1] < last_two_highs[0]
-                
-                if lower_low and lower_high:
-                    return CourtEvent(
-                        event_type=EventType.SWING_REVERSAL,
-                        symbol=self.symbol,
-                        timestamp=current_time,
-                        price=current_price,
-                        metadata={
-                            "direction": "BEARISH",
-                            "pattern": "Lower Low + Lower High",
-                            "detector": "SwingEventDetector"
-                        },
-                        detector_name="SwingEventDetector",
-                        priority=3  # طارئ
-                    )
+                self.last_reversal_direction = "BEARISH"
+                return CourtEvent(
+                    event_type=EventType.SWING_REVERSAL,
+                    symbol=self.symbol,
+                    timestamp=current_time,
+                    price=current_price,
+                    metadata={
+                        "direction": "BEARISH",
+                        "pattern": "Lower Low + Lower High",
+                        "detector": "SwingEventDetector"
+                    },
+                    detector_name="SwingEventDetector",
+                    priority=3  # طارئ
+                )
         
         except Exception as e:
-            logger.debug(f"Could not detect reversal: {e}")
+            logger.debug(f"Could not detect reversal v2: {e}")
         
         return None
     
@@ -212,4 +221,5 @@ class SwingEventDetector:
         """إعادة تعيين الحالة."""
         self.last_swing_high_index = None
         self.last_swing_low_index = None
+        self.last_reversal_direction = None
         logger.info("🔄 SwingEventDetector reset")
