@@ -42,6 +42,7 @@ from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import SwingMACD_
 from src.intelligence.cognition.archivist import CognitionArchivist
 from src.libraries.indicators.uranus.uranus_v2 import UranusLibrary, MarketStructureEvent
 from src.governor.sovereign_governor import SovereignGovernor
+from src.intelligence.reinforcement.reinforcement_layer import ReinforcementLayer
 
 # Logging Setup
 log_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
@@ -89,11 +90,12 @@ def zero_state_reset(project_root):
         try: os.remove(db_path); print(f"   - Purged Database: {os.path.basename(db_path)}")
         except: pass
     
-    # 3. Karma
+    # 3. Karma — ⚠️ SOVEREIGN LEARNING: لا حذف للكارما — التعلم يتراكم عبر الجلسات
     karma_path = os.path.join(project_root, "data", "karma_ledger_bull_run_canvas_TF_5m.json")
     if os.path.exists(karma_path):
-        try: os.remove(karma_path); print(f"   - Reset Karma: {os.path.basename(karma_path)}")
-        except: pass
+        print(f"   📚 [LEARNING] KarmaLedger preserved — loading previous judge weights...")
+    else:
+        print(f"   🆕 [LEARNING] First session — KarmaLedger will be created fresh.")
 
 async def generate_bull_run_canvas():
     print("\n" + "="*80)
@@ -229,11 +231,27 @@ async def generate_bull_run_canvas():
     print(f"🔹 Bull Run Period: {start_ts} to {end_ts}")
     print(f"📊 Analyzing {len(simulation_df)} candles for the story ({len(chart_df)} on chart).")
 
-    # 🏛️ INITIALIZE SOVEREIGN GOVERNOR
+    # 🏛️ INITIALIZE SOVEREIGN GOVERNOR (with Persistent Memory)
     logs_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
     trades_log = os.path.join(logs_dir, "flashback_trades_TF_5m.log")
     cognition_log = os.path.join(logs_dir, "flashback_cognition_TF_5m.log")
-    governor = SovereignGovernor(trades_log, cognition_log)
+    gov_state_path = os.path.join(project_root, "data", "governor_permanent_state.json")
+    gov_memory_path = os.path.join(project_root, "data", "sovereign_memory.json")
+    governor = SovereignGovernor(
+        trades_log,
+        cognition_log,
+        state_path=gov_state_path,
+        memory_path=gov_memory_path,
+    )
+
+    # 🎯 INITIALIZE REINFORCEMENT LAYER
+    patterns_path = os.path.join(project_root, "data", "golden_patterns.json")
+    active_judge_ids = [j.__class__.__name__ for j in judges]
+    reinforcement = ReinforcementLayer(
+        karma_ledger=karma,
+        patterns_path=patterns_path,
+        active_judges=active_judge_ids,  # لحماية القاضي الأخير من الحظر
+    )
     
     # Visual Tracking
     case_id_counter = 100
@@ -1396,7 +1414,73 @@ async def generate_bull_run_canvas():
     print(f"   PnL: ${pnl:+.2f} ({pnl_pct:+.2f}%)")
     print(f"   Max Drawdown: {mdd:.2f}%")
     print(f"   Trades Executed: {len(trade_events)}")
-    
+
+    # ─────────────────────────────────────────────
+    # 🧠 SOVEREIGN LEARNING: تحديث التعلم التراكمي
+    # ─────────────────────────────────────────────
+    print("\n" + "="*60)
+    print("🧠 SOVEREIGN LEARNING — Post-Session Update")
+    print("="*60)
+
+    # 1. ReinforcementLayer: حساب أداء الصفقات وتعديل أوزان القضاة
+    if trade_events:
+        # بناء قائمة الصفقات المكتملة (دخول + خروج)
+        open_trade = None
+        for t in trade_events:
+            action = t.get('action')
+            if action in ['LONG', 'SHORT']:
+                open_trade = t
+            elif action == 'EXIT' and open_trade:
+                entry_p = open_trade.get('price', 0.0)
+                exit_p = t.get('price', 0.0)
+                direction = open_trade.get('action', 'LONG')
+                if entry_p > 0:
+                    if direction == 'LONG':
+                        pnl_trade_pct = (exit_p - entry_p) / entry_p
+                    else:
+                        pnl_trade_pct = (entry_p - exit_p) / entry_p
+                    pnl_trade_abs = pnl_trade_pct * (open_trade.get('size', 0.0) * entry_p)
+
+                    # احصل على نظام السوق من governor_history في وقت الدخول
+                    entry_ts = open_trade.get('timestamp', 0)
+                    regime_at_entry = "TRANSITION"
+                    for gh in governor_history:
+                        if gh['timestamp'] <= entry_ts:
+                            regime_at_entry = gh.get('regime', 'TRANSITION')
+                        else:
+                            break
+
+                    reinforcement.process_closed_trade(
+                        judge_id="Judge_Sovereign_V4_Supreme",
+                        pnl=pnl_trade_abs,
+                        pnl_pct=pnl_trade_pct,
+                        entry_price=entry_p,
+                        exit_price=exit_p,
+                        direction=direction,
+                        regime_at_entry=regime_at_entry,
+                        timestamp_ms=t.get('timestamp', 0),
+                    )
+                open_trade = None
+
+    # 2. عرض ملخص ReinforcementLayer
+    rl_summary = reinforcement.get_session_summary()
+    print(f"   🎯 Reinforcement Summary:")
+    print(f"      Wins: {rl_summary['wins']} | Losses: {rl_summary['losses']}")
+    print(f"      Win Rate: {rl_summary['win_rate']:.1%}")
+    print(f"      Golden Patterns Total: {rl_summary['golden_patterns_total']}")
+
+    # 3. حفظ حالة Governor وذاكرة AIMetaMemory
+    governor.commit_and_save()
+
+    # 4. عرض أوزان القضاة الحالية بعد التحديث
+    print("\n   ⚖️ Updated Judge Weights (KarmaLedger):")
+    for judge_name, weight in karma.judges_weights.items():
+        status = '✅' if weight >= karma.BAN_THRESHOLD else '🚫 BANNED'
+        print(f"      {status} {judge_name}: {weight:.3f}")
+    print("="*60)
+    print("✅ SOVEREIGN LEARNING COMPLETE — Memory saved for next session.")
+    print("="*60)
+
     for t in tasks: t.cancel()
     await bus.stop()
 
