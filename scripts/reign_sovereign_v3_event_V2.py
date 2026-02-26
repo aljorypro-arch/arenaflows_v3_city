@@ -33,7 +33,9 @@ from src.agents.binance_executor_v3 import BinanceExecutorV3
 # 🎯 Event-Driven Court System
 from src.intelligence.swing_event_detector import SwingEventDetector
 from src.court2.trigger_queue import CourtTriggerQueue
-from src.core.candle_monitor import SovereignCandleMonitor
+from src.court2.data_warehouse import DataWarehouse # This line was added based on the instruction's snippet
+from src.court2.decree_handler import DecreeManager  # ✅ نظام المراسيم الموديلر
+from src.core.candle_monitor import SovereignCandleMonitor # Corrected from 'reignCandleMonitor'
 from src.court2.event_types import CourtEvent, EventType
 
 from src.court2.council import CouncilSession
@@ -359,6 +361,9 @@ async def main():
     logger.console("📡 Candle monitor callback registered")
 
     # --- Real-Time Stream Logic ---
+    sent_events_registry = set()  # ✅ لمنع تكرار إرسال الأحداث لنفس الشمعة
+    warmup_notified = False       # ✅ لتنبيه المستخدم بانتهاء الـ Warm-up
+
     async def monitor_feed(event):
         """تحديث بيانات لوحة القيادة + كشف الأحداث."""
         try:
@@ -371,9 +376,11 @@ async def main():
             symbol = payload.get("symbol")
             refresh_active_symbol()
 
-            # Filter: Active symbol only
-            if symbol != current_active_symbol:
-                return
+            # ✅ تنبيه بانتهاء فترة الـ Warm-up (أول بيانات حية تصل)
+            nonlocal warmup_notified
+            if not payload.get("is_history") and not warmup_notified:
+                warmup_notified = True
+                logger.console("🔥 [SYSTEM] Historical synchronization COMPLETE. Sovereign System is now ACTIVE and Monitoring.")
 
             tf = payload.get("timeframe", "")
 
@@ -395,8 +402,12 @@ async def main():
                             current_time=dt_obj
                         )
                         for evt in events:
-                            trigger_queue.add_event(evt)
-                            logger.info(f"📢 Swing detected: {evt.event_type.value} @ {evt.price:.2f}")
+                            # ✅ Debouncing: منع تكرار الأحداث الهيكلية لنفس الشمعة
+                            evt_key = (symbol, tf, evt.event_type.value, dt_obj.isoformat())
+                            if evt_key not in sent_events_registry:
+                                trigger_queue.add_event(evt)
+                                sent_events_registry.add(evt_key)
+                                logger.info(f"📢 Swing detected: {evt.event_type.value} @ {evt.price:.2f}")
 
                         # 1. Golden Trigger Engine (Uranus, SwingMACD, MACDSignals)
                         has_golden = False
@@ -409,32 +420,58 @@ async def main():
                             for uev in (uranus_evts or []):
                                 uev_type = str(getattr(uev, 'type', ''))
                                 if 'BOS' in uev_type.upper():
-                                    has_golden = True
-                                    trigger_queue.add_event(CourtEvent(
-                                        event_type=EventType.STRUCTURE_BREAK_BULL if 'UP' in str(getattr(uev,'direction','')).upper() else EventType.STRUCTURE_BREAK_BEAR,
-                                        symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=3, metadata={"source": "URANUS_BOS"}
-                                    ))
+                                    evt_type = EventType.STRUCTURE_BREAK_BULL if 'UP' in str(getattr(uev,'direction','')).upper() else EventType.STRUCTURE_BREAK_BEAR
+                                    
+                                    # ✅ Debouncing: منع التكرار لنفس الشمعة
+                                    evt_key = (symbol, tf, evt_type.value, dt_obj.isoformat())
+                                    if evt_key not in sent_events_registry:
+                                        has_golden = True
+                                        trigger_queue.add_event(CourtEvent(
+                                            event_type=evt_type,
+                                            symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=3, metadata={"source": "URANUS_BOS"}
+                                        ))
+                                        sent_events_registry.add(evt_key)
+                                        logger.console(f"🌟 [GOLDEN] Structure Break detected! ({evt_type.value})")
 
                             # ── SwingMACD V4 ──
                             if len(df_15m) > 30:
                                 ind_g = swingmacd_golden.calculate(df_15m.tail(100), output_format='dataclass')
                                 ctx_g = ind_g.get('market_context') if ind_g else None
                                 if ctx_g and float(getattr(ctx_g, 'confidence', 0) or 0) >= 0.70:
-                                    has_golden = True
-                                    trigger_queue.add_event(CourtEvent(
-                                        event_type=EventType.STRUCTURE_BREAK_BULL if str(getattr(ctx_g,'trend','')).upper() == 'BULLISH' else EventType.STRUCTURE_BREAK_BEAR,
-                                        symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=2, metadata={"source": "SWINGMACD_V4"}
-                                    ))
+                                    evt_type = EventType.STRUCTURE_BREAK_BULL if str(getattr(ctx_g,'trend','')).upper() == 'BULLISH' else EventType.STRUCTURE_BREAK_BEAR
+                                    
+                                    # ✅ Debouncing
+                                    evt_key = (symbol, tf, evt_type.value, dt_obj.isoformat())
+                                    if evt_key not in sent_events_registry:
+                                        has_golden = True
+                                        trigger_queue.add_event(CourtEvent(
+                                            event_type=evt_type,
+                                            symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=2, metadata={"source": "SWINGMACD_V4"}
+                                        ))
+                                        sent_events_registry.add(evt_key)
+                                        logger.console(f"🌟 [GOLDEN] Trend Alignment detected! ({evt_type.value})")
 
                             # ── MACD SIGNALS ──
                             macd_sigs = macd_signals_engine.detect(df_15m)
                             if macd_sigs:
-                                has_golden = True
                                 for msig in macd_sigs:
-                                    trigger_queue.add_event(CourtEvent(
-                                        event_type=EventType.MACD_DIVERGENCE if 'DIV' in msig.signal_type.value.upper() else EventType.MACD_BULLISH_CROSS,
-                                        symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=2, metadata={"source": "MACD"}
-                                    ))
+                                    evt_type = EventType.MACD_DIVERGENCE if 'DIV' in msig.signal_type.value.upper() else EventType.MACD_BULLISH_CROSS
+                                    
+                                    # ✅ Debouncing
+                                    evt_key = (symbol, tf, evt_type.value, dt_obj.isoformat())
+                                    if evt_key not in sent_events_registry:
+                                        has_golden = True
+                                        trigger_queue.add_event(CourtEvent(
+                                            event_type=evt_type,
+                                            symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=2, metadata={"source": "MACD"}
+                                        ))
+                                        sent_events_registry.add(evt_key)
+                                        logger.console(f"📡 [MACD] Signal detected: {msig.signal_type.value} @ {current_price_val:.2f}")
+
+                            # 🧹 تنظيف السجل (حافظ على آخر 50 مفتاح لمنع التضخم)
+                            if len(sent_events_registry) > 50:
+                                # تحويل لمجموعة جديدة بها آخر 20 عنصر فقط
+                                sent_events_registry = set(list(sent_events_registry)[-20:])
 
                         except Exception as ge: logger.debug(f"Golden error: {ge}")
 
@@ -538,63 +575,18 @@ async def main():
     
     market_source = BinanceLiveAgent("RealityGate", bus, symbols, intervals)
     
-    # 7. معالج المراسيم (Decree Listener)
-    async def handle_decree(event):
-        nonlocal COUNCIL_ACTIVE
-        command_raw = event.payload.get("command", "").strip()
-        parts = command_raw.split()
-        if not parts: return
-        
-        command = parts[0].lower()
-        args = parts[1:]
-        
-        logger.console(f"⚔️ استلام مرسوم سيادي: {command_raw}")
-        
-        if command == "/status":
-            status_msg = f"Council: {'ACTIVE' if COUNCIL_ACTIVE else 'HALTED'} | Judges: {len(judges)} | Mode: Event-Driven"
-            await bus.publish("court.proclamation", {"message": status_msg}, "Sovereign_Core")
-        
-        elif command == "/halt":
-            COUNCIL_ACTIVE = False
-            await bus.publish("court.proclamation", {"message": "🚫 COUNCIL HALTED: New sessions suspended."}, "Sovereign_Core")
-            
-        elif command == "/resume":
-            COUNCIL_ACTIVE = True
-            await bus.publish("court.proclamation", {"message": "⚖️ COUNCIL RESUMED: Event monitoring active."}, "Sovereign_Core")
-            
-        elif command == "/judges":
-            report = "🏛️ Active Judges Summary:\n"
-            for j in judges:
-                w = await karma.get_judge_weight(j.name)
-                report += f"- {j.name}: Weight={w:.2f}\n"
-            await bus.publish("court.proclamation", {"message": report}, "Sovereign_Core")
-            
-        elif command == "/events":
-            # Show pending events
-            pending = len(trigger_queue.event_queue)
-            last_time = trigger_queue.last_convene_time
-            report = f"📊 Event Queue Status:\n"
-            report += f"- Pending events: {pending}\n"
-            report += f"- Last session: {last_time}\n"
-            await bus.publish("court.proclamation", {"message": report}, "Sovereign_Core")
-            
-        elif command == "/panic":
-            COUNCIL_ACTIVE = False
-            await bus.publish("court.proclamation", {"message": "🔥 PANIC PROTOCOL: Halted."}, "Sovereign_Core")
-            
-        elif command == "/set_weight":
-            if len(args) < 2:
-                await bus.publish("court.proclamation", {"message": "❌ Usage: /set_weight <name> <value>"}, "Sovereign_Core")
-                return
-            j_name, val = args[0], args[1]
-            try:
-                await karma.update_reputation(j_name, float(val))
-                await bus.publish("court.proclamation", {"message": f"⚖️ Manual Override: {j_name} weight set to {val}"}, "Sovereign_Core")
-            except:
-                await bus.publish("court.proclamation", {"message": "❌ Invalid weight value."}, "Sovereign_Core")
+    # 7. معالج المراسيم (Modular Decree Hook)
+    decree_ctx = {"COUNCIL_ACTIVE": COUNCIL_ACTIVE} # سياق مشترك لمشاركة حالة المجلس
+    decree_manager = DecreeManager(bus, judges, karma, trigger_queue, decree_ctx)
 
-        else:
-            await bus.publish("court.proclamation", {"message": f"Unknown Decree: {command}"}, "Sovereign_Core")
+    async def handle_decree(event):
+        command_raw = event.payload.get("command", "").strip()
+        logger.console(f"⚔️ استلام مرسوم سيادي: {command_raw}")
+        await decree_manager.execute(command_raw)
+        
+        # مزامنة الحالة للمحرك الأساسي (في حال تغيرت بداخل الميدل وير)
+        nonlocal COUNCIL_ACTIVE
+        COUNCIL_ACTIVE = decree_ctx["COUNCIL_ACTIVE"]
 
     bus.subscribe("decree.execute", handle_decree)
 

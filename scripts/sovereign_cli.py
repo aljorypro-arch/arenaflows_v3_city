@@ -58,6 +58,11 @@ class SovereignCLI:
             "last_high": 0.0,
             "last_low": 0.0
         }
+
+        # ✅ تحسين: قائمة الأحداث الأخيرة للعرض
+        self.event_history = []
+        self.last_verdict = "WAIT"
+        self.last_verdict_score = 0.0
         
         # System Health (CPU/RAM)
         self.system = {
@@ -81,12 +86,13 @@ class SovereignCLI:
         self.last_heartbeat_log = datetime.now() - timedelta(minutes=5)  # ✅ تحسين 3
 
         # Build UI Components
-        self.log_area = TextArea(text="Waiting for heart pulse...", read_only=True)
-        self.stats_area   = FormattedTextControl(self.render_stats)
-        self.session_area = FormattedTextControl(self.render_session)
-        self.pos_area     = FormattedTextControl(self.render_positions)
-        self.chart_area   = FormattedTextControl(self.render_chart)
-        self.command_input = TextArea(height=1, prompt="📜 Decree > ", multiline=False, accept_handler=self.send_decree)
+        self.log_area = TextArea(text="Waiting for heart pulse...", read_only=True, focusable=False)
+        self.stats_area     = FormattedTextControl(self.render_stats, focusable=False)
+        self.session_area   = FormattedTextControl(self.render_session, focusable=False)
+        self.pos_area       = FormattedTextControl(self.render_positions, focusable=False)
+        self.chart_area     = FormattedTextControl(self.render_chart, focusable=False)
+        self.event_view_area = FormattedTextControl(self.render_event_view, focusable=False) # ✅ قسم جديد
+        self.command_input  = TextArea(height=None, prompt="📜 Decree > ", multiline=False, accept_handler=self.send_decree, focusable=True)
 
         self.kb = KeyBindings()
         @self.kb.add('c-c')
@@ -95,18 +101,44 @@ class SovereignCLI:
             self.running = False
             event.app.exit()
 
+        @self.kb.add('tab')
+        @self.kb.add('escape')
+        def _(event):
+            """العودة للـ Terminal فوراً."""
+            event.app.layout.focus(self.command_input)
+
+        from prompt_toolkit.layout.dimension import Dimension
         self.root_container = HSplit([
-            Frame(Window(content=self.chart_area, height=18), title="📊 Sovereign Live Chart"),
+            Frame(Window(content=self.chart_area, height=Dimension(min=6, weight=3)), title="📊 Sovereign Live Chart"),
+            
+            # 🏛️ الصف الأوسط - الإحصائيات (ارتفاع ثابت تقريباً أو وزن متوسط)
             VSplit([
-                Frame(Window(content=self.stats_area,   height=14), title="🏛️ Sovereign Stats"),
-                Frame(Window(content=self.session_area, height=14), title="⚖️ Session & Judges"),
-                Frame(Window(content=self.pos_area,     height=14), title="⚔️ Active Positions"),
+                Frame(Window(content=self.stats_area,   height=Dimension(min=4, weight=1)), title="🏛️ Sovereign Stats"),
+                Frame(Window(content=self.session_area, height=Dimension(min=4, weight=1)), title="⚖️ Session & Judges"),
+                Frame(Window(content=self.pos_area,     height=Dimension(min=4, weight=1)), title="⚔️ Active Positions"),
             ]),
-            Frame(self.log_area, height=8, title="📡 Live Proclamation Feed"),
-            Frame(self.command_input, title="⌨️ Terminal (Enter to send)")
+            
+            # 📜 قسم الأحداث والقرارات
+            Frame(Window(content=self.event_view_area, height=Dimension(min=3, weight=1)), title="📜 Event & Immediate Verdict"),
+            
+            # 📡 سجل التصريحات (Live Feed)
+            Frame(self.log_area, height=Dimension(min=3, weight=1), title="📡 Live Proclamation Feed"),
+            
+            # ⌨️ التيرمينال
+            Frame(self.command_input, height=Dimension(min=5, weight=2), title="⌨️ Terminal (Enter to send)")
         ])
 
-        self.app = Application(layout=Layout(self.root_container), key_bindings=self.kb, full_screen=True)
+        self.app = Application(
+            layout=Layout(self.root_container, focused_element=self.command_input),
+            key_bindings=self.kb,
+            full_screen=True,
+            mouse_support=True
+        )
+
+        # ✅ مفتاح إضافي للتركيز السريع بالماوس أو الكيبورد
+        @self.kb.add('f1')
+        def _(event):
+            event.app.layout.focus(self.command_input)
         self.ipc_writer = None
         
         # ✅ مزامنة الحالة البدائية من ملف المونيتور
@@ -137,13 +169,15 @@ class SovereignCLI:
                     data = json.load(f)
                     h = data.get("history", [])[-60:]
                     for candle in h:
-                        # ✅ تحويل الوقت إلى التوقيت المحلي للسيادة (+3 ساعات)
-                        dt = datetime.fromisoformat(candle["time"]) + timedelta(hours=3)
-                        self.chart_data["dates"].append(dt.strftime("%H:%M"))
-                        self.chart_data["Open"].append(candle["open"])
-                        self.chart_data["High"].append(candle["high"])
-                        self.chart_data["Low"].append(candle["low"])
-                        self.chart_data["Close"].append(candle["close"])
+                        o, hi, lo, c = candle.get("open"), candle.get("high"), candle.get("low"), candle.get("close")
+                        if all(v is not None for v in [o, hi, lo, c]):
+                            # ✅ تحويل الوقت إلى التوقيت المحلي للسيادة (+3 ساعات)
+                            dt = datetime.fromisoformat(candle["time"]) + timedelta(hours=3)
+                            self.chart_data["dates"].append(dt.strftime("%H:%M"))
+                            self.chart_data["Open"].append(float(o))
+                            self.chart_data["High"].append(float(hi))
+                            self.chart_data["Low"].append(float(lo))
+                            self.chart_data["Close"].append(float(c))
                     
                     bal = data.get("balance", [])
                     if bal:
@@ -329,21 +363,55 @@ class SovereignCLI:
 
     # ─────────────────────────────────────────────────────────────
     def render_positions(self):
-        """⚔️ Active Positions."""
-        table = Table(show_header=True, header_style="bold green", expand=True, box=None)
-        table.add_column("Side",  justify="center")
-        table.add_column("Entry", justify="center")
-        table.add_column("PnL",   justify="center")
-
+        """⚔️ Active Positions (Enhanced)."""
+        console = Console(width=48, file=StringIO(), force_terminal=True, color_system="standard")
+        
         if not self.positions:
-            table.add_row("[dim]---[/dim]", "[dim]No open positions[/dim]", "[dim]---[/dim]")
+            console.print("\n\n[dim]No open positions[/dim]")
         else:
             for p in self.positions:
-                side = f"[cyan]{p['side']}[/cyan]" if p['side'] == "LONG" else f"[magenta]{p['side']}[/magenta]"
-                pnl  = f"[green]+{p['pnl']}%[/green]" if p['pnl'] > 0 else f"[red]{p['pnl']}%[/red]"
-                table.add_row(side, str(p['entry']), pnl)
+                side = p.get('side', '???')
+                entry = p.get('entry', 0.0)
+                amount = p.get('size', p.get('amount', 200)) # افتراضي 200 كما في الرسم
+                pnl_usdt = p.get('pnl_usdt', p.get('pnl', 0.0))
+                
+                side_str = f"[bold green]LONG[/bold green]" if side == "LONG" else f"[bold red]SHORT[/bold red]"
+                pnl_color = "green" if pnl_usdt >= 0 else "red"
+                pnl_sign = "+" if pnl_usdt >= 0 else ""
+                
+                # تنسيق مطابق للرسم: Side Amount +PnL USDT
+                console.print(f"\n {side_str} {amount}  [{pnl_color}]{pnl_sign}{pnl_usdt:,.2f} USDT[/{pnl_color}]")
+        
+        return ANSI(console.file.getvalue())
 
-        console = Console(width=48, file=StringIO(), force_terminal=True, color_system="standard")
+    # ─────────────────────────────────────────────────────────────
+    def render_event_view(self):
+        """📜 Event List (Left) + Large Verdict Box (Center/Right)."""
+        console = Console(width=140, file=StringIO(), force_terminal=True, color_system="standard")
+        
+        # تقسيم العرض
+        v = self.last_verdict
+        v_color = "green" if v == "BUY" else ("red" if v == "SELL" else "yellow")
+        v_box = f"[{v_color}]╔══════════════════╗[/{v_color}]\n" \
+                f"[{v_color}]║    {v:^10}    ║[/{v_color}]\n" \
+                f"[{v_color}]╚══════════════════╝[/{v_color}]"
+        
+        # توليد قائمة الأحداث
+        evt_list = []
+        for e in self.event_history[-8:]:
+            t = e.get("time", "")
+            msg = e.get("msg", "")
+            evt_list.append(f"[dim]{t}[/dim] {msg}")
+        
+        evt_str = "\n".join(evt_list) if evt_list else "[dim]Waiting for events...[/dim]"
+
+        # تجميع العرض النهائي (أحداث على اليسار، قرار كبير في المنتصف)
+        table = Table(show_header=False, box=None, expand=True)
+        table.add_column("Events", width=80)
+        table.add_column("Verdict", width=40, justify="center")
+        
+        table.add_row(evt_str, v_box)
+        
         console.print(table)
         return ANSI(console.file.getvalue())
 
@@ -413,11 +481,16 @@ class SovereignCLI:
                         dt = datetime.fromisoformat(t_str) + timedelta(hours=3)
                         time_only = dt.strftime("%H:%M")
                         if not self.chart_data["dates"] or self.chart_data["dates"][-1] != time_only:
-                            self.chart_data["dates"].append(time_only)
-                            self.chart_data["Open"].append(payload.get("open"))
-                            self.chart_data["High"].append(payload.get("high"))
-                            self.chart_data["Low"].append(payload.get("low"))
-                            self.chart_data["Close"].append(payload.get("close"))
+                            # ✅ ضمان المزامنة: لا تضف إلا إذا كانت كافة البيانات موجودة
+                            o, h, l, c = payload.get("open"), payload.get("high"), payload.get("low"), payload.get("close")
+                            if all(v is not None for v in [o, h, l, c]):
+                                self.chart_data["dates"].append(time_only)
+                                self.chart_data["Open"].append(float(o))
+                                self.chart_data["High"].append(float(h))
+                                self.chart_data["Low"].append(float(l))
+                                self.chart_data["Close"].append(float(c))
+                            else:
+                                logger.debug(f"⚠️ Skipping candle sync due to missing OHLC: {payload}")
                             
                             # الحفاظ على حجم البيانات
                             max_bars = 60
@@ -460,6 +533,10 @@ class SovereignCLI:
             score  = result.get("score", 0)
             self.session["last_signal"] = action
             self.session["swings"] += 1
+            
+            # ✅ تحديث القرار الكبير
+            self.last_verdict = action
+            self.last_verdict_score = score
 
             self.court_history.append({
                 "time": datetime.now().strftime("%H:%M"),
@@ -532,10 +609,16 @@ class SovereignCLI:
             self.add_log(f"🌀 {topic}")
 
     # ─────────────────────────────────────────────────────────────
+    # ─────────────────────────────────────────────────────────────
     def add_log(self, msg):
         now = datetime.now().strftime("%H:%M:%S")
         self.logs.append(f"[{now}] {msg}")
-        # ✅ تحسين: حد 20 حدث مرئي
+        
+        # ✅ إضافة للأحداث في القسم السفلي الجديد أيضاً
+        self.event_history.append({"time": now, "msg": msg})
+        if len(self.event_history) > 20: self.event_history.pop(0)
+
+        # ✅ تحسين: حد 20 حدث مرئي في الفيد القديم
         if len(self.logs) > 20:
             self.logs.pop(0)
         self.log_area.text = "\n".join(self.logs)

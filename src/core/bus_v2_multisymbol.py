@@ -222,18 +222,42 @@ class MultiSymbolMessageBus:
             # إعادة ضبط العداد
             self._event_counter.clear()
 
-    async def _handle_ipc(self, reader, writer):
-        """التعامل مع اتصال CLI."""
+    async def _handle_ipc(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
+        """التعامل مع اتصال CLI - قراءة الأوامر وبث البيانات."""
         addr = writer.get_extra_info('peername')
         logger.info(f"📟 التحام CLI جديد: {addr}")
         self._ipc_clients.append(writer)
+        
         try:
-            while self._running:
-                if writer.transport.is_closing():
+            while self._running and not writer.transport.is_closing():
+                # محاولة قراءة سطر من البيانات (تايم أوت سريع لتجنب التعليق)
+                try:
+                    data = await asyncio.wait_for(reader.readline(), timeout=1.0)
+                    if not data:
+                        break
+                    
+                    # تحويل البيانات المستلمة لحدث ونشره داخلياً
+                    try:
+                        event_dict = json.loads(data.decode())
+                        topic = event_dict.get("topic")
+                        payload = event_dict.get("payload", {})
+                        sender = event_dict.get("sender", "External_IPC")
+                        
+                        if topic:
+                            # نشر الحدث في الناقل ليعالجه المحرك
+                            asyncio.create_task(self.publish(topic, payload, sender))
+                            
+                    except json.JSONDecodeError:
+                        logger.error(f"❌ خطأ في تنسيق JSON من {addr}")
+                        
+                except asyncio.TimeoutError:
+                    # لا توجد بيانات حالياً، استمر في الحلقة
+                    continue
+                except ConnectionResetError:
                     break
-                await asyncio.sleep(2)
-        except Exception:
-            pass
+                    
+        except Exception as e:
+            logger.error(f"⚠️ خطأ في معالج IPC لـ {addr}: {e}")
         finally:
             if writer in self._ipc_clients:
                 self._ipc_clients.remove(writer)

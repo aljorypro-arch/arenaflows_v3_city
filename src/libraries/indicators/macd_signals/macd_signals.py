@@ -162,7 +162,7 @@ class MACDSignalsEngine:
                 macd_value  = macd_val,
                 description = f"MACD crossed above Signal ({curr_macd:.4f} > {curr_signal:.4f})",
             ))
-            logger.info(f"📡 [MACD] Bullish Cross @ {price:.2f} | Conf: {confidence:.0%}")
+            logger.debug(f"📡 [MACD] Bullish Cross @ {price:.2f} | Conf: {confidence:.0%}")
 
         # Bearish Cross: MACD كان فوق Signal ثم تراجع تحته
         elif prev_macd >= prev_signal and curr_macd < curr_signal:
@@ -177,7 +177,7 @@ class MACDSignalsEngine:
                 macd_value  = macd_val,
                 description = f"MACD crossed below Signal ({curr_macd:.4f} < {curr_signal:.4f})",
             ))
-            logger.info(f"📡 [MACD] Bearish Cross @ {price:.2f} | Conf: {confidence:.0%}")
+            logger.debug(f"📡 [MACD] Bearish Cross @ {price:.2f} | Conf: {confidence:.0%}")
 
         return signals
 
@@ -261,7 +261,7 @@ class MACDSignalsEngine:
                         f"but MACD LH ({curr_macd:.4f} < {prev_macd_high[1]:.4f})"
                     ),
                 ))
-                logger.info(f"📡 [MACD] Regular Bearish Divergence @ {curr_price:.2f}")
+                logger.debug(f"📡 [MACD] Regular Bearish Divergence @ {curr_price:.2f}")
 
             # Hidden Bearish: Price Lower High + MACD Higher High
             elif curr_price < prev_price_high[1] and curr_macd > prev_macd_high[1]:
@@ -277,7 +277,7 @@ class MACDSignalsEngine:
                         f"but MACD HH ({curr_macd:.4f} > {prev_macd_high[1]:.4f})"
                     ),
                 ))
-                logger.info(f"📡 [MACD] Hidden Bearish Divergence @ {curr_price:.2f}")
+                logger.debug(f"📡 [MACD] Hidden Bearish Divergence @ {curr_price:.2f}")
 
         # ── Regular Bullish: Price Lower Low + MACD Higher Low ──
         prev_price_low = self._find_pivots(price_series, self.lookback, find_highs=False)
@@ -297,7 +297,7 @@ class MACDSignalsEngine:
                         f"but MACD HL ({curr_macd:.4f} > {prev_macd_low[1]:.4f})"
                     ),
                 ))
-                logger.info(f"📡 [MACD] Regular Bullish Divergence @ {curr_price:.2f}")
+                logger.debug(f"📡 [MACD] Regular Bullish Divergence @ {curr_price:.2f}")
 
             # Hidden Bullish: Price Higher Low + MACD Lower Low
             elif curr_price > prev_price_low[1] and curr_macd < prev_macd_low[1]:
@@ -313,7 +313,7 @@ class MACDSignalsEngine:
                         f"but MACD LL ({curr_macd:.4f} < {prev_macd_low[1]:.4f})"
                     ),
                 ))
-                logger.info(f"📡 [MACD] Hidden Bullish Divergence @ {curr_price:.2f}")
+                logger.debug(f"📡 [MACD] Hidden Bullish Divergence @ {curr_price:.2f}")
 
         return signals
 
