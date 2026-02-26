@@ -145,6 +145,19 @@ class SwingEventDetector:
             import traceback
             traceback.print_exc()
 
+        # 🔍 تقرير الكشف (Detection Report)
+        if events:
+            logger.info(
+                f"🔍 [DETECTOR @ {current_time.strftime('%H:%M')}] "
+                f"رُصد {len(events)} حدث(أحداث) جديدة من {len(df)} شمعة | "
+                f"الأنواع: {[e.event_type.value for e in events]}"
+            )
+        else:
+            logger.debug(
+                f"🔍 [DETECTOR @ {current_time.strftime('%H:%M')}] "
+                f"لم يُرصد أي هيكل جديد من آخر {len(df)} شمعة."
+            )
+
         return events
     def _detect_reversal_v2(
         self,

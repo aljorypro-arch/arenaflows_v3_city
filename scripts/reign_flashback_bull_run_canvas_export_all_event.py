@@ -1,0 +1,895 @@
+"""
+⚡📊 الوميض المرتد السيادي - نظام شفافية الأحداث الكاملة
+Event Transparency Layer - Sovereign Flashback Engine
+الهدف: تسجيل كل الأحداث المكتشفة لكل شمعة + أسباب كل صفقة
+المخرج: JSONL files قابلة للتحليل الإحصائي اللاحق
+
+⚠️ هذا الملف لا يُعدّل الملف الأصلي أبداً
+"""
+
+import os
+import sys
+import asyncio
+import time
+import logging
+import json
+from datetime import datetime, timedelta
+from typing import Optional
+import pandas as pd
+from tqdm import tqdm
+
+# Setup Path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
+
+import src.court2.config as court_config
+import src.court2.mizan as mizan
+# 🔥 Hard-Patch Council Config for Backtest
+court_config.REQUIRED_JUDGES = set()
+court_config.DEGRADED_POSITION_REDUCTION = 1.0
+court_config.CONSENSUS_THRESHOLD = 0.01
+mizan.CONSENSUS_THRESHOLD = 0.01
+mizan.ELITE_PERCENTILE = 1.0
+
+from src.core.anti_spaghetti_guard import activate_guard
+activate_guard()
+
+from src.core.bus import MessageBus
+from src.court2.council import CouncilSession
+from src.court.karma_ledger import KarmaLedger
+from src.court.judicial_db import JudicialRecorderDB
+from src.simulator.exchange import SovereignExchange
+from src.execution.gate import SovereignGate
+from src.court2.data_warehouse import warehouse
+from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import SwingMACD_Sovereign_V4
+from src.intelligence.cognition.archivist import CognitionArchivist
+from src.libraries.indicators.uranus.uranus_v2 import UranusLibrary, MarketStructureEvent
+from src.governor.sovereign_governor import SovereignGovernor
+
+# ==============================================================================
+# 📋 LOGGING SETUP
+# ==============================================================================
+log_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
+os.makedirs(log_dir, exist_ok=True)
+log_file = os.path.join(log_dir, "reign_flashback_all_events.log")
+
+if os.path.exists(log_file):
+    try:
+        os.remove(log_file)
+    except Exception:
+        pass
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s | %(name)s | %(levelname)s | %(message)s',
+    handlers=[
+        logging.FileHandler(log_file, mode='w', encoding='utf-8'),
+        logging.StreamHandler(sys.stdout)
+    ]
+)
+logger = logging.getLogger("SovereignEventTransparency")
+logger.info(f"📝 Event Transparency Logger started → {log_file}")
+
+# ==============================================================================
+# 🏛️ EventCaptureLayer — طبقة التقاط الأحداث السيادية
+# ==============================================================================
+class EventCaptureLayer:
+    """
+    طبقة الشفافية الكاملة — تلتقط كل الأحداث المكتشفة لكل شمعة.
+
+    المخرجات:
+    - candle_events.jsonl: سجل كل شمعة بتفصيلها الكامل
+    - trade_causation.jsonl: كل صفقة + الأحداث التي سببتها + النتيجة
+    - summary.log: ملخص نصي للقراءة البشرية
+    """
+
+    def __init__(self, output_dir: str) -> None:
+        """
+        تهيئة طبقة التقاط الأحداث.
+
+        Args:
+            output_dir: مسار مجلد المخرجات (logs/)
+        """
+        self.output_dir = output_dir
+        os.makedirs(output_dir, exist_ok=True)
+
+        # مسارات الملفات
+        self.candle_events_path = os.path.join(output_dir, "flashback_candle_events.jsonl")
+        self.trade_causation_path = os.path.join(output_dir, "flashback_trade_causation.jsonl")
+        self.summary_path = os.path.join(output_dir, "flashback_all_events_summary.log")
+
+        # تنظيف الملفات القديمة
+        for p in [self.candle_events_path, self.trade_causation_path, self.summary_path]:
+            if os.path.exists(p):
+                try:
+                    os.remove(p)
+                except Exception:
+                    pass
+
+        # بيانات الجلسة
+        self.candle_count: int = 0
+        self.open_trade: Optional[dict] = None       # الصفقة المفتوحة حالياً
+        self.last_candle_events: list = []            # أحداث الشمعة الأخيرة (لربطها بالصفقة)
+        self.trade_count: int = 0
+
+        logger.info(f"✅ EventCaptureLayer initialized")
+        logger.info(f"   → Candle Events  : {self.candle_events_path}")
+        logger.info(f"   → Trade Causation: {self.trade_causation_path}")
+        logger.info(f"   → Summary Log    : {self.summary_path}")
+
+    # --------------------------------------------------------------------------
+    def _serialize_event(self, ev) -> dict:
+        """
+        تحويل حدث من أي نوع (MarketStructureEvent أو dict) إلى dict قابل للتسلسل.
+
+        Args:
+            ev: الحدث الخام
+
+        Returns:
+            dict يحتوي نوع الحدث وتفاصيله
+        """
+        if isinstance(ev, dict):
+            return {k: (str(v) if not isinstance(v, (str, int, float, bool, type(None))) else v)
+                    for k, v in ev.items()}
+        # MarketStructureEvent أو أي dataclass/object
+        data = {}
+        for attr in ["type", "direction", "description", "price", "timestamp", "confidence"]:
+            val = getattr(ev, attr, None)
+            if val is not None:
+                data[attr] = str(val) if not isinstance(val, (str, int, float, bool)) else val
+        return data
+
+    # --------------------------------------------------------------------------
+    def record_candle(
+        self,
+        timestamp: str,
+        candle_idx: int,
+        payload: dict,
+        struct_events: list,
+        sniper_events: list,
+        ind_results: dict,
+        council_verdict: Optional[dict],
+        position_state: str,
+    ) -> list:
+        """
+        تسجيل كل الأحداث المتعلقة بشمعة واحدة في JSONL.
+
+        Args:
+            timestamp: طابع الزمن للشمعة (ISO string)
+            candle_idx: رقم الشمعة في المحاكاة
+            payload: بيانات الشمعة (OHLCV)
+            struct_events: الأحداث الهيكلية من Uranus (MSS / Swing)
+            sniper_events: أحداث السنايبر (Sweep + Climax)
+            ind_results: نتائج محرك SwingMACD V4
+            council_verdict: قرار المجلس (direction, confidence)
+            position_state: حالة المركز الحالية (NONE/LONG/SHORT)
+
+        Returns:
+            قائمة الأحداث المكتشفة لهذه الشمعة (للربط مع الصفقة لاحقاً)
+        """
+        self.candle_count += 1
+        all_detected: list = []
+
+        # 1. الأحداث الهيكلية (MSS، Change of Character، إلخ)
+        for ev in (struct_events or []):
+            s = self._serialize_event(ev)
+            s["source"] = "URANUS_STRUCTURAL"
+            all_detected.append(s)
+
+        # 2. أحداث السنايبر (Sweep + Climax)
+        for ev in (sniper_events or []):
+            s = self._serialize_event(ev)
+            s["source"] = "SNIPER_ENGINE"
+            all_detected.append(s)
+
+        # 3. حالة المؤشر من SwingMACD V4
+        indicator_state: dict = {}
+        if ind_results and ind_results.get("market_context"):
+            ctx = ind_results["market_context"]
+            indicator_state = {
+                "trend"             : getattr(ctx, "trend", None),
+                "state"             : str(getattr(ctx, "state", None)),
+                "bias"              : getattr(ctx, "bias", None),
+                "confidence"        : round(float(getattr(ctx, "confidence", 0) or 0), 4),
+                "structure_strength": round(float(getattr(ctx, "structure_strength", 0) or 0), 4),
+                "fatigue_index"     : round(float(getattr(ctx, "fatigue_index", 0) or 0), 4),
+                "chord_warning"     : bool(getattr(ctx, "chord_warning", False)),
+                "sovereign_alert"   : str(getattr(ctx, "sovereign_alert", "")),
+                "efficiency"        : round(float(getattr(ctx, "efficiency_score", 0) or 0), 4),
+                "retracement_ratio" : round(float(getattr(ctx, "retracement_ratio", 0) or 0), 4),
+            }
+            # إضافة حالة المؤشر كحدث من نوع خاص
+            all_detected.append({
+                "source"     : "SWINGMACD_V4",
+                "type"       : f"INDICATOR_{str(getattr(ctx, 'state', 'UNKNOWN')).upper()}",
+                "confidence" : indicator_state["confidence"],
+                "trend"      : indicator_state["trend"],
+                "bias"       : indicator_state["bias"],
+            })
+
+        # 4. قرار المجلس
+        if council_verdict and council_verdict.get("direction") not in (None, "WAIT", "HOLD"):
+            all_detected.append({
+                "source"    : "COUNCIL",
+                "type"      : f"COUNCIL_{council_verdict.get('direction', 'HOLD')}",
+                "direction" : council_verdict.get("direction"),
+                "confidence": round(float(council_verdict.get("confidence", 0) or 0), 4),
+                "reason"    : council_verdict.get("reason", ""),
+            })
+
+        # بناء سجل الشمعة الكامل
+        candle_record = {
+            "candle_idx"      : candle_idx,
+            "timestamp"       : timestamp,
+            "price"           : {
+                "open"  : round(float(payload.get("open", 0)), 2),
+                "high"  : round(float(payload.get("high", 0)), 2),
+                "low"   : round(float(payload.get("low", 0)), 2),
+                "close" : round(float(payload.get("close", 0)), 2),
+                "volume": round(float(payload.get("volume", 0)), 2),
+            },
+            "detected_events" : all_detected,
+            "event_count"     : len(all_detected),
+            "indicator_state" : indicator_state,
+            "council_verdict" : council_verdict or {},
+            "position_state"  : position_state,
+        }
+
+        # كتابة السجل في JSONL
+        with open(self.candle_events_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(candle_record, ensure_ascii=False) + "\n")
+
+        # حفظ آخر شمعة لربطها بالصفقة
+        self.last_candle_events = all_detected
+        return all_detected
+
+    # --------------------------------------------------------------------------
+    def open_trade_record(
+        self,
+        trade_id: str,
+        timestamp: str,
+        entry_price: float,
+        direction: str,
+        qty: float,
+        causation_events: list,
+    ) -> None:
+        """
+        فتح سجل صفقة جديدة مع أسباب الدخول.
+
+        Args:
+            trade_id: معرّف الصفقة الفريد
+            timestamp: وقت الدخول
+            entry_price: سعر الدخول
+            direction: اتجاه الصفقة (LONG / SHORT)
+            qty: الكمية
+            causation_events: الأحداث التي سببت الدخول
+        """
+        self.trade_count += 1
+        self.open_trade = {
+            "trade_id"          : trade_id,
+            "entry_timestamp"   : timestamp,
+            "entry_price"       : round(float(entry_price), 2),
+            "direction"         : direction,
+            "qty"               : round(float(qty), 6),
+            "entry_events"      : causation_events,
+        }
+        logger.info(
+            f"📥 [TRADE OPEN] {trade_id} | {direction} @ {entry_price:.2f} "
+            f"| Entry Events: {len(causation_events)}"
+        )
+
+    # --------------------------------------------------------------------------
+    def close_trade_record(
+        self,
+        timestamp: str,
+        exit_price: float,
+        exit_events: list,
+        pnl: float,
+    ) -> None:
+        """
+        إغلاق سجل الصفقة المفتوحة وتسجيل نتيجتها.
+
+        Args:
+            timestamp: وقت الخروج
+            exit_price: سعر الخروج
+            exit_events: الأحداث التي سببت الخروج
+            pnl: الربح/الخسارة
+        """
+        if not self.open_trade:
+            return
+
+        outcome = "WIN" if pnl > 0 else ("LOSE" if pnl < 0 else "BREAK_EVEN")
+
+        trade_record = {
+            **self.open_trade,
+            "exit_timestamp"    : timestamp,
+            "exit_price"        : round(float(exit_price), 2),
+            "pnl"               : round(float(pnl), 4),
+            "outcome"           : outcome,
+            "exit_events"       : exit_events,
+            # ملخص مركّز لأسهل تحليل
+            "entry_event_types" : [e.get("type", e.get("source", "?")) for e in self.open_trade.get("entry_events", [])],
+            "exit_event_types"  : [e.get("type", e.get("source", "?")) for e in exit_events],
+        }
+
+        with open(self.trade_causation_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(trade_record, ensure_ascii=False) + "\n")
+
+        # ملخص نصي
+        with open(self.summary_path, "a", encoding="utf-8") as f:
+            icon = "✅" if outcome == "WIN" else ("❌" if outcome == "LOSE" else "➖")
+            f.write(
+                f"\n{icon} [{trade_record['trade_id']}] {trade_record['direction']} | "
+                f"Entry: {trade_record['entry_price']} @ {trade_record['entry_timestamp']}\n"
+                f"   Exit : {trade_record['exit_price']} @ {trade_record['exit_timestamp']}\n"
+                f"   PnL  : {pnl:+.4f} USDT | Outcome: {outcome}\n"
+                f"   Entry Events [{len(trade_record['entry_event_types'])}]: "
+                f"{', '.join(trade_record['entry_event_types'])}\n"
+                f"   Exit  Events [{len(trade_record['exit_event_types'])}]: "
+                f"{', '.join(trade_record['exit_event_types'])}\n"
+            )
+
+        logger.info(
+            f"📤 [TRADE CLOSE] {self.open_trade['trade_id']} | "
+            f"{outcome} | PnL: {pnl:+.4f} | Exit Events: {len(exit_events)}"
+        )
+        self.open_trade = None
+
+    # --------------------------------------------------------------------------
+    def write_session_summary(self, total_candles: int, trade_count: int) -> None:
+        """
+        كتابة ملخص الجلسة الكامل في نهاية المحاكاة.
+
+        Args:
+            total_candles: إجمالي الشمعات التي تمت معالجتها
+            trade_count: إجمالي الصفقات
+        """
+        with open(self.summary_path, "a", encoding="utf-8") as f:
+            f.write(
+                f"\n{'='*60}\n"
+                f"📊 SESSION SUMMARY\n"
+                f"{'='*60}\n"
+                f"Total Candles Processed : {total_candles}\n"
+                f"Total Trades            : {trade_count}\n"
+                f"Candle Events File      : {self.candle_events_path}\n"
+                f"Trade Causation File    : {self.trade_causation_path}\n"
+                f"{'='*60}\n"
+            )
+        logger.info(f"📊 Session summary written to: {self.summary_path}")
+
+
+# ==============================================================================
+# 🧹 Zero-State Reset (نسخة مستقلة)
+# ==============================================================================
+def zero_state_reset_events(project_root: str) -> None:
+    """
+    تنظيف الملفات القديمة الخاصة بهذا السكريبت فقط.
+
+    Args:
+        project_root: مسار جذر المشروع
+    """
+    logger.info("🧹 [ZERO-STATE] Purging old Event Transparency files...")
+    logs_to_clear = [
+        os.path.join(project_root, "logs", "reign_flashback_all_events.log"),
+        os.path.join(project_root, "logs", "flashback_candle_events.jsonl"),
+        os.path.join(project_root, "logs", "flashback_trade_causation.jsonl"),
+        os.path.join(project_root, "logs", "flashback_all_events_summary.log"),
+    ]
+    for l in logs_to_clear:
+        if os.path.exists(l):
+            try:
+                os.remove(l)
+                logger.info(f"   - Removed: {os.path.basename(l)}")
+            except Exception:
+                pass
+
+
+# ==============================================================================
+# 🕐 Timestamp Resolver (مستقل عن الملف الأصلي)
+# ==============================================================================
+def resolve_ts(ts_raw) -> int:
+    """
+    تحويل أي صيغة timestamp إلى milliseconds.
+
+    Args:
+        ts_raw: الطابع الزمني الخام بأي صيغة
+
+    Returns:
+        int: الطابع الزمني بالميلي ثانية
+    """
+    if not ts_raw:
+        return int(time.time() * 1000)
+    try:
+        if str(ts_raw).isdigit() and int(ts_raw) > 1e11:
+            return int(ts_raw)
+        if str(ts_raw).isdigit() and int(ts_raw) > 1e8:
+            return int(float(ts_raw) * 1000)
+        dt = pd.to_datetime(ts_raw)
+        return int(dt.timestamp() * 1000)
+    except Exception:
+        return int(time.time() * 1000)
+
+
+# ==============================================================================
+# 🚀 MAIN FUNCTION
+# ==============================================================================
+async def generate_event_transparency_report() -> None:
+    """
+    تشغيل المحاكاة الكاملة مع تسجيل شامل لكل الأحداث.
+    مطابق منطقياً للملف الأصلي مع إضافة EventCaptureLayer فقط.
+    """
+    logger.info("\n" + "="*80)
+    logger.info("📊⚡ SOVEREIGN EVENT TRANSPARENCY REPORT - ALL CANDLE EVENTS CAPTURE")
+    logger.info("="*80)
+
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+    # 🧹 تنظيف المخرجات القديمة
+    zero_state_reset_events(project_root)
+
+    # 🏛️ تهيئة طبقة التقاط الأحداث
+    capture = EventCaptureLayer(output_dir=log_dir)
+
+    # ──────────────────────────────────────────────
+    # INFRASTRUCTURE (مطابق للملف الأصلي)
+    # ──────────────────────────────────────────────
+    bus = MessageBus()
+    karma_path = os.path.join(project_root, "data", "karma_ledger_events_transparency.json")
+    karma = KarmaLedger(storage_path=karma_path)
+
+    from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
+    judge_agent = Strategy_Judge_Sovereign_V4_Supreme("Judge_Sovereign_V4_Supreme", bus)
+    await judge_agent.setup()
+    judge_agent.weight = 100.0
+    judges = [judge_agent]
+
+    db_dir = os.path.join(project_root, "data", "court_flashback")
+    os.makedirs(db_dir, exist_ok=True)
+
+    simulator_db_path = os.path.join(db_dir, "simulator_event_transparency.db")
+    if os.path.exists(simulator_db_path):
+        try:
+            os.remove(simulator_db_path)
+        except Exception:
+            pass
+
+    simulator = SovereignExchange("Simulator_Events", bus, initial_balance=5000.0, silent_mode=False)
+    simulator.db_path = simulator_db_path
+    simulator._init_db()
+    await simulator.reset(initial_usdt=5000.0)
+
+    gate = SovereignGate(bus, None, simulator, mode="DEMO", leverage=10.0)
+    recorder_path = os.path.join(db_dir, "audit_event_transparency.db")
+    if os.path.exists(recorder_path):
+        try:
+            os.remove(recorder_path)
+        except Exception:
+            pass
+
+    recorder = JudicialRecorderDB(db_path=recorder_path)
+    council = CouncilSession(judges, None, karma, bus=bus, recorder=recorder)
+
+    cog_log_path = os.path.join(log_dir, "flashback_cognition_events.log")
+    if os.path.exists(cog_log_path):
+        os.remove(cog_log_path)
+    archivist = CognitionArchivist(bus, log_path=cog_log_path)
+    await archivist.start()
+
+    uranus = UranusLibrary()
+    indicator_engine = SwingMACD_Sovereign_V4()
+
+    # ──────────────────────────────────────────────
+    # DATA LOADING (مطابق للملف الأصلي)
+    # ──────────────────────────────────────────────
+    symbol = "BTCUSDT"
+    timeframe = "15m"
+
+    data_path = os.path.join(project_root, "data", "flashback_data_15m.csv")
+    if not os.path.exists(data_path):
+        logger.error(f"❌ Data file not found: {data_path}")
+        return
+
+    df_raw = pd.read_csv(data_path)
+    if "timestamp" not in df_raw.columns and "time" in df_raw.columns:
+        df_raw["timestamp"] = pd.to_datetime(df_raw["time"]).astype(int) // 10**6
+
+    if "timestamp" in df_raw.columns:
+        df_raw["timestamp"] = pd.to_datetime(df_raw["timestamp"], unit="ms")
+        df_raw.set_index("timestamp", inplace=True)
+
+    data_df = df_raw.copy()
+    total_len = len(data_df)
+    warmup_size = 200
+    start_idx = warmup_size
+    end_idx = total_len - 1
+
+    warmup_df = data_df.iloc[:start_idx].tail(warmup_size)
+    simulation_df = data_df.iloc[start_idx:end_idx + 1]
+
+    logger.info(f"📊 Simulation candles: {len(simulation_df)}")
+
+    # ──────────────────────────────────────────────
+    # GOVERNOR (مطابق للملف الأصلي)
+    # ──────────────────────────────────────────────
+    trades_log = os.path.join(log_dir, "flashback_trades.log")
+    cognition_log = os.path.join(log_dir, "flashback_cognition.log")
+    governor = SovereignGovernor(trades_log, cognition_log)
+
+    # ──────────────────────────────────────────────
+    # TRACKING VARIABLES
+    # ──────────────────────────────────────────────
+    backtest_now_ms: int = 0
+    case_id_counter: int = 0
+    candle_idx: int = 0
+    trade_events: list = []
+    equity_history: list = []
+
+    # ===========================================================================
+    # 🔥 SOVEREIGN TRIGGER WITH EVENT CAPTURE
+    # الدالة الرئيسية - مطابقة للأصلي + EventCaptureLayer
+    # ===========================================================================
+    async def sovereign_trigger_with_events(payload: dict) -> None:
+        """
+        معالجة شمعة واحدة مع التقاط كل الأحداث.
+
+        Args:
+            payload: بيانات الشمعة (OHLCV + symbol + timeframe + timestamp)
+        """
+        nonlocal backtest_now_ms, case_id_counter, candle_idx
+
+        candle_idx += 1
+        ts_raw = payload.get("timestamp") or payload.get("time")
+        price = payload.get("close")
+        ts_ms = resolve_ts(ts_raw)
+        backtest_now_ms = ts_ms
+
+        # ── 1. SNIPER SWEEP CHECK ──────────────────────────────────────────────
+        sniper_events: list = []
+        current_idx = len(warehouse.buffers.get(f"{symbol}_{timeframe}", []))
+        df_uranus = warehouse.get_df(symbol, timeframe)
+
+        if current_idx > 30 and df_uranus is not None and len(df_uranus) > 30:
+            lookback = 30
+            recent_low = df_uranus["low"].iloc[-lookback:-1].min()
+            recent_high = df_uranus["high"].iloc[-lookback:-1].max()
+            current_low = payload["low"]
+            current_high = payload["high"]
+            current_close = payload["close"]
+            current_vol = payload["volume"]
+            avg_vol = df_uranus["volume"].iloc[-20:].mean()
+            is_climax = current_vol > (avg_vol * 1.5)
+
+            if current_low < recent_low and current_close > recent_low and is_climax:
+                sniper_events.append({
+                    "type"       : "SNIPER_SWEEP_UP",
+                    "direction"  : "UP",
+                    "description": "Underground Bullish Sweep + Volume Climax",
+                    "price"      : float(current_low),
+                    "climax_ratio": round(float(current_vol / avg_vol), 2) if avg_vol > 0 else 0,
+                })
+
+            if current_high > recent_high and current_close < recent_high and is_climax:
+                sniper_events.append({
+                    "type"       : "SNIPER_SWEEP_DOWN",
+                    "direction"  : "DOWN",
+                    "description": "Underground Bearish Sweep + Volume Climax",
+                    "price"      : float(current_high),
+                    "climax_ratio": round(float(current_vol / avg_vol), 2) if avg_vol > 0 else 0,
+                })
+
+        # ── 2. URANUS STRUCTURAL EVENTS ───────────────────────────────────────
+        uranus.swing_len = 5
+        struct_events = (
+            uranus.process_candle(df_uranus, current_idx - 1)
+            if (df_uranus is not None and current_idx > 10)
+            else []
+        )
+
+        # ── تحديث Warehouse ───────────────────────────────────────────────────
+        warehouse.update_candle(payload)
+
+        # ── 3. POSITION CHECK ─────────────────────────────────────────────────
+        current_pos = simulator.get_position(symbol)
+        v2_pos = (
+            {
+                "side"        : current_pos.get("side", "NONE"),
+                "amount"      : current_pos.get("amount", 0.0),
+                "entry_price" : current_pos.get("entry_price", 0.0),
+            }
+            if current_pos
+            else {"side": "NONE", "amount": 0.0, "entry_price": 0.0}
+        )
+        current_side = v2_pos.get("side", "NONE")
+
+        # ── 4. JUDGES SYNC ────────────────────────────────────────────────────
+        from src.core.bus import ArenaEvent
+        df_for_judges = df_uranus.iloc[:current_idx] if df_uranus is not None else pd.DataFrame()
+        payload["df"] = df_for_judges
+        event = ArenaEvent(priority=1, topic="market.ohlcv", payload=payload, sender="Chronos_Events")
+
+        await simulator.on_ohlcv_update(event)
+        for j in judges:
+            if hasattr(j, "on_market_ohlcv_sync"):
+                await j.on_market_ohlcv_sync(event)
+
+        # ── 5. INDICATOR STATE ────────────────────────────────────────────────
+        ind_results = {}
+        if df_uranus is not None and len(df_uranus) > 10:
+            ind_results = indicator_engine.calculate(
+                df_uranus.iloc[:current_idx], output_format="dataclass"
+            )
+
+        # ── 6. GOVERNOR UPDATE ────────────────────────────────────────────────
+        results_v4 = ind_results.get("dataclass", ind_results)
+        swings_v4 = results_v4.get("swings", []) if isinstance(results_v4, dict) else []
+        governor.evaluate_market_consciousness({"instability": 0.1}, swings_v4)
+
+        equity_history.append(simulator.get_total_equity())
+
+        # ── 7. COUNCIL CONVENE ────────────────────────────────────────────────
+        await council.convene(
+            {symbol: price},
+            position=v2_pos,
+            governor_state=governor.state.regime.name,
+        )
+
+        # ── 8. BUILD COUNCIL VERDICT ──────────────────────────────────────────
+        council_verdict: Optional[dict] = None
+        votes_count = len(council.last_votes) if hasattr(council, "last_votes") else 0
+
+        if votes_count > 0:
+            case_id_counter += 1
+            from src.court2.mizan import decide
+            direction, confidence, sc = decide(council.last_votes)
+
+            # تجميع أسباب القضاة
+            judge_reasons = []
+            for v in council.last_votes:
+                judge_reasons.append(v.justification if hasattr(v, "justification") else str(v))
+
+            council_verdict = {
+                "direction" : direction,
+                "confidence": round(float(confidence), 4),
+                "reason"    : " | ".join(judge_reasons) if judge_reasons else "",
+                "case_id"   : case_id_counter,
+            }
+
+        # ── 9. 🏛️ RECORD CANDLE EVENTS (الخطوة الأهم) ────────────────────────
+        candle_detected_events = capture.record_candle(
+            timestamp      = str(ts_raw),
+            candle_idx     = candle_idx,
+            payload        = payload,
+            struct_events  = struct_events,
+            sniper_events  = sniper_events,
+            ind_results    = ind_results,
+            council_verdict= council_verdict,
+            position_state = current_side,
+        )
+
+        # ── 10. GUARDIAN EXIT CHECKS (مطابق للأصلي) ──────────────────────────
+        if current_side != "NONE" and council_verdict:
+            entry_p = v2_pos.get("entry_price", 0.0)
+            is_in_profit = (
+                (current_side == "LONG" and price > entry_p) or
+                (current_side == "SHORT" and price < entry_p)
+            )
+            should_exit = False
+            exit_reason = ""
+
+            if not is_in_profit:
+                for sev in sniper_events:
+                    if (
+                        (current_side == "LONG" and sev.get("direction") == "DOWN") or
+                        (current_side == "SHORT" and sev.get("direction") == "UP")
+                    ):
+                        should_exit, exit_reason = True, f"RESCUE_SWEEP: {sev.get('description','')}"
+                        break
+
+                if not should_exit:
+                    for sev in struct_events:
+                        if isinstance(sev, MarketStructureEvent) and sev.type == "MSS":
+                            if (
+                                (current_side == "LONG" and sev.direction == "DOWN") or
+                                (current_side == "SHORT" and sev.direction == "UP")
+                            ):
+                                should_exit, exit_reason = True, f"RESCUE_MSS: {getattr(sev,'description','')}"
+                                break
+
+            if should_exit:
+                logger.info(f"   [🛡️ GUARDIAN EXIT] {exit_reason} @ {price}")
+                # حساب PnL تقريبي للخروج الطارئ
+                entry_p_val = float(v2_pos.get("entry_price", price))
+                amount = float(v2_pos.get("amount", 0.0))
+                raw_pnl = (price - entry_p_val) * amount if current_side == "LONG" else (entry_p_val - price) * amount
+                capture.close_trade_record(
+                    timestamp  = str(ts_raw),
+                    exit_price = float(price),
+                    exit_events= candle_detected_events,
+                    pnl        = raw_pnl,
+                )
+                await simulator.create_order(
+                    symbol=symbol, side="EXIT", type="MARKET",
+                    amount=v2_pos.get("amount", 0.0)
+                )
+                trade_events.append({
+                    "timestamp": backtest_now_ms, "action": "EXIT",
+                    "price": price, "size": v2_pos.get("amount", 0.0),
+                    "guardian": True, "reason": exit_reason,
+                })
+                return
+
+        # ── 11. EXECUTE COUNCIL VERDICT ───────────────────────────────────────
+        if council_verdict:
+            direction = council_verdict.get("direction")
+            conf = council_verdict.get("confidence", 0.0)
+
+            if direction in ["BUY", "SELL", "EXIT"] and conf >= 0.01:
+                # Position Guard
+                if direction == "EXIT" and current_side == "NONE":
+                    return
+                if (direction == "BUY" and current_side == "LONG") or \
+                   (direction == "SELL" and current_side == "SHORT"):
+                    return
+
+                # Governor Gate
+                if direction in ["BUY", "SELL"]:
+                    if not governor.is_participation_allowed("Sovereign_V4_Supreme"):
+                        logger.info(f"[🏛️ GOVERNOR] BLOCK: {governor.state.regime.name}")
+                        return
+
+                # Calculate Qty
+                risk_mult = governor.get_risk_multiplier()
+                equity = simulator.get_total_equity()
+                leveraged_usdt = equity * 0.2 * 5.0 * risk_mult
+                qty = leveraged_usdt / float(price)
+
+                order_side = "LONG" if direction == "BUY" else ("SHORT" if direction == "SELL" else "EXIT")
+
+                # ────────────────────────────────────────────────────────────
+                # 🔥 ENTRY EVENT: إذا كانت صفقة جديدة → سجّل أسباب الدخول
+                # ────────────────────────────────────────────────────────────
+                if direction in ["BUY", "SELL"] and current_side == "NONE":
+                    trade_id = f"T{capture.trade_count + 1:04d}"
+                    capture.open_trade_record(
+                        trade_id        = trade_id,
+                        timestamp       = str(ts_raw),
+                        entry_price     = float(price),
+                        direction       = order_side,
+                        qty             = qty,
+                        causation_events= candle_detected_events,
+                    )
+
+                # تنفيذ الأمر
+                order_result = await simulator.create_order(
+                    symbol=symbol, side=order_side, type="MARKET",
+                    amount=qty if direction != "EXIT" else v2_pos.get("amount", 0.0)
+                )
+
+                # ────────────────────────────────────────────────────────────
+                # 🔥 EXIT EVENT: إذا كان خروج → حساب PnL وإغلاق السجل
+                # ────────────────────────────────────────────────────────────
+                if direction == "EXIT" and capture.open_trade:
+                    entry_p_val = capture.open_trade["entry_price"]
+                    amount_val = capture.open_trade["qty"]
+                    trade_dir = capture.open_trade["direction"]
+                    raw_pnl = (
+                        (float(price) - entry_p_val) * amount_val
+                        if trade_dir == "LONG"
+                        else (entry_p_val - float(price)) * amount_val
+                    )
+                    capture.close_trade_record(
+                        timestamp  = str(ts_raw),
+                        exit_price = float(price),
+                        exit_events= candle_detected_events,
+                        pnl        = raw_pnl,
+                    )
+
+                # تسجيل حدث التداول للرسم
+                if order_result and "order_id" in order_result:
+                    import sqlite3
+                    try:
+                        conn_db = sqlite3.connect(simulator.db_path)
+                        cursor_db = conn_db.cursor()
+                        cursor_db.execute(
+                            "SELECT order_id, symbol, side, type, price, amount, status, timestamp, pnl "
+                            "FROM orders WHERE order_id = ?",
+                            (order_result["order_id"],)
+                        )
+                        row = cursor_db.fetchone()
+                        conn_db.close()
+
+                        if row:
+                            trade_events.append({
+                                "timestamp": backtest_now_ms,
+                                "action"   : order_side,
+                                "price"    : float(row[4]) if row[4] else float(price),
+                                "size"     : float(row[5]) if row[5] else qty,
+                            })
+                    except Exception as e:
+                        logger.warning(f"DB read error: {e}")
+
+    # ──────────────────────────────────────────────
+    # 🧬 WARMUP
+    # ──────────────────────────────────────────────
+    logger.info(f"🧬 Warming up Warehouse with {len(warmup_df)} prior candles...")
+    for ts, row in warmup_df.iterrows():
+        payload = {
+            "symbol": symbol, "timeframe": timeframe,
+            "timestamp": ts.isoformat(),
+            "open": row["open"], "high": row["high"],
+            "low": row["low"], "close": row["close"], "volume": row["volume"],
+        }
+        warehouse.update_candle(payload)
+        from src.core.bus import ArenaEvent
+        ev = ArenaEvent(priority=1, topic="market.ohlcv", payload=payload, sender="Warmup_Events")
+        for j in judges:
+            if hasattr(j, "on_market_ohlcv_sync"):
+                await j.on_market_ohlcv_sync(ev)
+
+    # ──────────────────────────────────────────────
+    # 🚀 SIMULATION LOOP
+    # ──────────────────────────────────────────────
+    logger.info(f"\n🚀 SIMULATION ENGAGE — Event Transparency Mode")
+    tasks = [asyncio.create_task(bus.start()), asyncio.create_task(simulator.run())]
+    for j in judges:
+        if hasattr(j, "run"):
+            tasks.append(asyncio.create_task(j.run()))
+
+    for ts, row in tqdm(simulation_df.iterrows(), total=len(simulation_df), desc="📊 Candles"):
+        payload = {
+            "symbol": symbol, "timeframe": timeframe,
+            "timestamp": ts.isoformat(),
+            "open": row["open"], "high": row["high"],
+            "low": row["low"], "close": row["close"], "volume": row["volume"],
+        }
+        await sovereign_trigger_with_events(payload)
+
+    # ──────────────────────────────────────────────
+    # 📊 FINAL SUMMARY
+    # ──────────────────────────────────────────────
+    final_equity = simulator.get_total_equity()
+    pnl = final_equity - 5000.0
+    pnl_pct = (pnl / 5000.0) * 100
+
+    capture.write_session_summary(
+        total_candles=candle_idx,
+        trade_count=capture.trade_count,
+    )
+
+    logger.info("\n" + "="*80)
+    logger.info("✅ EVENT TRANSPARENCY SIMULATION COMPLETE")
+    logger.info("="*80)
+    logger.info(f"   💰 Final Equity  : ${final_equity:.2f}")
+    logger.info(f"   📈 PnL           : {pnl:+.2f} USDT ({pnl_pct:+.2f}%)")
+    logger.info(f"   📊 Candles       : {candle_idx}")
+    logger.info(f"   🔄 Trades        : {capture.trade_count}")
+    logger.info(f"\n   📁 OUTPUT FILES:")
+    logger.info(f"   → Candle Events  : {capture.candle_events_path}")
+    logger.info(f"   → Trade Causation: {capture.trade_causation_path}")
+    logger.info(f"   → Summary        : {capture.summary_path}")
+    logger.info("="*80)
+
+    # إغلاق أي صفقة مفتوحة في نهاية المحاكاة
+    if capture.open_trade:
+        logger.warning("⚠️ Trade still open at simulation end — force closing...")
+        last_price = float(simulation_df.iloc[-1]["close"])
+        entry_p = capture.open_trade["entry_price"]
+        amount_v = capture.open_trade["qty"]
+        trade_dir = capture.open_trade["direction"]
+        raw_pnl = (
+            (last_price - entry_p) * amount_v
+            if trade_dir == "LONG"
+            else (entry_p - last_price) * amount_v
+        )
+        capture.close_trade_record(
+            timestamp  = str(simulation_df.index[-1].isoformat()),
+            exit_price = last_price,
+            exit_events= [{"type": "SIMULATION_END", "source": "ENGINE"}],
+            pnl        = raw_pnl,
+        )
+
+
+# ==============================================================================
+# ENTRY POINT
+# ==============================================================================
+if __name__ == "__main__":
+    asyncio.run(generate_event_transparency_report())

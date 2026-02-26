@@ -93,8 +93,8 @@ class BinanceLiveAgent(BaseAgent):
                 await asyncio.sleep(self._reconnect_delay)
 
     async def _fetch_and_broadcast_history(self):
-        """جلب آخر 200 شمعة من REST API وبثها للنظام (Parallel & Optimized)."""
-        limit = 200
+        """جلب آخر 350 شمعة من REST API وبثها للنظام (Parallel & Optimized)."""
+        limit = 350
         tasks = []
 
         async with httpx.AsyncClient() as client:

@@ -37,12 +37,17 @@ class CourtTriggerQueue:
     def add_event(self, event: CourtEvent):
         """
         إضافة حدث إلى قائمة الانتظار.
-        
+
         Args:
             event: الحدث المراد إضافته
         """
         self.pending_events.append(event)
-        logger.info(f"➕ Event added to queue: {event} (queue size={len(self.pending_events)})")
+        priority_label = {1: "عادي", 2: "مهم", 3: "🚨 طارئ"}.get(event.priority, "غير محدد")
+        logger.info(
+            f"➕ حدث جديد في الطابور: [{event.event_type.value}] "
+            f"@ {event.price:.2f} | الأولوية: {priority_label} "
+            f"| إجمالي الطابور: {len(self.pending_events)}"
+        )
     
     def should_convene_court(self, current_time: datetime) -> bool:
         """
@@ -68,6 +73,29 @@ class CourtTriggerQueue:
         # 3. توجد أحداث ومرت فترة Cooldown
         logger.info(f"✅ Court should convene ({len(self.pending_events)} pending events)")
         return True
+
+    def get_skip_reason(self, current_time: datetime) -> str:
+        """
+        تحديد السبب الدقيق لعدم انعقاد المحكمة.
+
+        Returns:
+            نص وصفي بسبب التخطي ومحتوى الطابور الحالي.
+        """
+        if len(self.pending_events) == 0:
+            return "QUEUE_EMPTY — لا توجد أحداث هيكلية معلقة في الطابور."
+
+        if self.last_session_time is not None:
+            time_since_last = (current_time - self.last_session_time).total_seconds() / 60
+            remaining = self.cooldown_minutes - time_since_last
+            events_summary = ", ".join(
+                [f"{e.event_type.value}@{e.price:.2f}" for e in self.pending_events]
+            )
+            return (
+                f"COOLDOWN_ACTIVE — بقي {remaining:.1f} دقيقة للتبريد. "
+                f"الأحداث المعلقة ({len(self.pending_events)}): [{events_summary}]"
+            )
+
+        return "UNKNOWN — حالة غير متوقعة."
     
     def get_trigger_reason(self, current_time: datetime) -> Optional[TriggerReason]:
         """

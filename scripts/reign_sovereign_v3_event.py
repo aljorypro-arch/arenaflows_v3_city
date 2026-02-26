@@ -297,7 +297,22 @@ async def main():
         
         # 1. التحقق من وجوب الانعقاد
         if not trigger_queue.should_convene_court(candle_time):
-            logger.info("⏭️ No swing events pending, skipping session")
+            # 🔍 تقرير ما قبل الحسم (Pre-Convergence Report)
+            skip_reason = trigger_queue.get_skip_reason(candle_time)
+            pending_count = trigger_queue.get_pending_count()
+            logger.info(
+                f"⏭️ [CANDLE_CLOSE @ {candle_time.strftime('%H:%M')}] "
+                f"لا انعقاد — السبب: {skip_reason}"
+            )
+            if pending_count > 0:
+                logger.info(f"   📋 تفاصيل الأحداث المجمّدة في الطابور ({pending_count}):")
+                for evt in trigger_queue.pending_events:
+                    logger.info(
+                        f"   📌 [{evt.event_type.value}] "
+                        f"@ {evt.price:.2f} | "
+                        f"رُصد في: {evt.timestamp.strftime('%H:%M:%S')} | "
+                        f"أولوية: {evt.priority}"
+                    )
             return
         
         # 2. الحصول على سبب الانعقاد
