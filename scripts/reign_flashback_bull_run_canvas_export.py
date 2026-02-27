@@ -110,8 +110,8 @@ async def generate_bull_run_canvas():
     karma = KarmaLedger(storage_path=karma_path)
     
     # 2. Judges Selection
-    # نحن نستخدم القاضي V4 Supreme لهذا الباك تست
-    from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
+    # نحن نستخدم القاضي V4 Supreme V2 المطور لهذا الباك تست
+    from src.strategies.active.Judge_Sovereign_V4_Supreme_V2 import Strategy_Judge_Sovereign_V4_Supreme
 
     # from src.strategies.active.Judge_Occurrence_V2 import Strategy_Judge_Occurrence_V2
     # from src.strategies.active.Judge_Occurrence_V3_Adaptive import Strategy_Judge_Occurrence_V3_Adaptive
@@ -131,10 +131,10 @@ async def generate_bull_run_canvas():
     # However, Strategy_Judge_Occurrence is an ACTIVE STRATEGY (V8).
     # V3 Fighter uses Sovereign V3 Engine (Al-Wetra)
     
-    from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
+    # from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
     
     # 🏛️ The Primary Judge (Technical Excellence)
-    judge_agent = Strategy_Judge_Sovereign_V4_Supreme("Judge_Sovereign_V4_Supreme", bus)
+    judge_agent = Strategy_Judge_Sovereign_V4_Supreme("Judge_Sovereign_V4_Supreme_V2", bus)
     await judge_agent.setup()
     judge_agent.weight = 100.0
     
