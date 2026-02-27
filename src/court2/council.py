@@ -171,7 +171,8 @@ class CouncilSession:
             funding_rate=0.0,
             news_risk=0.0,
             df=main_df,
-            candles=None # df preferred
+            candles=None, # df preferred
+            events=self.trigger_reason.events if self.trigger_reason else []
         )
         
         # 3. Run the Court Logic (Pure)

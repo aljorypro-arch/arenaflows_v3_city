@@ -1,6 +1,7 @@
 # src/court/types.py
 from dataclasses import dataclass
-from typing import Literal, Dict
+from typing import Literal, Dict, Any, List, Optional
+from datetime import datetime
 
 Decision = Literal["BUY", "SELL", "WAIT", "EXIT"]
 Mode = Literal["NORMAL", "DEGRADED", "EMERGENCY"]
@@ -36,5 +37,6 @@ class MarketVector:
     news_risk: float = 0.0
     
     # بيانات إضافية للتحليل الفني المتقدم
-    df: any = None  # pandas.DataFrame
-    candles: list = None # raw candles list
+    df: Any = None  # pandas.DataFrame
+    candles: List = None # raw candles list
+    events: List = None # Current structural events list (Added for consensus bridge)

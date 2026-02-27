@@ -27,6 +27,7 @@ class EventType(Enum):
     STRUCTURE_BREAK_BULL = "structure_break_bull"
     STRUCTURE_BREAK_BEAR = "structure_break_bear"
     TREND_CHANGE = "trend_change"
+    ORDER_BLOCK = "order_block"
     
     # Volatility Events
     VOLATILITY_SPIKE = "volatility_spike"

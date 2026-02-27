@@ -55,7 +55,17 @@ class Strategy_Judge_Sovereign_V4_Supreme(BaseAgent):
         # 🧠 V4.5 Ultimate Calculation
         results = self.sovereign.calculate(df, output_format='dataclass')
         swings = results.get('swings', [])
+
         context: MarketContext = results.get('market_context')
+
+
+
+        
+
+
+
+
+
         
         if not context:
             return await self._format_verdict({"action": "HOLD", "reason": "Structural Analysis Failed", "is_sideways": True})
@@ -63,6 +73,11 @@ class Strategy_Judge_Sovereign_V4_Supreme(BaseAgent):
         current_price = float(df['close'].iloc[-1])
         m_state = context.state
         has_fatigue = context.chord_warning
+
+        # 🔍 Structural Investigation (The Evidence)
+        current_time = df.index[-1]
+        active_events = warehouse.types(symbol, timestamp=current_time)
+        self.logger.info(f"🏛️ [INVESTIGATION] Active Events: {active_events}")
         
         # 📏 High-Resolution Range Discovery (The Box)
         range_info = self._get_dynamic_range(swings)
@@ -82,6 +97,15 @@ class Strategy_Judge_Sovereign_V4_Supreme(BaseAgent):
 
         # 1. 🛡️ Absolute Protection: No Entries inside Range/Side/Chop
         is_consolidation = any(x in m_state for x in ["RANGE", "FLAT", "CHOP", "UNDEFINED"])
+
+        self.logger.info(f"Trend: {context.trend}")
+        self.logger.info(f"State: {context.state}")
+        self.logger.info(f"Fatigue: {context.chord_warning}")
+        self.logger.info(f"Structure Strength: {context.structure_strength}")
+        self.logger.info(f"In Range: {is_in_range_zone}")
+        self.logger.info(f"Breaking High: {is_breaking_high}")
+        self.logger.info(f"Breaking Low: {is_breaking_low}")
+        self.logger.info(f"Volume Spike: {has_vol_spike}")
         
         # 2. 🚀 ENTRY PROTOCOL (Sovereign Decree: BREAKOUT ONLY)
         if current_side == "NONE":
@@ -211,4 +235,7 @@ class Strategy_Judge_Sovereign_V4_Supreme(BaseAgent):
             'is_exit': details.get('is_exit', False),
             'is_sideways': details.get('is_sideways', False)
         }
-        return await self.can_i_vote(raw, symbol)
+        self.logger.info(f"verdict judge: {raw}")
+        new_raw = await self.can_i_vote(raw, symbol)
+        self.logger.info(f"can_i_vote: {new_raw}")
+        return new_raw

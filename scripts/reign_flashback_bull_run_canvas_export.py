@@ -189,7 +189,7 @@ async def generate_bull_run_canvas():
     
     print("🔄 Loading 15m data...")
     # data_path = os.path.join(project_root, "data", "parquet_db", "BTCUSDT_15m.parquet")
-    data_path = os.path.join(project_root, "data", "flashback_data_15m.csv")
+    data_path = os.path.join(project_root, "docs", "flashback_data_15m.csv")
     
     if not os.path.exists(data_path):
         print(f"❌ Data file not found: {data_path}")
@@ -200,8 +200,18 @@ async def generate_bull_run_canvas():
          df_raw['timestamp'] = pd.to_datetime(df_raw['time']).astype(int) // 10**6
     
     if 'timestamp' in df_raw.columns:
-        # Force unit='ms' to avoid nanosecond confusion (Source of 1970 bug)
-        df_raw['timestamp'] = pd.to_datetime(df_raw['timestamp'], unit='ms')
+        # 🛡️ SOVEREIGN ROBUST PARSING: Handle both numeric ms and formatted strings
+        try:
+            # If it's a numeric column (integers), use unit='ms'
+            if pd.api.types.is_numeric_dtype(df_raw['timestamp']):
+                df_raw['timestamp'] = pd.to_datetime(df_raw['timestamp'], unit='ms')
+            else:
+                # If it's strings, parse naturally
+                df_raw['timestamp'] = pd.to_datetime(df_raw['timestamp'])
+        except Exception:
+            # Fallback for mixed or other formats
+            df_raw['timestamp'] = pd.to_datetime(df_raw['timestamp'])
+            
         df_raw.set_index('timestamp', inplace=True)
     
     data_df = df_raw.copy()

@@ -46,6 +46,7 @@ from src.agents.wave_judge import WaveJudge
 from src.simulator.exchange import SovereignExchange
 from src.execution.gate import SovereignGate
 from src.intelligence.reinforcement.reinforcement_layer import ReinforcementLayer
+from src.intelligence.genetic_memory import sequencer  # 🧬 الذكرة الجينية السيادية
 
 # 👑 نفس القاضي الفائز في جلسات الفلاش باك
 from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
@@ -93,11 +94,11 @@ class MockExecutor:
     async def execute_mandate(self, mandate: dict):
         logger.info(f"🧪 [DRY RUN] Would Execute: {mandate}")
 
-    async def execute_mandate(self, mandate: dict):
-        logger.info(f"🧪 [DRY RUN] Would Execute: {mandate}")
-
 async def main():
     logger.console("👑 Sovereign V3 Starting... (Event-Driven Edition)")
+    
+    # 🧬 تسجيل لحظة الولادة (Birth)
+    sequencer.sequence("BIRTH", {"v": "3.0", "mode": "Event-Driven", "time": datetime.now().isoformat()})
     
     # 🏁 Control Flags
     parser = argparse.ArgumentParser()
@@ -269,7 +270,7 @@ async def main():
             plt.ylabel("Price")
             plt.show()
             # إضافة سطر فارغ لمنع الالتصاق بالسجلات القادمة
-            print("\n" + "-"*30 + "\n")
+            logger.console("\n" + "-"*30 + "\n")
         except Exception as e:
             logger.debug(f"Chart rendering error: {e}")
 
@@ -340,6 +341,13 @@ async def main():
         # 5. 🔥 انعقاد المجلس السيادي
         await council.convene(prices, position=awareness, trigger_reason=trigger_reason)
 
+        # 🧬 تسجيل قرار المحكمة (Decision)
+        sequencer.sequence("DECISION", {
+            "trigger": str(trigger_reason),
+            "price": current_price,
+            "position": awareness.get('side', 'NONE') if awareness else 'NONE'
+        })
+
         # 6. تفريغ الطابور وتحديث وقت الإغلاق
         trigger_queue.clear_queue(current_time)
         logger.info(f"✅ Court session completed immediately after event.")
@@ -354,7 +362,8 @@ async def main():
         if trigger_queue.get_pending_count() > 0:
             await execute_judicial_session(candle_time)
         else:
-            logger.info(f"⏭️ [HEARTBEAT @ {candle_time.strftime('%H:%M')}] No event, no court.")
+            skip_reason = trigger_queue.get_skip_reason(candle_time)
+            logger.info(f"⏭️ [HEARTBEAT @ {candle_time.strftime('%H:%M')}] {skip_reason}")
 
     # ربط Candle Monitor بـ Callback
     candle_monitor.set_callback(on_candle_close)
@@ -377,7 +386,7 @@ async def main():
             refresh_active_symbol()
 
             # ✅ تنبيه بانتهاء فترة الـ Warm-up (أول بيانات حية تصل)
-            nonlocal warmup_notified
+            nonlocal warmup_notified, sent_events_registry
             if not payload.get("is_history") and not warmup_notified:
                 warmup_notified = True
                 logger.console("🔥 [SYSTEM] Historical synchronization COMPLETE. Sovereign System is now ACTIVE and Monitoring.")
@@ -406,8 +415,21 @@ async def main():
                             evt_key = (symbol, tf, evt.event_type.value, dt_obj.isoformat())
                             if evt_key not in sent_events_registry:
                                 trigger_queue.add_event(evt)
+                                warehouse.add_event(evt)
                                 sent_events_registry.add(evt_key)
                                 logger.info(f"📢 Swing detected: {evt.event_type.value} @ {evt.price:.2f}")
+                                
+                                # 🧬 تسجيل التحور الجيني (Mutation)
+                                sequencer.sequence("MUTATION", {
+                                    "symbol": symbol,
+                                    "type": evt.event_type.value,
+                                    "price": evt.price,
+                                    "time": dt_obj.isoformat()
+                                })
+
+                                # ✅ Immediate Judicial Reaction (IJR) for ANY Swing Event
+                                logger.console(f"🚀 [IJR] Swing detected ({evt.event_type.value})! Attempting immediate court...")
+                                await execute_judicial_session(dt_obj)
 
                         # 1. Golden Trigger Engine (Uranus, SwingMACD, MACDSignals)
                         has_golden = False
@@ -417,21 +439,32 @@ async def main():
                         try:
                             # ── Uranus (BOS/OB) ──
                             uranus_evts = uranus_golden.process_candle(df_15m, current_idx_g - 1) if current_idx_g > 10 else []
+                            logger.debug(f"[URANUS] Raw events: {uranus_evts}")
                             for uev in (uranus_evts or []):
                                 uev_type = str(getattr(uev, 'type', ''))
+                                # if 'BOS' in uev_type.upper():
                                 if 'BOS' in uev_type.upper():
                                     evt_type = EventType.STRUCTURE_BREAK_BULL if 'UP' in str(getattr(uev,'direction','')).upper() else EventType.STRUCTURE_BREAK_BEAR
-                                    
-                                    # ✅ Debouncing: منع التكرار لنفس الشمعة
-                                    evt_key = (symbol, tf, evt_type.value, dt_obj.isoformat())
-                                    if evt_key not in sent_events_registry:
-                                        has_golden = True
-                                        trigger_queue.add_event(CourtEvent(
-                                            event_type=evt_type,
-                                            symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=3, metadata={"source": "URANUS_BOS"}
-                                        ))
-                                        sent_events_registry.add(evt_key)
-                                        logger.console(f"🌟 [GOLDEN] Structure Break detected! ({evt_type.value})")
+                                elif 'ORDER_BLOCK' in uev_type.upper():
+                                    evt_type = EventType.ORDER_BLOCK
+                                else:
+                                    continue
+
+                                # ✅ Debouncing: منع التكرار لنفس الشمعة
+                                evt_key = (symbol, tf, evt_type.value, dt_obj.isoformat())
+                                if evt_key not in sent_events_registry:
+                                    has_golden = True
+                                    trigger_queue.add_event(CourtEvent(
+                                        event_type=evt_type,
+                                        symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=3, metadata={"source": "URANUS_BOS" if 'BOS' in uev_type.upper() else "URANUS_OB"}
+                                    ))
+                                    warehouse.add_event(CourtEvent(
+                                        event_type=evt_type,
+                                        symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=3, metadata={"source": "URANUS_BOS" if 'BOS' in uev_type.upper() else "URANUS_OB"}
+                                    ))
+                                    logger.info(f"📋 CURRENT QUEUE: {[e.event_type.value for e in trigger_queue.pending_events]}")
+                                    sent_events_registry.add(evt_key)
+                                    logger.console(f"🌟 [GOLDEN] Uranus event detected! ({evt_type.value})")
 
                             # ── SwingMACD V4 ──
                             if len(df_15m) > 30:
@@ -444,10 +477,11 @@ async def main():
                                     evt_key = (symbol, tf, evt_type.value, dt_obj.isoformat())
                                     if evt_key not in sent_events_registry:
                                         has_golden = True
-                                        trigger_queue.add_event(CourtEvent(
+                                        trigger_queue.add_event(ce := CourtEvent(
                                             event_type=evt_type,
                                             symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=2, metadata={"source": "SWINGMACD_V4"}
                                         ))
+                                        warehouse.add_event(ce)
                                         sent_events_registry.add(evt_key)
                                         logger.console(f"🌟 [GOLDEN] Trend Alignment detected! ({evt_type.value})")
 
@@ -461,10 +495,11 @@ async def main():
                                     evt_key = (symbol, tf, evt_type.value, dt_obj.isoformat())
                                     if evt_key not in sent_events_registry:
                                         has_golden = True
-                                        trigger_queue.add_event(CourtEvent(
+                                        trigger_queue.add_event(ce := CourtEvent(
                                             event_type=evt_type,
                                             symbol=symbol, timestamp=dt_obj, price=current_price_val, priority=2, metadata={"source": "MACD"}
                                         ))
+                                        warehouse.add_event(ce)
                                         sent_events_registry.add(evt_key)
                                         logger.console(f"📡 [MACD] Signal detected: {msig.signal_type.value} @ {current_price_val:.2f}")
 
@@ -473,12 +508,16 @@ async def main():
                                 # تحويل لمجموعة جديدة بها آخر 20 عنصر فقط
                                 sent_events_registry = set(list(sent_events_registry)[-20:])
 
-                        except Exception as ge: logger.debug(f"Golden error: {ge}")
+                        except Exception as ge: logger.warning(f"⚠️ [GOLDEN ERROR] Detector failed: {ge}")
 
                         # ✅ Immediate Judicial Reaction (IJR)
                         # إذا رُصد حدث ذهبي، نحاول عقد المحكمة فوراً دون انتظار إغلاق الشمعة
                         if has_golden:
                             logger.console("🚀 [IJR] Golden Trigger detected! Attempting immediate court...")
+                            await execute_judicial_session(dt_obj)
+                        elif trigger_queue.get_pending_count() > 0:
+                            # حتى لو لم يكن حدثاً ذهبياً، إذا وُجدت أحداث في الطابور، نفعل IJR لضمان سرعة رد الفعل
+                            logger.console(f"⚡ [IJR] Pending events in queue ({trigger_queue.get_pending_count()}). Attempting court...")
                             await execute_judicial_session(dt_obj)
 
                     # Heartbeat
@@ -486,7 +525,7 @@ async def main():
                     # ❗ لا تضع هنا logger — الذي في candle_monitor نفسه يسجّل عند الإغلاق فعلاً
 
                 except Exception as e:
-                    logger.debug(f"15m candle processing error: {e}")
+                    logger.error(f"❌ [CRITICAL] 15m Candle Processing Error: {e}")
                 return  # لا نحتاج معالجة العرض لشمعات 15m
 
             # Filter: 5m timeframe for display only
@@ -645,12 +684,12 @@ async def main():
             logger.info(f"⚖️ Passive Judge Registered: {getattr(judge, 'id', 'Unknown')}")
     
     logger.info("✅ جميع الأنظمة تعمل. Event-Driven Court ready.")
-    print("\n" + "="*50)
-    print("🚀 SOVEREIGN SYSTEM IS LIVE (Event-Driven)")
-    print("🎯 Court Mode: Swing-Triggered + 15m Cooldown")
-    print("⏳ Waiting for market structure events...")
-    print("Press Ctrl+C to stop.")
-    print("="*50 + "\n")
+    logger.console("\n" + "="*50)
+    logger.console("🚀 SOVEREIGN SYSTEM IS LIVE (Event-Driven)")
+    logger.console("🎯 Court Mode: Swing-Triggered + 15m Cooldown")
+    logger.console("⏳ Waiting for market structure events...")
+    logger.console("Press Ctrl+C to stop.")
+    logger.console("="*50 + "\n")
     
     try:
         while True:
