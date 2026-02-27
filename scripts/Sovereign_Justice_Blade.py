@@ -16,10 +16,32 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 LOG_FILE = os.path.join(PROJECT_ROOT, "logs", "reign_flashback_bull_run_canvas_export.log")
 
 def run_git_snapshot(message):
-    """الارتباط بسكريبت السناب شات السيادي"""
-    snapshot_script = os.path.join(PROJECT_ROOT, "scripts", "sovereign_snapshot.py")
-    print(f"📂 [SNAPSHOT] Taking a sovereign snapshot: {message}")
-    subprocess.run([sys.executable, snapshot_script, message], cwd=PROJECT_ROOT)
+    """التقاط صورة سيادية للنظام عبر Git"""
+    print(f"🏛️ [SNAPSHOT] Taking Sovereign Snapshot: '{message}'")
+    script_path = os.path.join(PROJECT_ROOT, "scripts", "sovereign_snapshot.py")
+    if os.path.exists(script_path):
+        subprocess.run([sys.executable, script_path, message], capture_output=False)
+    else:
+        print("❌ Error: sovereign_snapshot.py not found.")
+
+def show_last_snapshot():
+    """عرض بيانات آخر لقطة تم حفظها في النظام"""
+    print("� [HISTORY] Retrieving last Sovereign Snapshot...")
+    try:
+        # Use git log to get the last commit message and date
+        result = subprocess.run(
+            ["git", "log", "-1", "--pretty=format:%h | %ad | %s", "--date=short"],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        if result.stdout:
+            print(f"\n   🚩 Last Seal: {result.stdout}")
+        else:
+            print("   ⚪ No snapshots found in current lineage.")
+    except Exception as e:
+        print(f"   ❌ Git Error: {str(e)}")
 
 def forensic_search(pattern, lines=5):
     """البحث الجنائي في السجلات"""
@@ -104,14 +126,15 @@ def main():
     print("3. 💰 [AUDIT]   - Quick PnL & Trade summary")
     print("4. 🗡️ [TRAITOR] - The Traitor's Dagger (Failure Autopsy)")
     print("5. ⚡ [BLADE]   - The Full Blade Sweep (Audit + Traitor + Snapshot)")
+    print("6. 📜 [HISTORY] - View last Sovereign Snapshot seal")
     
-    choice = input("\nSelect Mode (1-5) or press Enter to exit: ").strip()
+    choice = input("\nSelect Mode (1-6) or press Enter to exit: ").strip()
     
     if choice == '1':
         query = input("Enter search query (default: 'EXIT Successful'): ") or "EXIT Successful"
         forensic_search(query)
     elif choice == '2':
-        msg = input("Enter snapshot message: ")
+        msg = input("Enter snapshot message: ") or "Sovereign Manual Sync"
         run_git_snapshot(msg)
     elif choice == '3':
         audit_pnl()
@@ -123,6 +146,8 @@ def main():
         failure_autopsy()
         print("-" * 30)
         run_git_snapshot("Blade Sweep Automated Sync")
+    elif choice == '6':
+        show_last_snapshot()
     
     print("\n" + "="*60)
     print("✨ Stay Sovereign. The Blade is Sheathed.")

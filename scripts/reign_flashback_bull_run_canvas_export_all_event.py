@@ -48,15 +48,11 @@ from src.governor.sovereign_governor import SovereignGovernor
 # ==============================================================================
 # 📋 LOGGING SETUP
 # ==============================================================================
-log_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
-os.makedirs(log_dir, exist_ok=True)
-log_file = os.path.join(log_dir, "reign_flashback_all_events.log")
+# 🔥 التعديل السيادي: توجيه كافة السجلات للمجلد المخصص
+target_base_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "court_flashback", "3")
+os.makedirs(target_base_dir, exist_ok=True)
 
-if os.path.exists(log_file):
-    try:
-        os.remove(log_file)
-    except Exception:
-        pass
+log_file = os.path.join(target_base_dir, "reign_flashback_all_events.log")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -67,7 +63,7 @@ logging.basicConfig(
     ]
 )
 logger = logging.getLogger("SovereignEventTransparency")
-logger.info(f"📝 Event Transparency Logger started → {log_file}")
+logger.info(f"📝 Event Transparency Logger started (Custom Path) → {log_file}")
 
 # ==============================================================================
 # 🏛️ EventCaptureLayer — طبقة التقاط الأحداث السيادية
@@ -360,19 +356,21 @@ class EventCaptureLayer:
 # ==============================================================================
 # 🧹 Zero-State Reset (نسخة مستقلة)
 # ==============================================================================
-def zero_state_reset_events(project_root: str) -> None:
+def zero_state_reset_events(project_root: str, target_dir: str) -> None:
     """
-    تنظيف الملفات القديمة الخاصة بهذا السكريبت فقط.
-
-    Args:
-        project_root: مسار جذر المشروع
+    تنظيف الملفات القديمة الخاصة بهذا السكريبت فقط في المجلد المستهدف.
     """
-    logger.info("🧹 [ZERO-STATE] Purging old Event Transparency files...")
+    logger.info(f"🧹 [ZERO-STATE] Purging old files in {target_dir}...")
     logs_to_clear = [
-        os.path.join(project_root, "logs", "reign_flashback_all_events.log"),
-        os.path.join(project_root, "logs", "flashback_candle_events.jsonl"),
-        os.path.join(project_root, "logs", "flashback_trade_causation.jsonl"),
-        os.path.join(project_root, "logs", "flashback_all_events_summary.log"),
+        os.path.join(target_dir, "reign_flashback_all_events.log"),
+        os.path.join(target_dir, "flashback_candle_events.jsonl"),
+        os.path.join(target_dir, "flashback_trade_causation.jsonl"),
+        os.path.join(target_dir, "flashback_all_events_summary.log"),
+        os.path.join(target_dir, "flashback_cognition_events.log"),
+        os.path.join(target_dir, "flashback_trades.log"),
+        os.path.join(target_dir, "flashback_cognition.log"),
+        os.path.join(target_dir, "simulator_event_transparency.db"),
+        os.path.join(target_dir, "audit_event_transparency.db"),
     ]
     for l in logs_to_clear:
         if os.path.exists(l):
@@ -422,12 +420,19 @@ async def generate_event_transparency_report() -> None:
     logger.info("="*80)
 
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    
+    # 🎯 تخصيص مسار الحفظ الجديد (Target Directory)
+    target_dir = os.path.join(project_root, "data", "court_flashback", "3")
+    os.makedirs(target_dir, exist_ok=True)
+    
+    # تحويل log_dir ليشير إلى المجلد المخصص
+    log_dir = target_dir
+    
+    # 🧹 تنظيف المخرجات القديمة في المجلد المخصص
+    zero_state_reset_events(project_root, target_dir)
 
-    # 🧹 تنظيف المخرجات القديمة
-    zero_state_reset_events(project_root)
-
-    # 🏛️ تهيئة طبقة التقاط الأحداث
-    capture = EventCaptureLayer(output_dir=log_dir)
+    # 🏛️ تهيئة طبقة التقاط الأحداث في المجلد المخصص
+    capture = EventCaptureLayer(output_dir=target_dir)
 
     # ──────────────────────────────────────────────
     # INFRASTRUCTURE (مطابق للملف الأصلي)
@@ -436,13 +441,13 @@ async def generate_event_transparency_report() -> None:
     karma_path = os.path.join(project_root, "data", "karma_ledger_events_transparency.json")
     karma = KarmaLedger(storage_path=karma_path)
 
-    from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
-    judge_agent = Strategy_Judge_Sovereign_V4_Supreme("Judge_Sovereign_V4_Supreme", bus)
+    from src.strategies.active.Judge_Sovereign_V4_Supreme_V3_Pure import Strategy_Judge_Sovereign_V4_Pure
+    judge_agent = Strategy_Judge_Sovereign_V4_Pure("Judge_Sovereign_V4_Supreme_V3_Pure", bus)
     await judge_agent.setup()
     judge_agent.weight = 100.0
     judges = [judge_agent]
 
-    db_dir = os.path.join(project_root, "data", "court_flashback")
+    db_dir = target_dir
     os.makedirs(db_dir, exist_ok=True)
 
     simulator_db_path = os.path.join(db_dir, "simulator_event_transparency.db")
@@ -468,7 +473,7 @@ async def generate_event_transparency_report() -> None:
     recorder = JudicialRecorderDB(db_path=recorder_path)
     council = CouncilSession(judges, None, karma, bus=bus, recorder=recorder)
 
-    cog_log_path = os.path.join(log_dir, "flashback_cognition_events.log")
+    cog_log_path = os.path.join(target_dir, "flashback_cognition_events.log")
     if os.path.exists(cog_log_path):
         os.remove(cog_log_path)
     archivist = CognitionArchivist(bus, log_path=cog_log_path)
@@ -508,10 +513,10 @@ async def generate_event_transparency_report() -> None:
     logger.info(f"📊 Simulation candles: {len(simulation_df)}")
 
     # ──────────────────────────────────────────────
-    # GOVERNOR (مطابق للملف الأصلي)
+    # GOVERNOR (مطابق للملف الأصلي - توجيه للمجلد المخصص)
     # ──────────────────────────────────────────────
-    trades_log = os.path.join(log_dir, "flashback_trades.log")
-    cognition_log = os.path.join(log_dir, "flashback_cognition.log")
+    trades_log = os.path.join(target_dir, "flashback_trades.log")
+    cognition_log = os.path.join(target_dir, "flashback_cognition.log")
     governor = SovereignGovernor(trades_log, cognition_log)
 
     # ──────────────────────────────────────────────
@@ -644,7 +649,8 @@ async def generate_event_transparency_report() -> None:
             # تجميع أسباب القضاة
             judge_reasons = []
             for v in council.last_votes:
-                judge_reasons.append(v.justification if hasattr(v, "justification") else str(v))
+                justification = v.justification if hasattr(v, "justification") else str(v)
+                judge_reasons.append(str(justification) if justification is not None else "")
 
             council_verdict = {
                 "direction" : direction,

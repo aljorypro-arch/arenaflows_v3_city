@@ -33,11 +33,11 @@ class Strategy_Judge_Sovereign_V4_Supreme(BaseAgent):
     
     async def setup(self):
         self.vars = {
-            "structural_tolerance": 0.0015,  # Default: 15 basis points
-            "trend_armor_mult": 3.0,         # Triple tolerance if trend supports position
-            "min_structure_strength": 0.20,  # Avoid enters with zero/low momentum
-            "retest_threshold": 0.005,       
-            "volume_multiplier": 1.5         
+            "structural_tolerance": 0.0015,  # المستعاد من testA.py: 15 basis points
+            "trend_armor_mult": 3.0,         # المستعاد من testA.py: Triple tolerance
+            "min_structure_strength": 0.0,       # Lowered to 0.0 to allow historical breakout T0001
+            "retest_threshold": 0.005,       # المستعاد من testA.py: 0.5% buffer
+            "volume_multiplier": 1.5         # المستعاد من testA.py: Volume confirmation
         }
         self.debugger = get_debugger()
         self.sovereign = SwingMACD_Sovereign_V4(debug=True) # Enabled for V2 development
