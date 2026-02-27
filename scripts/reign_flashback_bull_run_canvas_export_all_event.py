@@ -106,6 +106,8 @@ class EventCaptureLayer:
         self.open_trade: Optional[dict] = None       # الصفقة المفتوحة حالياً
         self.last_candle_events: list = []            # أحداث الشمعة الأخيرة (لربطها بالصفقة)
         self.trade_count: int = 0
+        self.all_candles: list = []                   # لتصدير Canvas
+        self.swing_history: list = []                 # لتصدير ZigZag
 
         logger.info(f"✅ EventCaptureLayer initialized")
         logger.info(f"   → Candle Events  : {self.candle_events_path}")
@@ -179,9 +181,30 @@ class EventCaptureLayer:
 
         # 3. حالة المؤشر من SwingMACD V4
         indicator_state: dict = {}
-        if ind_results and ind_results.get("market_context"):
-            ctx = ind_results["market_context"]
-            indicator_state = {
+        if ind_results:
+            # 🎨 التقاط كل القمم والقيعان المتاحة من نتائج المؤشر
+            # ملاحظة: ind_results هي غالباً dataclass وليست dict
+            swings = getattr(ind_results, "swings", [])
+            
+            for s in swings:
+                ts_ms = resolve_ts(s.timestamp)
+                # إضافة القمة/القاع فقط إذا لم تكن موجودة بالفعل في السجل (بناءً على الوقت والسعر)
+                if not any(h["timestamp"] == ts_ms and abs(h["price"] - float(s.price)) < 0.01 for h in self.swing_history):
+                    # نحدد النوع واللون بناءً على القيمة النصية لـ s.type
+                    s_type_str = str(s.type).upper()
+                    is_high = "HIGH" in s_type_str
+                    self.swing_history.append({
+                        "timestamp": ts_ms,
+                        "price": float(s.price),
+                        "type": "HIGH" if is_high else "LOW",
+                        "label": "H" if is_high else "L",
+                        "color": "#ff3131" if is_high else "#39ff14"
+                    })
+
+            # استخراج محتوى الـ market_context بأمان
+            ctx = getattr(ind_results, "market_context", None)
+            if ctx:
+                indicator_state = {
                 "trend"             : getattr(ctx, "trend", None),
                 "state"             : str(getattr(ctx, "state", None)),
                 "bias"              : getattr(ctx, "bias", None),
@@ -229,6 +252,16 @@ class EventCaptureLayer:
             "council_verdict" : council_verdict or {},
             "position_state"  : position_state,
         }
+
+        # الإضافة السيادية لبيانات Canvas
+        self.all_candles.append({
+            "timestamp": resolve_ts(timestamp),
+            "open": candle_record["price"]["open"],
+            "high": candle_record["price"]["high"],
+            "low": candle_record["price"]["low"],
+            "close": candle_record["price"]["close"],
+            "volume": candle_record["price"]["volume"]
+        })
 
         # كتابة السجل في JSONL
         with open(self.candle_events_path, "a", encoding="utf-8") as f:
@@ -441,8 +474,8 @@ async def generate_event_transparency_report() -> None:
     karma_path = os.path.join(project_root, "data", "karma_ledger_events_transparency.json")
     karma = KarmaLedger(storage_path=karma_path)
 
-    from src.strategies.active.Judge_Sovereign_V4_Supreme_V3_Pure import Strategy_Judge_Sovereign_V4_Pure
-    judge_agent = Strategy_Judge_Sovereign_V4_Pure("Judge_Sovereign_V4_Supreme_V3_Pure", bus)
+    from src.strategies.active.Judge_Sovereign_V4_Supreme_V4_Pure import Strategy_Judge_Sovereign_V4_Pure
+    judge_agent = Strategy_Judge_Sovereign_V4_Pure("Judge_Sovereign_V4_Supreme_V4_Pure", bus)
     await judge_agent.setup()
     judge_agent.weight = 100.0
     judges = [judge_agent]
@@ -620,7 +653,7 @@ async def generate_event_transparency_report() -> None:
         ind_results = {}
         if df_uranus is not None and len(df_uranus) > 10:
             ind_results = indicator_engine.calculate(
-                df_uranus.iloc[:current_idx], output_format="dataclass"
+                df_uranus.iloc[:current_idx], include_waves=True, output_format="dataclass"
             )
 
         # ── 6. GOVERNOR UPDATE ────────────────────────────────────────────────
@@ -874,24 +907,176 @@ async def generate_event_transparency_report() -> None:
     logger.info(f"   → Summary        : {capture.summary_path}")
     logger.info("="*80)
 
-    # إغلاق أي صفقة مفتوحة في نهاية المحاكاة
-    if capture.open_trade:
-        logger.warning("⚠️ Trade still open at simulation end — force closing...")
-        last_price = float(simulation_df.iloc[-1]["close"])
-        entry_p = capture.open_trade["entry_price"]
-        amount_v = capture.open_trade["qty"]
-        trade_dir = capture.open_trade["direction"]
-        raw_pnl = (
-            (last_price - entry_p) * amount_v
-            if trade_dir == "LONG"
-            else (entry_p - last_price) * amount_v
-        )
-        capture.close_trade_record(
-            timestamp  = str(simulation_df.index[-1].isoformat()),
-            exit_price = last_price,
-            exit_events= [{"type": "SIMULATION_END", "source": "ENGINE"}],
-            pnl        = raw_pnl,
-        )
+    # ──────────────────────────────────────────────
+    # 🎨 HTML CANVAS EXPORT (Sovereign Visual Pro)
+    # ──────────────────────────────────────────────
+    await export_to_standalone_canvas(capture, project_root, symbol, final_equity, pnl, pnl_pct)
+
+
+async def export_to_standalone_canvas(capture, project_root, symbol, final_bal, pnl, pnl_pct):
+    """
+    تحويل بيانات المحاكاة إلى تقرير HTML بصرى تفاعلي (Standalone Canvas).
+    """
+    logger.info("\n🎨 Generating Standalone HTML Canvas...")
+    
+    # 1. تجهيز المسارات
+    template_path = os.path.join(project_root, "src", "web", "templates", "canvas_pro.html")
+    if not os.path.exists(template_path):
+        logger.error(f"❌ Canvas Template not found at: {template_path}")
+        return
+
+    # 2. قراءة القالب
+    with open(template_path, 'r', encoding='utf-8') as f:
+        html_template = f.read()
+
+    # 3. تحويل الصفقات لتناسب Canvas
+    mapped_trades = []
+    if os.path.exists(capture.trade_causation_path):
+        with open(capture.trade_causation_path, 'r', encoding='utf-8') as f:
+            for line in f:
+                t = json.loads(line)
+                # Entry
+                mapped_trades.append({
+                    "timestamp": resolve_ts(t['entry_timestamp']),
+                    "price": float(t['entry_price']),
+                    "action": "BUY" if t['direction'] == "LONG" else "SELL",
+                    "case_id": t['trade_id']
+                })
+                # Exit
+                mapped_trades.append({
+                    "timestamp": resolve_ts(t['exit_timestamp']),
+                    "price": float(t['exit_price']),
+                    "action": "EXIT",
+                    "case_id": t['trade_id']
+                })
+
+    # 4. تحويل قرارات القضاة (من ملف الأحداث)
+    judgment_history = []
+    if os.path.exists(capture.candle_events_path):
+        with open(capture.candle_events_path, 'r', encoding='utf-8') as f:
+            for line in f:
+                c = json.loads(line)
+                if c.get("council_verdict") and c["council_verdict"].get("direction") not in (None, "WAIT", "HOLD"):
+                    judgment_history.append({
+                        "timestamp": resolve_ts(c["timestamp"]),
+                        "decision": c["council_verdict"].get("direction"),
+                        "confidence": c["council_verdict"].get("confidence", 0),
+                        "reason": c["council_verdict"].get("reason", "")
+                    })
+
+    # 5. منطق الحقن البصري (Standalone Datafeed)
+    standalone_datafeed = f"""
+        // 🔒 STANDALONE DATA - INJECTED BY SOVEREIGN EXPORT ENGINE
+        window.SOVEREIGN_CANDLE_DATA = {json.dumps(capture.all_candles)};
+        window.SOVEREIGN_TRADE_EVENTS = {json.dumps(mapped_trades)};
+        window.SOVEREIGN_SWINGS_DATA = {json.dumps(capture.swing_history)};
+        window.SOVEREIGN_JUDGMENTS = {json.dumps(judgment_history)};
+        window.SOVEREIGN_METRICS = {{
+            "initial_balance": 5000.0,
+            "final_balance": {final_bal},
+            "pnl": {pnl},
+            "pnl_pct": {pnl_pct},
+            "trades_count": {capture.trade_count}
+        }};
+        window.SOVEREIGN_RANGE_BOXES = [];
+        window.SOVEREIGN_STRUCTURAL_LINES = [];
+        window.SOVEREIGN_GOVERNOR_HISTORY = [];
+        
+        // --- OVERRIDE SYSTEM FUNCTIONS ---
+        window.updateHUD = function() {{
+            const m = SOVEREIGN_METRICS;
+            if(document.getElementById('hud-balance')) document.getElementById('hud-balance').innerText = '$' + m.final_balance.toLocaleString();
+            if(document.getElementById('hud-status')) {{
+                document.getElementById('hud-status').innerText = 'PnL: ' + (m.pnl >= 0 ? '+' : '') + '$' + m.pnl.toFixed(2) + ' (' + m.pnl_pct.toFixed(2) + '%)';
+                document.getElementById('hud-status').style.color = m.pnl >= 0 ? '#39ff14' : '#ff3131';
+            }}
+        }};
+
+        window.injectSovereignWaves = function() {{
+            const chart = sovereignInternalChart;
+            if (!chart || !SOVEREIGN_SWINGS_DATA.length) return;
+            const points = SOVEREIGN_SWINGS_DATA.map(s => ({{ timestamp: s.timestamp, value: s.price }}));
+            chart.createOverlay({{
+                name: 'sovereignWaves',
+                id: 'sovereign_zigzag_main',
+                groupId: 'sovereign_waves',
+                points: points,
+                extendData: SOVEREIGN_SWINGS_DATA,
+                visible: true,
+                zLevel: 999
+            }});
+        }};
+
+        window.injectSovereignDecisions = function() {{
+            const chart = sovereignInternalChart;
+            if (!chart || !SOVEREIGN_TRADE_EVENTS.length) return;
+            
+            klinecharts.registerOverlay({{
+                name: 'sovereignDecisions',
+                needDefaultPointFigure: false,
+                createPointFigures: ({{ overlay, coordinates }}) => {{
+                    const figures = [];
+                    const decisions = overlay.extendData || [];
+                    for (let i = 0; i < coordinates.length; i++) {{
+                        const d = decisions[i] || {{}};
+                        const coord = coordinates[i];
+                        const isBuy = d.action === 'BUY';
+                        const isSell = d.action === 'SELL';
+                        const color = isBuy ? '#39ff14' : (isSell ? '#ff3131' : '#ffea00');
+                        const label = isBuy ? 'LONG' : (isSell ? 'SHORT' : 'EXIT');
+
+                        figures.push({{ 
+                            type: 'circle', 
+                            attrs: {{ x: coord.x, y: coord.y, r: 8 }}, 
+                            styles: {{ style: 'fill', color: color }} 
+                        }});
+
+                        figures.push({{
+                            type: 'text',
+                            attrs: {{ x: coord.x, y: isBuy ? coord.y + 25 : coord.y - 25, text: label, align: 'center' }},
+                            styles: {{ color: color, size: 14, weight: '900' }}
+                        }});
+                    }}
+                    return figures;
+                }}
+            }});
+
+            const points = SOVEREIGN_TRADE_EVENTS.map(t => ({{ timestamp: t.timestamp, value: t.price }}));
+            chart.createOverlay({{
+                name: 'sovereignDecisions',
+                id: 'sovereign_trades_main',
+                points: points,
+                extendData: SOVEREIGN_TRADE_EVENTS,
+                visible: true,
+                zLevel: 1000
+            }});
+        }};
+    """
+
+    # 6. دمج البيانات في القالب
+    html_standalone = html_template.replace("<script>", f"<script>\n{standalone_datafeed}\n")
+    html_standalone = html_standalone.replace(
+        "Sovereign Canvas Pro | كانفاس السيادة المحترف",
+        f"🦁 FLASHBACK REPORT | {symbol} | {datetime.now().strftime('%Y-%m-%d')}"
+    )
+
+    # 7. تعطيل الوظائف الأصلية التي تحاول الاتصال بـ API
+    html_standalone = html_standalone.replace("async function injectSovereignWaves()", "async function _disabled_injectSovereignWaves()")
+    html_standalone = html_standalone.replace("async function injectSovereignDecisions()", "async function _disabled_injectSovereignDecisions()")
+    
+    # تحويل التعديلات المتأخرة إلى فورية
+    html_standalone = html_standalone.replace("// Inject waves after a short delay", "injectSovereignWaves(); injectSovereignDecisions();")
+
+    # 8. حفظ الملف النهائي
+    reports_dir = os.path.join(project_root, "reports", "flashback")
+    os.makedirs(reports_dir, exist_ok=True)
+    ts = datetime.now().strftime('%Y%m%d_%H%M%S')
+    output_path = os.path.join(reports_dir, f"event_transparency_canvas_{ts}.html")
+
+    with open(output_path, 'w', encoding='utf-8') as f:
+        f.write(html_standalone)
+
+    logger.info(f"✅ Standalone Canvas Ready: {output_path}")
 
 
 # ==============================================================================

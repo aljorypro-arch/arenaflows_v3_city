@@ -160,19 +160,19 @@ class Strategy_Judge_Sovereign_V4_Pure(BaseAgent):
                         "is_exit": True
                     }, symbol)
 
-            # if current_side == "SHORT":
+            if current_side == "SHORT":
                 
-            #     prev_close_1 = df['close'].iloc[-2]
-            #     prev_close_2 = df['close'].iloc[-3]
+                prev_close_1 = df['close'].iloc[-2]
+                prev_close_2 = df['close'].iloc[-3]
     
-            #     exit_price_trigger = last_high_p * (1 + tolerance)
-            #     if current_price > exit_price_trigger and prev_close_1 > last_high_p and prev_close_2 > last_high_p:
-            #         return await self._format_verdict({
-            #             "action": "EXIT",
-            #             "reason": f"🚀 Pure Structural Exit: Price above High.sssexy",
-            #             "confidence": 1.0,
-            #             "is_exit": True
-            #         }, symbol)
+                exit_price_trigger = last_high_p * (1 + tolerance)
+                if current_price > exit_price_trigger and prev_close_1 > last_high_p and prev_close_2 > last_high_p:
+                    return await self._format_verdict({
+                        "action": "EXIT",
+                        "reason": f"🚀 Pure Structural Exit: Price above High.sssexy",
+                        "confidence": 1.0,
+                        "is_exit": True
+                    }, symbol)
 
         return await self._format_verdict({"action": "HOLD", "reason": f"Pure Scanning..."}, symbol)
 

@@ -3,6 +3,7 @@ import sys
 import subprocess
 import datetime
 import re
+import json
 from collections import deque
 
 def run_git_snapshot(message, project_root):
@@ -110,6 +111,25 @@ def failure_autopsy(log_file=None):
         print(f"   🔴 FAILURE #{i} ({trade['pnl']:.2f} USDT): {trade['autopsy']['reason'][:60]}...")
         print(f"      [Context] Trend: {ctx.get('Trend','?')}, State: {ctx.get('State','?')}, Strength: {ctx.get('Structure Strength','0')[:4]}")
 
+def causation_review(file_path):
+    """مراجعة أسباب الصفقات بتنسيق JSON منسق"""
+    print(f"🛡️ [REVIEW] Formatting Causation Data: {os.path.basename(file_path)}")
+    if not os.path.exists(file_path):
+        print(f"❌ Error: File not found at {file_path}")
+        return
+    
+    try:
+        trades = []
+        with open(file_path, 'r', encoding='utf-8') as f:
+            for line in f:
+                if line.strip():
+                    trades.append(json.loads(line))
+        
+        print(json.dumps(trades, indent=2, ensure_ascii=False))
+        print(f"\n✅ Total Trades Reviewed: {len(trades)}")
+    except Exception as e:
+        print(f"❌ Review Failed: {e}")
+
 def run_forensic(context: dict) -> dict:
     project_root = context.get('project_root')
     
@@ -137,12 +157,15 @@ def run_forensic(context: dict) -> dict:
         run_git_snapshot("Blade Sweep Automated Sync", project_root=project_root)
     elif mode == 'HISTORY':
         show_last_snapshot(project_root=project_root)
+    elif mode == 'REVIEW':
+        causation_path = os.path.join(project_root, "data", "court_flashback", "3", "flashback_trade_causation.jsonl")
+        causation_review(causation_path)
 
     return {"status": "success"}
 
 if __name__ == "__main__":
     context = {
-        'mode': input("Select Mode (SEARCH, SNAPSHOT, AUDIT, TRAITOR, BLADE, HISTORY) or press Enter to exit: ").strip(),
+        'mode': input("Select Mode (SEARCH, SNAPSHOT, AUDIT, TRAITOR, BLADE, HISTORY, REVIEW) or press Enter to exit: ").strip().upper(),
         'query': "" if context['mode'] != 'SEARCH' else input("Enter search query (default: 'EXIT Successful'): ") or "EXIT Successful",
         'message': "" if context['mode'] != 'SNAPSHOT' else input("Enter snapshot message: ") or "Sovereign Manual Sync"
     }
