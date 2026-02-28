@@ -10,8 +10,10 @@ def _elite_judges(votes: list[JudgeVote]) -> set[str]:
 
 def strong_conflict(votes: list[JudgeVote]) -> bool:
     elites = _elite_judges(votes)
-    elite_votes = {v.judge_id: v.decision for v in votes if v.judge_id in elites}
-    return len(set(elite_votes.values())) > 1
+    # 👑 SOVEREIGN PATCH: Only active decisions (BUY/SELL) create a conflict.
+    # WAIT (Neutrality) does not block a focused active elite.
+    elite_active_votes = [v.decision for v in votes if v.judge_id in elites and v.decision != "WAIT"]
+    return len(set(elite_active_votes)) > 1
 
 def consensus_ratio(votes: list[JudgeVote]) -> float:
     scores = defaultdict(float)

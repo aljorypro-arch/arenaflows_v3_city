@@ -1,3 +1,9 @@
+"""
+🏗️ اختبار تدفق المعماري (Architect Flow Test)
+-------------------------------------------
+يتحقق هذا الملف من قدرة 'الوكيل المعماري' (Architect Agent) على استقبال 
+طلبات بناء الاستراتيجيات، وتصميمها، ثم تصنيعها كملفات Arena و Python جاهزة للتداول.
+"""
 import asyncio
 import logging
 import os
@@ -8,7 +14,13 @@ from src.agents.architect_agent import ArchitectAgent
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger("TestRunner")
 
-async def test_architect_flow():
+async def test_architect_flow() -> None:
+    """
+    اختبار دورة الحياة الكاملة لبناء استراتيجية جديدة.
+    
+    تقوم الدالة بمحاكاة رد Ollama (Mocking) لاختبار قدرة المصنع على تحويل 
+    النصوص إلى كود برمجي وملفات هيكلية (.arena).
+    """
     print("🏗️ بدء اختبار المعماري (Architect Flow Test)...")
     
     # 1. إعداد البيئة
@@ -17,7 +29,17 @@ async def test_architect_flow():
     
     # 🧠 MOCKING OLLAMA: نخدع المعماري وكأن Ollama رد عليه
     # لأننا نريد اختبار "المصنع" والتكامل، وليس الذكاء الاصطناعي الآن
-    async def mock_draft(intent, name):
+    async def mock_draft(intent: str, name: str) -> str:
+        """
+        محاكاة دالة التصميم (Drafting) لتجنب استدعاء الذكاء الاصطناعي الحقيقي أثناء الاختبار.
+        
+        Args:
+            intent (str): النية أو الوصف المطلوب للاستراتيجية.
+            name (str): الاسم المقترح للاستراتيجية.
+            
+        Returns:
+            str: كود PineScript/Arena المحاكى.
+        """
         print(f"🤖 [MOCK] Generating Strategy: {name}")
         return f"""
 Strategy {name}

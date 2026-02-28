@@ -1,3 +1,9 @@
+"""
+⚖️ اختبار المحكمة العليا (Court Kernel Test)
+-------------------------------------------
+يتحقق هذا الملف من قدرة 'نواة المحكمة' (Court Kernel) على استقبال 
+النيات التداولية من الاستراتيجيات، وجمع شهادات القضاة، وإصدار أحكام نهائية.
+"""
 import asyncio
 import logging
 import sys
@@ -14,7 +20,12 @@ logging.basicConfig(
 )
 
 class MockJudge(BaseAgent):
-    """قاضي وهمي للاختبار."""
+    """
+    قاضي وهمي (Mock Judge) للأغراض الاختبارية.
+    
+    يقوم هذا القاضي بالموافقة التلقائية على أي طلب شهادة بـ 'ثقة عالية' 
+    لاختبار قدرة المحكمة على معالجة الردود.
+    """
     async def setup(self) -> None:
         self.subscribe("court.request_testimony", self.on_request)
 
@@ -26,7 +37,15 @@ class MockJudge(BaseAgent):
             "confidence": 0.85
         })
 
-async def main():
+async def main() -> None:
+    """
+    الدالة الرئيسية لمحاكاة جلسة قضائية كاملة.
+    
+    المراحل:
+    1. تفعيل المحكمة العليا.
+    2. استدعاء قضاة وهميين (Wave & Context).
+    3. رفع نية شراء لبتكوين ومراقبة إصدار الحكم.
+    """
     bus = MessageBus()
     
     # 1. تشغيل المحكمة

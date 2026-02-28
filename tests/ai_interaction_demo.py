@@ -1,3 +1,9 @@
+"""
+🖼️ عرض توضيحي للتفاعل السيادي مع الذكاء الاصطناعي
+--------------------------------------------------
+يوضح هذا الملف كيفية قيام الوكلاء (Agents) باستشارة محرك الذكاء الاصطناعي (AI) 
+واتخاذ قرارات تداول بناءً على المؤشرات الفنية وردود الفعل الذكية.
+"""
 import asyncio
 import logging
 import sys
@@ -10,14 +16,25 @@ logging.basicConfig(level=logging.INFO, format='%(name)s - %(message)s')
 
 class SovereignLightAgent(BaseAgent):
     """
-    نسخة يدوية مصححة من الوكيل المترجم للاستعراض.
-    تظهر كيف يتحدث الوكيل مع الذكاء الاصطناعي.
+    نور السيادة (Sovereign Light): وكيل تجريبي يدمج بين التحليل الفني والذكاء الاصطناعي.
+    
+    هذا الوكيل يراقب نبضات السوق، يحسب المتوسطات المتحركة، ويستشير 'العقل السيادي' 
+    قبل إرسال نية الشراء أو البيع للمحكمة العليا.
     """
-    async def setup(self):
+    async def setup(self) -> None:
+        """
+        إعداد الوكيل والاشتراك في قنوات بيانات السوق.
+        """
         self.subscribe('market.data', self.on_tick)
         self.logger.info("وكيل 'نور السيادة' جاهز لبدء الاستشارات الذكية.")
 
-    async def on_tick(self, event):
+    async def on_tick(self, event: ArenaEvent) -> None:
+        """
+        المعالجة عند استلام نبضة سعرية أو بيانات سوق جديدة.
+        
+        Args:
+            event (ArenaEvent): الحدث المستلم من ناقل الرسائل.
+        """
         # 1. استخدام self.ta لحساب المؤشرات
         trend_ema = await self.ta.ema(None, 20)
         current_price = 43000.0 # محاكاة سعر

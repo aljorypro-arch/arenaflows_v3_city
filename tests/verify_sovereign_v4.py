@@ -1,14 +1,12 @@
-
-# ==============================================================================
-# 🛡️ SOVEREIGN V4 VERIFICATION SCRIPT
-# ------------------------------------------------------------------------------
-# Verifies the Logic Refinements of V4:
-# 1. Fixed Normalization (No H->HH->HHHH bug)
-# 2. Correct State Priority (Range detected before Fallback)
-# 3. Wave-Aware 50% Barrier
-# 4. Preservation of Chrono-Efficiency (The Chord)
-# ==============================================================================
-
+"""
+🛡️ نص التحقق السيادي - الإصدار الرابع (Sovereign V4 Verification)
+--------------------------------------------------------------
+يختبر هذا الملف التحسينات المنطقية للإصدار الرابع، بما في ذلك:
+1. تصحيح عملية التطبيع (Normalization Fix) لمنع التكرار اللانهائي.
+2. أولوية الحالات (State Priority) لضمان رصد التذبذب قبل الانهيار.
+3. قانون حاجز الـ 50% المرتبط بالأمواج (Wave-Aware Barrier).
+4. الحفاظ على كفاءة التسلسل الزمني (Chrono-Efficiency).
+"""
 import pandas as pd
 import numpy as np
 import sys
@@ -20,9 +18,12 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../')))
 
 from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import SwingMACD_Sovereign_V4
 
-def create_synthetic_market_data():
+def create_synthetic_market_data() -> pd.DataFrame:
     """
-    Creates a controlled market scenario.
+    إنشاء بيانات سوق اصطناعية للتحكم في سيناريوهات الاختبار.
+    
+    Returns:
+        pd.DataFrame: جدول يحتوي على أسعار إغلاق وافتتاح وأحجام تداول عشوائية محكومة.
     """
     data = []
     base_price = 100.0
@@ -36,7 +37,13 @@ def create_synthetic_market_data():
     df['histogram'] = 0.0
     return df
 
-def test_normalization_fix():
+def test_normalization_fix() -> None:
+    """
+    اختبار تصحيح التطبيع (H -> HH).
+    
+    يتحقق من أن النظام لا يكرر تسمية القمم (Highs) بشكل خاطئ، بل يلتزم 
+    بتسمية HH (قمة أعلى) فقط عند كسر القمة السابقة.
+    """
     print("\n--- TEST 1: NORMALIZATION FIX (H -> HH ONLY) ---")
     sovereign = SwingMACD_Sovereign_V4()
     
@@ -57,7 +64,13 @@ def test_normalization_fix():
     else:
         print(f"❌ FAILURE: Unexpected state {context.state}")
 
-def test_range_priority():
+def test_range_priority() -> None:
+    """
+    اختبار أولوية رصد مناطق التذبذب (Range Priority).
+    
+    يتحقق من أن النظام يميز 'المثلث المتعاقد' (Contracting Triangle) قبل 
+    التحول لحالات التراجع التلقائي.
+    """
     print("\n--- TEST 2: RANGE PRIORITY FIX ---")
     sovereign = SwingMACD_Sovereign_V4()
     from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import SwingPoint
@@ -77,7 +90,13 @@ def test_range_priority():
     else:
         print(f"❌ FAILURE: Range was masked by {context.state}")
 
-def test_barrier_law():
+def test_barrier_law() -> None:
+    """
+    اختبار قانون الـ 50% (Wave Barrier Law).
+    
+    يتحقق من أن أي تصحيح يتجاوز مستوى الـ 50% من الموجة الدافعة يتم 
+    رصده كـ 'خرق' (Violation) للسيولة والزخم.
+    """
     print("\n--- TEST 3: WAVE-AWARE 50% BARRIER ---")
     sovereign = SwingMACD_Sovereign_V4()
     from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import SwingPoint

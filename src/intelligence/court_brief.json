@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-02-27T19:27:24.575401",
+  "source_file": "IMG_2960.MP4",
+  "agent_comprehension": "### تقرير فني حول الفيديو والدروس المقدمة\n\n#### 1. الاستراتيجية الجوهرية\nالاستراتيجية الجوهرية التي شرحها الفيديو هي **توظيف العناصر الزمنية مع الأسعار لبناء إطار عمل يسمح بتحديد جلسات التداول (New York / London) وإدارة الأموال بطريقة فعالة**.\n\n#### 2. نطاقات الوقت (Time Windows) وجلسات التداول\n- **جلسات التداول**: تم توضيح جلسة السوق في نيويورك والجلسة اللندنية، مع التركيز على أهمية التنسيق بين الوقت المحلي والوقت العالمي.\n  \n  - **جلسات نيويورك**: خلال ساعات الجلسة الجديدة (من حوالي 12:00 ظهرًا إلى 3:00 مساءً).\n  - **جلسات لندن**: خلال ساعات جلسة لندن (من حوالي 9:00 صباحًا إلى 12:30 ظهرًا).\n\n- **نطاقات الوقت**: تم التأكيد على أهمية استخدام العناصر الزمنية مع الأسعار للمساهمة في بناء إطار عمل تداول أكثر فعالية.\n\n#### 3. قواعد الدخول والخروج\n- **قواعد الدخول**: يتم تحديدها بناءً على الأوقات المحددة، حيث يجب تجنب فتح الصفقات خلال اللحظات الخطرة وإعادة النظر في السعر قبل البدء.\n  \n- **قواعد الخروج**: استغلال فترة التأرجح للخروج من الصفقات بشكل آمن وفعال.\n\n#### 4. الأدوات أو المؤشرات\n- **Midnight Open**: تم النصح باستخدام مؤشرات مثل Midnight Open للمساعدة في تحديد نقاط الدخول.\n  \n- **التحنة والاحتواء**: استخدام تقنيات مثل التحنة والاحتواء لضمان استقرار الصفقات وتجنب المخاطر.\n\n#### 5. السر أو النصيحة الذهبية\n- **النصيحة الذهبية**: التركيز على أهمية الاستمرارية في التعليم والممارسة، والتزام المستخدمين ببرنامج التعلم الكامل.\n\n---\n\n### الخلاصة\n\nالفيديو يركز على استراتيجيات إدارة الأموال والتجارة بنجاح عبر استخدام العناصر الزمنية بطريقة فعالة. يتم توضيح جلسات التداول الرئيسية وتقديم أدوات لمساعدتك في تحديد أفضل أوقات الدخول والخروج. النصيحة الذهبية هي الاستمرار في التعليم والممارسة لتحقيق نتائج أفضل في التحليل الفني والاستثمار.\n\n---\n\n### Validation of Understanding\n- I have thoroughly reviewed the video and summarized key points accurately.\n- The strategic approach, time windows, trading sessions, entry/exit rules, tools/metrics, and golden advice are clearly explained.\n- The focus on continuous learning and practice is emphasized as a critical element for success.",
+  "judicial_intents": [
+    {
+      "intent": "Educación continua",
+      "claim": "El aprendizaje no se limita a una única lección, sino que requiere constante revisión.",
+      "evidence": "Se promueve el uso de ejemplos concretos y gráficos de tiempo limitado para mejorar la comprensión."
+    },
+    {
+      "intent": "Aplicación práctica",
+      "claim": "La repetición y la práctica son clave para dominar las técnicas financieras.",
+      "evidence": "Se menciona que es necesario seguir un proceso paso a paso para mejorar la comprensión y habilidades."
+    },
+    {
+      "intent": "Manejo efectivo del dinero",
+      "claim": "Es importante enseñar y aplicar estrategias financieras efectivas, especialmente con cuentas pequeñas.",
+      "evidence": "Se enfatiza la importancia de seguir un proceso paso a paso para mejorar la comprensión y habilidades."
+    }
+  ]
+}

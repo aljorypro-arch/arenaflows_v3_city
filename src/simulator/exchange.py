@@ -341,7 +341,13 @@ class SovereignExchange(BaseAgent):
         - SHORT = فتح/إضافة مركز بيع
         - EXIT = إغلاق المركز الحالي
         """
-        target_side = side.upper()
+        # بدلاً من:
+        # target_side = side.upper()
+
+        # نستخدم الخرائط السيادية:
+        side_map = {"BUY": "LONG", "SELL": "SHORT", "EXIT": "EXIT", "LONG": "LONG", "SHORT": "SHORT"}
+        target_side = side_map.get(side.upper(), side.upper())
+
         
         # منطق الخروج الموحد (Unified EXIT Logic)
         if target_side == 'EXIT':

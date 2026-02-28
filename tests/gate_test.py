@@ -1,3 +1,9 @@
+"""
+🚪 اختبار بوابة السيادة (Sovereign Gate Test)
+-------------------------------------------
+يتحقق هذا الملف من قدرة 'بوابة السيادة' (Sovereign Gate) على توجيه الأوامر 
+بشكل صحيح بناءً على نمط التشغيل (DEMO أو LIVE)، وحساب الكميات بدقة.
+"""
 import asyncio
 import logging
 import sys
@@ -14,7 +20,13 @@ from src.core.bus import MessageBus
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("GateTest")
 
-async def test_gate_demo_buy():
+async def test_gate_demo_buy() -> None:
+    """
+    اختبار توجيه وحساب أمر شراء في النمط التجريبي (DEMO).
+    
+    يقوم الاختبار بمحاكاة رصيد وسعر معين، والتأكد من أن البوابة تحسب 
+    الكمية الصحيحة (Quantity) بناءً على الرافعة المالية المحددة.
+    """
     print("\n🧪 [TEST] SovereignGate - DEMO BUY")
     bus = MessageBus()
     
@@ -75,7 +87,13 @@ async def test_gate_demo_buy():
     else:
         print(f"❌ FAILURE: Expected {expected_qty}, got {captured_payload.get('amount') if captured_payload else 'None'}")
 
-async def test_gate_live_routing():
+async def test_gate_live_routing() -> None:
+    """
+    اختبار التوجيه للنمط الحي (LIVE).
+    
+    يتحقق من أن البوابة تقوم بتمرير التفويض (Mandate) مباشرة إلى 
+    منفذ باينانس الحقيقي عند تفعيل وضع LIVE.
+    """
     print("\n🧪 [TEST] SovereignGate - LIVE ROUTING")
     bus = MessageBus()
     
@@ -103,7 +121,10 @@ async def test_gate_live_routing():
     else:
         print("❌ FAILURE: Live mandate NOT routed.")
 
-async def main():
+async def main() -> None:
+    """
+    تشغيل كافة اختبارات البوابة.
+    """
     await test_gate_demo_buy()
     await test_gate_live_routing()
     print("\n🎉 Gate Tests Complete.")

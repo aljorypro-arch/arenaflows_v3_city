@@ -1,4 +1,10 @@
 
+"""
+⚖️ التحقق من القاضي السيادي - منطق الأمواج (Judge Sovereign Swing Verification)
+------------------------------------------------------------------------
+يختبر هذا الملف قدرة 'القاضي السيادي' على تحليل سياق السوق باستخدام بيانات 
+حقيقية (Parquet) وإصدار أحكام (Verdicts) بناءً على مؤشر SwingMACD.
+"""
 import asyncio
 import sys
 import os
@@ -21,10 +27,12 @@ from src.libraries.indicators.swingmacd.swingmacd_sovereign import SwingMACD_Sov
 
 # 🧪 MOCK CLASSES
 class MockBus:
+    """ناقل رسائل وهمي لاختبار التواصل بين الوكلاء."""
     def subscribe(self, *args): pass
     def publish(self, *args): pass
 
 class MockMarket:
+    """سوق وهمي يقوم بحقن بيانات الـ Parquet داخل الوكيل المختبر."""
     def __init__(self, data_15m, data_5m):
         self.data_15m = data_15m
         self.data_5m = data_5m
@@ -33,9 +41,16 @@ class MockMarket:
         # هذه الدالة لن تُستخدم فعلياً لأننا سنقوم بعمل Override لـ get_df
         return pd.DataFrame()
 
-def load_parquet_data(symbol="BTCUSDT", limit=500):
+def load_parquet_data(symbol: str = "BTCUSDT", limit: int = 500) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
-    جلب البيانات الحقيقية من قاعدة بيانات Parquet
+    جلب البيانات الحقيقية من قاعدة بيانات Parquet للمحاكاة الدقيقة.
+    
+    Args:
+        symbol (str): رمز الزوج المراد جلب بياناته.
+        limit (int): عدد الشموع المراد جلبها.
+        
+    Returns:
+        tuple[pd.DataFrame, pd.DataFrame]: بيانات بإطار 15 دقيقة و 5 دقائق.
     """
     base_path = os.path.join(project_root, 'data', 'parquet_db')
     
@@ -55,7 +70,15 @@ def load_parquet_data(symbol="BTCUSDT", limit=500):
             
     return df_15m, df_5m
 
-async def main():
+async def main() -> None:
+    """
+    الدالة الرئيسية لتشغيل التحقق القضائي.
+    
+    المراحل:
+    1. جلب البيانات الحقيقية.
+    2. تهيئة القاضي وربطه بالسوق الوهمي.
+    3. إصدار التقرير القضائي النهائي.
+    """
     print("🔬 STARTING VERIFICATION: Judge_Sovereign_Swing (Real Data)")
     
     try:

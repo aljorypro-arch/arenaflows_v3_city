@@ -1,0 +1,11 @@
+--index-url https://download.pytorch.org/whl/cu118
+torch
+torchvision
+torchaudio
+pandas
+numpy
+scikit-learn
+websockets
+httpx
+pytz
+requests

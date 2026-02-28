@@ -24,9 +24,10 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 import src.court2.config as court_config
 import src.court2.mizan as mizan
 # 🔥 Hard-Patch Council Config for Backtest
-court_config.REQUIRED_JUDGES = set()
+court_config.REQUIRED_JUDGES = {"Judge_IctMidnight"}
 court_config.DEGRADED_POSITION_REDUCTION = 1.0
 court_config.CONSENSUS_THRESHOLD = 0.01
+court_config.ROUND1_TIMEOUT_SEC = 20.0  # 🔥 Optimized for AI judges
 mizan.CONSENSUS_THRESHOLD = 0.01
 mizan.ELITE_PERCENTILE = 1.0
 
@@ -183,14 +184,12 @@ class EventCaptureLayer:
         indicator_state: dict = {}
         if ind_results:
             # 🎨 التقاط كل القمم والقيعان المتاحة من نتائج المؤشر
-            # ملاحظة: ind_results هي غالباً dataclass وليست dict
+            # ind_results هي غالباً dataclass وليست dict
             swings = getattr(ind_results, "swings", [])
             
             for s in swings:
                 ts_ms = resolve_ts(s.timestamp)
-                # إضافة القمة/القاع فقط إذا لم تكن موجودة بالفعل في السجل (بناءً على الوقت والسعر)
                 if not any(h["timestamp"] == ts_ms and abs(h["price"] - float(s.price)) < 0.01 for h in self.swing_history):
-                    # نحدد النوع واللون بناءً على القيمة النصية لـ s.type
                     s_type_str = str(s.type).upper()
                     is_high = "HIGH" in s_type_str
                     self.swing_history.append({
@@ -205,25 +204,26 @@ class EventCaptureLayer:
             ctx = getattr(ind_results, "market_context", None)
             if ctx:
                 indicator_state = {
-                "trend"             : getattr(ctx, "trend", None),
-                "state"             : str(getattr(ctx, "state", None)),
-                "bias"              : getattr(ctx, "bias", None),
-                "confidence"        : round(float(getattr(ctx, "confidence", 0) or 0), 4),
-                "structure_strength": round(float(getattr(ctx, "structure_strength", 0) or 0), 4),
-                "fatigue_index"     : round(float(getattr(ctx, "fatigue_index", 0) or 0), 4),
-                "chord_warning"     : bool(getattr(ctx, "chord_warning", False)),
-                "sovereign_alert"   : str(getattr(ctx, "sovereign_alert", "")),
-                "efficiency"        : round(float(getattr(ctx, "efficiency_score", 0) or 0), 4),
-                "retracement_ratio" : round(float(getattr(ctx, "retracement_ratio", 0) or 0), 4),
-            }
-            # إضافة حالة المؤشر كحدث من نوع خاص
-            all_detected.append({
-                "source"     : "SWINGMACD_V4",
-                "type"       : f"INDICATOR_{str(getattr(ctx, 'state', 'UNKNOWN')).upper()}",
-                "confidence" : indicator_state["confidence"],
-                "trend"      : indicator_state["trend"],
-                "bias"       : indicator_state["bias"],
-            })
+                    "trend"             : getattr(ctx, "trend", None),
+                    "state"             : str(getattr(ctx, "state", None)),
+                    "bias"              : getattr(ctx, "bias", None),
+                    "confidence"        : round(float(getattr(ctx, "confidence", 0) or 0), 4),
+                    "structure_strength": round(float(getattr(ctx, "structure_strength", 0) or 0), 4),
+                    "fatigue_index"     : round(float(getattr(ctx, "fatigue_index", 0) or 0), 4),
+                    "chord_warning"     : bool(getattr(ctx, "chord_warning", False)),
+                    "sovereign_alert"   : str(getattr(ctx, "sovereign_alert", "")),
+                    "efficiency"        : round(float(getattr(ctx, "efficiency_score", 0) or 0), 4),
+                    "retracement_ratio" : round(float(getattr(ctx, "retracement_ratio", 0) or 0), 4),
+                }
+                
+                # إضافة حالة المؤشر كحدث من نوع خاص
+                all_detected.append({
+                    "source"     : "SWINGMACD_V4",
+                    "type"       : f"INDICATOR_{str(getattr(ctx, 'state', 'UNKNOWN')).upper()}",
+                    "confidence" : indicator_state.get("confidence", 0),
+                    "trend"      : indicator_state.get("trend"),
+                    "bias"       : indicator_state.get("bias"),
+                })
 
         # 4. قرار المجلس
         if council_verdict and council_verdict.get("direction") not in (None, "WAIT", "HOLD"):
@@ -474,11 +474,18 @@ async def generate_event_transparency_report() -> None:
     karma_path = os.path.join(project_root, "data", "karma_ledger_events_transparency.json")
     karma = KarmaLedger(storage_path=karma_path)
 
-    from src.strategies.active.Judge_Sovereign_V4_Supreme_V4_Pure import Strategy_Judge_Sovereign_V4_Pure
-    judge_agent = Strategy_Judge_Sovereign_V4_Pure("Judge_Sovereign_V4_Supreme_V4_Pure", bus)
-    await judge_agent.setup()
-    judge_agent.weight = 100.0
-    judges = [judge_agent]
+    # from src.strategies.active.Judge_Sovereign_V4_Supreme_V4_Pure import Strategy_Judge_Sovereign_V4_Pure
+    from src.strategies.active.Judge_IctMidnight import Judge_IctMidnight
+
+    # judge_agent = Strategy_Judge_Sovereign_V4_Pure("Judge_Sovereign_V4_Supreme_V4_Pure", bus)
+    # await judge_agent.setup()
+    # judge_agent.weight = 100.0
+
+    ict_judge = Judge_IctMidnight("Judge_IctMidnight", bus)
+    await ict_judge.setup()
+    ict_judge.weight = 100.0
+
+    judges = [ict_judge]
 
     db_dir = target_dir
     os.makedirs(db_dir, exist_ok=True)
@@ -490,10 +497,10 @@ async def generate_event_transparency_report() -> None:
         except Exception:
             pass
 
-    simulator = SovereignExchange("Simulator_Events", bus, initial_balance=5000.0, silent_mode=False)
+    simulator = SovereignExchange("Simulator_Events", bus, initial_balance=100000.0, silent_mode=False)
     simulator.db_path = simulator_db_path
     simulator._init_db()
-    await simulator.reset(initial_usdt=5000.0)
+    await simulator.reset(initial_usdt=100000.0)
 
     gate = SovereignGate(bus, None, simulator, mode="DEMO", leverage=10.0)
     recorder_path = os.path.join(db_dir, "audit_event_transparency.db")
