@@ -1,5 +1,6 @@
 import os
 import sys
+import subprocess
 import asyncio
 import json
 import logging
@@ -281,7 +282,7 @@ Code:
 if __name__ == "__main__":
     lab = SovereignLab()
     if len(sys.argv) < 2:
-        print("Usage: python scripts/Sovereign_Lab.py [status | ingest <path> | run <plugin_id> | use <plugin_id> for what?]")
+        print("Usage: python scripts/Sovereign_Lab.py [status | ingest <path> | run <plugin_id> | snapshot <msg> | use <plugin_id> for what?]")
     else:
         full_command = " ".join(sys.argv).lower()
         
@@ -299,15 +300,31 @@ if __name__ == "__main__":
             lab.show_lab_status()
         elif sys.argv[1].lower() == "ingest" and len(sys.argv) > 2:
             asyncio.run(lab.ingest_script(sys.argv[2]))
+        elif sys.argv[1].lower() == "snapshot":
+            msg = " ".join(sys.argv[2:]) if len(sys.argv) > 2 else "Manual Sovereign Sync"
+            # We can use the justice_blade's logic or a direct call
+            script_path = os.path.join(PROJECT_ROOT, "scripts", "sovereign_snapshot.py")
+            if os.path.exists(script_path):
+                subprocess.run([sys.executable, script_path, msg])
+            else:
+                print("❌ Error: sovereign_snapshot.py not found.")
+                
         elif sys.argv[1].lower() == "run" and len(sys.argv) > 2:
             plugin_id = sys.argv[2]
-            # تجميع بقية الوسائط في قاموس context
+            # تجميع بقية الوسائط في قاموس context بشكل أصح
             context = {}
-            for i in range(3, len(sys.argv)):
+            i = 3
+            while i < len(sys.argv):
                 if sys.argv[i].startswith("--"):
                     key = sys.argv[i].lstrip("-")
-                    val = sys.argv[i+1] if i+1 < len(sys.argv) else True
-                    context[key] = val
+                    if i + 1 < len(sys.argv) and not sys.argv[i+1].startswith("--"):
+                        context[key] = sys.argv[i+1]
+                        i += 2
+                    else:
+                        context[key] = True
+                        i += 1
+                else:
+                    i += 1
             
             asyncio.run(lab.run_plugin(plugin_id, context))
         else:
