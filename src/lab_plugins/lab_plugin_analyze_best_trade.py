@@ -1,18 +1,25 @@
-import json
-from collections import defaultdict
 import os
-import sys
+import json
 import subprocess
+from typing import Dict, Any
+
+import polars as pl
+import asyncio
+from datetime import datetime
+
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))
 
 def run_forensic(context: dict) -> dict:
-    project_root = context.get('project_root')
+    mode = context.get('mode')
     
-    def load_trades(file_path):
-        with open(os.path.join(project_root, file_path), 'r', encoding='utf-8') as f:
-            return [json.loads(l.strip()) for l in f.readlines() if l.strip()]
-    
-    def find_best_trade(trades):
+    if not mode or mode == 'FULL_RECONSTRUCTION':
+        # Load trades data
+        with open(os.path.join(project_root, 'logs/flashback_trade_causation.jsonl'), encoding='utf-8') as f:
+            trades = [json.loads(l) for l in f.readlines() if l.strip()]
+        
         best_trade = max(trades, key=lambda t: t['pnl'])
+        
+        # Print the best trade details
         print("="*70)
         print(f"🏆 أكبر صفقة رابحة: [{best_trade['trade_id']}]")
         print("="*70)
@@ -22,9 +29,9 @@ def run_forensic(context: dict) -> dict:
         print(f"   PnL      : {best_trade['pnl']:+.2f} USDT")
         print(f"   النتيجة  : {best_trade['outcome']}\n")
 
-    def print_entry_events(best_trade):
-        entry_events = best_trade.get('entry_events', [])
-        for ev in entry_events:
+        # Print entry causation events
+        print("📥 أحداث الدخول (Entry Causation Events):")
+        for ev in best_trade.get('entry_events', []):
             src = ev.get('source', '?')
             typ = ev.get('type', ev.get('direction', '?'))
             conf = ev.get('confidence', '')
@@ -33,9 +40,9 @@ def run_forensic(context: dict) -> dict:
             desc_str = f" | {desc}" if desc else ""
             print(f"   [{src}] {typ}{conf_str}{desc_str}")
 
-    def print_exit_events(best_trade):
-        exit_events = best_trade.get('exit_events', [])
-        for ev in exit_events:
+        # Print exit causation events
+        print("\n📤 أحداث الخروج (Exit Causation Events):")
+        for ev in best_trade.get('exit_events', []):
             src = ev.get('source', '?')
             typ = ev.get('type', ev.get('direction', '?'))
             conf = ev.get('confidence', '')
@@ -44,13 +51,14 @@ def run_forensic(context: dict) -> dict:
             desc_str = f" | {desc}" if desc else ""
             print(f"   [{src}] {typ}{conf_str}{desc_str}")
 
-    def find_candle_events(entry_ts):
-        with open(os.path.join(project_root, 'logs/flashback_candle_events.jsonl'), 'r', encoding='utf-8') as f:
-            for line in f:
+        # Find candle events for the entry timestamp
+        entry_ts = best_trade['entry_timestamp']
+        with open(os.path.join(project_root, 'logs/flashback_candle_events.jsonl'), encoding='utf-8') as f:
+            for line in f.readlines():
                 if not line.strip(): continue
                 rec = json.loads(line)
-                if entry_ts in str(rec.get('timestamp', '')):
-                    print(f"🔬 تفاصيل شمعة الدخول من flashback_candle_events.jsonl")
+                if str(entry_ts) in str(rec.get('timestamp', '')):
+                    print(f"\n🔬 تفاصيل شمعة الدخول من flashback_candle_events.jsonl")
                     print("="*70)
                     print(f"   الشمعة رقم  : {rec['candle_idx']}")
                     print(f"   الوقت       : {rec['timestamp']}")
@@ -58,8 +66,8 @@ def run_forensic(context: dict) -> dict:
                     print(f"   الحجم       : {rec['price']['volume']}")
                     print(f"   المركز      : {rec['position_state']}\n")
                     
-                    detected_events = rec.get('detected_events', [])
-                    for ev in detected_events:
+                    print(f"\n🧲 كل الأحداث المكتشفة في هذه الشمعة [{rec['event_count']}]:")
+                    for ev in rec.get('detected_events', []):
                         src = ev.get('source', '?')
                         typ = ev.get('type', '?')
                         conf = ev.get('confidence', '')
@@ -68,29 +76,16 @@ def run_forensic(context: dict) -> dict:
                         extra_str = f" → {extra}" if extra else ""
                         print(f"      🔹 [{src}] {typ}{conf_str}{extra_str}")
                     
-                    indicator_state = rec.get('indicator_state', {})
-                    for k, v in indicator_state.items():
+                    print(f"\n📊 حالة المؤشر (SwingMACD V4):")
+                    ind = rec.get('indicator_state', {})
+                    for k, v in ind.items():
                         if v not in (None, '', 'None', False, 0, 0.0):
                             print(f"      {k}: {v}")
                     
-                    council_verdict = rec.get('council_verdict', {})
-                    print(f"\n   ⚖️ قرار المجلس: {council_verdict}")
+                    print(f"\n⚖️ قرار المجلس: {rec.get('council_verdict', {})}")
                     break
+        print("="*70)
+    else:
+        raise ValueError("Unknown mode provided in context")
 
-    mode = context.get('mode')
-    
-    if mode == 'best_trade':
-        trades = load_trades('logs/flashback_trade_causation.jsonl')
-        find_best_trade(trades)
-        print("\n📥 أحداث الدخول (Entry Causation Events):")
-        best_trade = max(trades, key=lambda t: t['pnl'])
-        print_entry_events(best_trade)
-        
-        print("\n📤 أحداث الخروج (Exit Causation Events):")
-        print_exit_events(best_trade)
-    
-    elif mode == 'candle_details':
-        entry_ts = context.get('entry_timestamp')
-        find_candle_events(entry_ts)
-
-    return {}
+    return {"status": "success", "message": "Forensic run completed."}

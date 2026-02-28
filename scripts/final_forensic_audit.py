@@ -1,56 +1,75 @@
 import sqlite3
 import json
+import os
 
-db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court\judicial_memory.db"
+# المسار الصحيح لقاعدة بيانات المحكمة السيادية
+db_path = r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db"
 
 def diagnose_all_aggressive_intents():
+    if not os.path.exists(db_path):
+        print(f"❌ قاعدة البيانات غير موجودة في: {db_path}")
+        return []
+
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
-    cursor.execute("SELECT case_id, full_payload FROM cases")
-    rows = cursor.fetchall()
-    conn.close()
+    
+    try:
+        cursor.execute("""
+            SELECT s.id, s.final_action, v.judge_name, v.direction, v.reason
+            FROM sessions s
+            JOIN votes v ON s.id = v.session_id
+        """)
+        rows = cursor.fetchall()
+    except sqlite3.OperationalError:
+        return []
+    finally:
+        conn.close()
+    
+    sessions = {}
+    for session_id, final_action, judge_name, direction, reason in rows:
+        if session_id not in sessions:
+            sessions[session_id] = {
+                "case_id": session_id,
+                "verdict": final_action,
+                "testimonies": []
+            }
+        sessions[session_id]["testimonies"].append({
+            "judge_name": judge_name,
+            "action": direction,
+            "reason": reason
+        })
     
     results = []
-    
-    for case_id, payload_str in rows:
-        try:
-            payload = json.loads(payload_str)
-            testimonies = payload.get("testimonies", [])
-            if not testimonies: continue
+    for s_id, payload in sessions.items():
+        testimonies = payload["testimonies"]
+        verdict = payload["verdict"]
+        
+        # البحث عن القاضي الرئيسي (Supreme أو Hunter أو Titan)
+        hunter_testimony = next((t for t in testimonies if any(x in t["judge_name"] for x in ["Supreme", "Hunter", "Titan"])), None)
+        if not hunter_testimony: continue
+        
+        hunter_name = hunter_testimony["judge_name"]
+        hunter_intent = hunter_testimony["action"]
+        
+        if hunter_intent in ["BUY", "SELL"]:
+            # معرفة قرار Chronos (إذا كان موجوداً، وإلا نفترض أنه وافق إذا لم يمنع)
+            chronos_testimony = next((t for t in testimonies if "Chronos" in t["judge_name"]), None)
+            chronos_action = chronos_testimony["action"] if chronos_testimony else "BUY" # Default to BUY if not present in legacy logs
             
-            # نية الصياد هي دائماً الشهادة الأولى
-            hunter_name = testimonies[0].get("judge_name")
-            hunter_intent = testimonies[0].get("action")
-            verdict = payload.get("verdict_action")
+            # معرفة رأي القضاة الآخرين
+            judges_opinions = [f"{t['judge_name']}:{t['action']}" for t in testimonies if t['judge_name'] not in [hunter_name, "Chronos", "MetaJudge"]]
             
-            # نحن نهتم فقط عندما كان الصياد يريد دخول السوق (BUY/SELL)
-            if hunter_intent in ["BUY", "SELL"]:
-                # معرفة قرار Chronos
-                chronos_action = "Not Found"
-                for t in testimonies:
-                    if t.get("judge_name") == "Chronos":
-                        chronos_action = t.get("action")
-                        break
-                
-                # معرفة رأي القضاة الفنيين (Oracle & Wave)
-                judges_opinions = []
-                for t in testimonies:
-                    if t.get("judge_name") in ["Oracle", "WaveJudge"]:
-                        judges_opinions.append(f"{t.get('judge_name')}:{t.get('action')}")
-                
-                outcome = "✅ APPROVED" if verdict == hunter_intent else "❌ REJECTED"
-                
-                results.append({
-                    "case_id": case_id,
-                    "hunter": hunter_name,
-                    "intent": hunter_intent,
-                    "verdict": verdict,
-                    "outcome": outcome,
-                    "chronos": chronos_action,
-                    "judges": ", ".join(judges_opinions)
-                })
-        except:
-            continue
+            outcome = "✅ APPROVED" if verdict == hunter_intent else "❌ REJECTED"
+            
+            results.append({
+                "case_id": s_id,
+                "hunter": hunter_name,
+                "intent": hunter_intent,
+                "verdict": verdict,
+                "outcome": outcome,
+                "chronos": chronos_action,
+                "judges": ", ".join(judges_opinions)
+            })
             
     return results
 
@@ -67,7 +86,6 @@ if __name__ == "__main__":
         if d['outcome'] == "✅ APPROVED":
             approved += 1
         else:
-            # إذا كان Chronos قال WAIT/NEUTRAL فهو العائق الزمني
             if d['chronos'] in ["WAIT", "NEUTRAL", "HOLD"]:
                 rejected_by_chronos += 1
             else:
@@ -78,8 +96,8 @@ if __name__ == "__main__":
     print(f"⚖️ رُفضت بسبب 'إجماع القضاة' (ضعف فني): {rejected_by_judges}")
     print("-" * 50)
     
-    # عرض عينة من المرفوضين زمنياً
-    print("📋 عينة من الصفقات التي منعها 'حارس الوقت' (Chronos Veto):")
-    sample_chrono = [d for d in data if d['chronos'] in ["WAIT", "NEUTRAL", "HOLD"]][:5]
-    for s in sample_chrono:
-        print(f"📍 {s['case_id']} | الصياد: {s['hunter']} ({s['intent']}) | القضاة: {s['judges']}")
+    if rejected_by_chronos > 0 or rejected_by_judges > 0:
+        print("📋 عينة من الصفقات المتحلل فيها:")
+        sample = data[:5]
+        for s in sample:
+            print(f"📍 {s['case_id']} | الصياد: {s['hunter']} ({s['intent']}) | النتيجة: {s['outcome']} | القضاة: {s['judges']}")

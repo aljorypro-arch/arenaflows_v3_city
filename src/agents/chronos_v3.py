@@ -1,6 +1,9 @@
 
 from datetime import datetime, time
 import pytz
+import asyncio
+from src.core.bus import MessageBus, ArenaEvent
+from src.core.agent import BaseAgent
 
 class ChronosGate_V3:
     """
@@ -56,3 +59,63 @@ class ChronosGate_V3:
         """Helper to just get the session name string"""
         result = self.check_access()
         return result.get("window", "NONE")
+
+class ChronosAgentV3(BaseAgent):
+    """
+    وكيل حارس الزمن المطور (Chronos Agent V3).
+    يعمل كـ Wrapper لـ ChronosGate_V3 ليتناسب مع هيكلية الوكلاء (BaseAgent).
+    """
+    def __init__(self, name: str, bus: MessageBus):
+        super().__init__(name, bus)
+        self.gate = ChronosGate_V3()
+        self.simulated_time = None
+
+    async def setup(self):
+        self.logger.info("⏳ حارس الزمن V3 مستيقظ.. ينفذ بروتوكول النوافذ الذهبية الجديد.")
+        self.subscribe("chronos.set_sim_time", self.on_set_sim_time)
+        self.subscribe("court.request_testimony", self.on_court_request)
+
+    async def on_court_request(self, event: ArenaEvent):
+        """الإدلاء بالشهادة الزمنية بناءً على منطق V3."""
+        payload = event.payload
+        case_id = payload.get("case_id")
+        timestamp = payload.get("timestamp")
+
+        # تحويل التوقيت الممرر من القضية (Flashback)
+        current_dt = None
+        if timestamp:
+            try:
+                if isinstance(timestamp, str):
+                    current_dt = datetime.fromisoformat(timestamp)
+                else:
+                    current_dt = timestamp
+            except:
+                pass
+
+        # استخدام الوقت المحاكى المحلي إذا لم يتوفر توقيت في القضية
+        if not current_dt and self.simulated_time:
+            current_dt = self.simulated_time
+
+        status = self.gate.check_access(current_dt)
+        
+        action = "BUY" if status["status"] == "OPEN" else "WAIT"
+        # بموجب الميزان V3: WAIT تعني حجب الصفقة، BUY تعني السماح بالاستمرار
+        
+        await self.emit("court.testimony", {
+            "case_id": case_id,
+            "action": action,
+            "confidence": 1.0,
+            "reason": f"V3 Gate: {status['status']} ({status['reason']}) | Window: {status['window']}"
+        })
+
+    async def on_set_sim_time(self, event: ArenaEvent):
+        """تحديث الوقت الوهمي للاختبارات."""
+        time_str = event.payload.get("time")
+        if time_str:
+            try:
+                 self.simulated_time = datetime.strptime(time_str, "%H:%M")
+                 self.logger.warning(f"⏳ قفزة زمنية محاكية: {time_str}")
+            except:
+                 pass
+        else:
+            self.simulated_time = None

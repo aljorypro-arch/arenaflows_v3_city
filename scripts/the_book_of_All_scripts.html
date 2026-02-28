@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كتاب السكربتات الشامل - ArenaFlows</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+Arabic:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --card-bg: #151921;
+            --primary: #c1a461;
+            --secondary: #2c3440;
+            --text: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --live: #ff4d4d;
+            --flashback: #4d94ff;
+            --test: #ffcc00;
+            --analysis: #cc66ff;
+            --verify: #00ffcc;
+            --maintenance: #808080;
+            --translate: #ff9966;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text);
+            font-family: 'Noto Sans Arabic', 'Outfit', sans-serif;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: linear-gradient(135deg, #1a1f29 0%, #0b0e14 100%);
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin: 0;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .search-container {
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+            position: relative;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 1px solid var(--secondary);
+            background: var(--card-bg);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(193, 164, 97, 0.2);
+        }
+
+        .category-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .tag-legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #222;
+            transition: transform 0.3s, border-color 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        /* Category Colors */
+        .cat-live::before {
+            background: var(--live);
+        }
+
+        .cat-flashback::before {
+            background: var(--flashback);
+        }
+
+        .cat-test::before {
+            background: var(--test);
+        }
+
+        .cat-analysis::before {
+            background: var(--analysis);
+        }
+
+        .cat-verify::before {
+            background: var(--verify);
+        }
+
+        .cat-maintenance::before {
+            background: var(--maintenance);
+        }
+
+        .cat-translate::before {
+            background: var(--translate);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .file-name {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+            word-break: break-all;
+        }
+
+        .cat-badge {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #444;
+            color: var(--text-muted);
+        }
+
+        .file-path {
+            font-family: 'Outfit', monospace;
+            font-size: 0.8rem;
+            color: #777;
+            margin-bottom: 10px;
+            direction: ltr;
+            text-align: right;
+        }
+
+        .description {
+            font-size: 0.95rem;
+            color: var(--text);
+            margin-bottom: 15px;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 50px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            padding-bottom: 40px;
+        }
+
+        @media (max-width: 600px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>📜 كتاب السكربتات السيادي</h1>
+        <div class="subtitle">الدليل الشامل لمحركات ArenaFlows V2 City</div>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="ابحث عن سكربت بالاسم أو الوظيفة..." onkeyup="filterCards()">
+    </div>
+
+    <div class="category-legend">
+        <div class="tag-legend">
+            <div class="dot" style="background: var(--live);"></div> 🔴 لايف
+        </div>
+        <div class="tag-legend">
+            <div class="dot" style="background: var(--flashback);"></div> 🔵 فلاش باك
+        </div>
+        <div class="tag-legend">
+            <div class="dot" style="background: var(--test);"></div> 🧪 اختبار
+        </div>
+        <div class="tag-legend">
+            <div class="dot" style="background: var(--analysis);"></div> 🔍 تحليل
+        </div>
+        <div class="tag-legend">
+            <div class="dot" style="background: var(--verify);"></div> ✅ تحقق
+        </div>
+        <div class="tag-legend">
+            <div class="dot" style="background: var(--maintenance);"></div> 🛠️ صيانة
+        </div>
+        <div class="tag-legend">
+            <div class="dot" style="background: var(--translate);"></div> 🏗️ ترجمة
+        </div>
+    </div>
+
+    <div class="grid" id="scriptGrid">
+        <!-- 🔴 LIVE SCRIPTS -->
+        <div class="card cat-live">
+            <div class="card-header">
+                <span class="file-name">reign_sovereign_v3.py</span>
+                <span class="cat-badge">لايف</span>
+            </div>
+            <div class="file-path">scripts/reign_sovereign_v3.py</div>
+            <div class="description">محرك التشغيل الرئيسي للنظام الحي. يقوم بتنسيق الجلسات، ربط القضاة، وتنفيذ الأوامر
+                على Binance.</div>
+        </div>
+
+        <div class="card cat-live">
+            <div class="card-header">
+                <span class="file-name">reign_sovereign_v3_event.py</span>
+                <span class="cat-badge">لايف</span>
+            </div>
+            <div class="file-path">scripts/reign_sovereign_v3_event.py</div>
+            <div class="description">نسخة متطورة مبنية على الأحداث (Event-Driven) لإدارة الجلسات الحية بتفاعل أسرع.
+            </div>
+        </div>
+
+        <div class="card cat-live">
+            <div class="card-header">
+                <span class="file-name">live_mission.py</span>
+                <span class="cat-badge">لايف</span>
+            </div>
+            <div class="file-path">scripts/live_mission.py</div>
+            <div class="description">الإصدار القديم للمهمة الحية. يُستخدم حالياً لأغراض مرجعية أو مهام محددة جداً.</div>
+        </div>
+
+        <!-- 🔵 FLASHBACK SCRIPTS -->
+        <div class="card cat-flashback">
+            <div class="card-header">
+                <span class="file-name">reign_flashback_sovereign.py</span>
+                <span class="cat-badge">فلاش باك</span>
+            </div>
+            <div class="file-path">scripts/reign_flashback_sovereign.py</div>
+            <div class="description">محاكي "كبسولة الزمن" الذي يعيد تشغيل السوق كما حدث تماماً لاختبار دقة القضاة.</div>
+        </div>
+
+        <div class="card cat-flashback">
+            <div class="card-header">
+                <span class="file-name">reign_flashback_v5.py</span>
+                <span class="cat-badge">فلاش باك</span>
+            </div>
+            <div class="file-path">scripts/reign_flashback_v5.py</div>
+            <div class="description">الإصدار الخامس من محاكي الفلاش باك، يدعم التحسينات الأخيرة في معالجة البيانات
+                والنتائج.</div>
+        </div>
+
+        <!-- 🔍 ANALYSIS SCRIPTS -->
+        <div class="card cat-analysis">
+            <div class="card-header">
+                <span class="file-name">analyze_volatility.py</span>
+                <span class="cat-badge">تحليل</span>
+            </div>
+            <div class="file-path">scripts/analyze_volatility.py</div>
+            <div class="description">يحلل مستويات التذبذب في السوق لتحديد المخاطر والفرص وتعديل إعدادات الصيادين.</div>
+        </div>
+
+        <div class="card cat-analysis">
+            <div class="card-header">
+                <span class="file-name">analyze_hunters.py</span>
+                <span class="cat-badge">تحليل</span>
+            </div>
+            <div class="file-path">scripts/analyze_hunters.py</div>
+            <div class="description">يجمع إحصائيات أداء كل استراتيجية (صياد) مسجلة في قاعدة بيانات "ذاكرة القضاء".</div>
+        </div>
+
+        <!-- 🧪 TESTING SCRIPTS -->
+        <div class="card cat-test">
+            <div class="card-header">
+                <span class="file-name">strategy_tournament.py</span>
+                <span class="cat-badge">اختبار</span>
+            </div>
+            <div class="file-path">scripts/strategy_tournament.py</div>
+            <div class="description">بطولة بين الاستراتيجيات لتحديد أقوى الصيادين على البيانات التاريخية قبل الاعتماد
+                الحي.</div>
+        </div>
+
+        <div class="card cat-test">
+            <div class="card-header">
+                <span class="file-name">replay_mission.py</span>
+                <span class="cat-badge">اختبار</span>
+            </div>
+            <div class="file-path">scripts/replay_mission.py</div>
+            <div class="description">إعادة بث سريعة للمهام لاختبار التعديلات السريعة على منطق الدخول والخروج.</div>
+        </div>
+
+        <!-- ✅ VERIFICATION SCRIPTS -->
+        <div class="card cat-verify">
+            <div class="card-header">
+                <span class="file-name">verify_judges_repair.py</span>
+                <span class="cat-badge">تحقق</span>
+            </div>
+            <div class="file-path">scripts/verify_judges_repair.py</div>
+            <div class="description">يتحقق من سلامة إصلاحات منطق القضاة لضمان عدم حدوث تراجع في الأداء (Regression).
+            </div>
+        </div>
+
+        <!-- 🏗️ TRANSLATION SCRIPTS -->
+        <div class="card cat-translate">
+            <div class="card-header">
+                <span class="file-name">compile_strats.py</span>
+                <span class="cat-badge">ترجمة</span>
+            </div>
+            <div class="file-path">scripts/compile_strats.py</div>
+            <div class="description">المترجم الأساسي لملفات ArenaScript (.arena) إلى كود Python جاهز للتنفيذ.</div>
+        </div>
+
+        <!-- 🛠️ MAINTENANCE SCRIPTS -->
+        <div class="card cat-maintenance">
+            <div class="card-header">
+                <span class="file-name">tabula_rasa.py</span>
+                <span class="cat-badge">صيانة</span>
+            </div>
+            <div class="file-path">scripts/tabula_rasa.py</div>
+            <div class="description">يقوم بمسح السجلات وقواعد البيانات المؤقتة لتهيئة النظام لمهمة جديدة ونظيفة.</div>
+        </div>
+
+        <!-- More scripts will be represented here in the grid -->
+        <div class="card cat-translate">
+            <div class="card-header">
+                <span class="file-name">arena_wizard.py</span>
+                <span class="cat-badge">ترجمة/AI</span>
+            </div>
+            <div class="file-path">scripts/arena_wizard.py</div>
+            <div class="description">مساعد ذكي لتوليد استراتيجيات ArenaScript باستخدام نماذج اللغة المحلية (Ollama).
+            </div>
+        </div>
+
+        <div class="card cat-analysis">
+            <div class="card-header">
+                <span class="file-name">diagnose_losing_trades.py</span>
+                <span class="cat-badge">تحليل</span>
+            </div>
+            <div class="file-path">scripts/diagnose_losing_trades.py</div>
+            <div class="description">يقوم بتشريح الصفقات الخاسرة لفهم نقاط الضعف في شروط الدخول أو إدارة المخاطر.</div>
+        </div>
+
+        <div class="card cat-analysis">
+            <div class="card-header">
+                <span class="file-name">inspect_crash.py</span>
+                <span class="cat-badge">تحليل</span>
+            </div>
+            <div class="file-path">scripts/inspect_crash.py</div>
+            <div class="description">تحقيق خاص في حالات انهيار السوق المفاجئة لمعرفة سبب عدم استجابة النظام أو لتطوير
+                فلاتر جديدة.</div>
+        </div>
+
+        <div class="card cat-maintenance">
+            <div class="card-header">
+                <span class="file-name">genome_init.py</span>
+                <span class="cat-badge">صيانة</span>
+            </div>
+            <div class="file-path">scripts/genome_init.py</div>
+            <div class="description">يهيئ الحمض النووي (DNA) للنظام ويهيئ المتغيرات الأساسية لبدء "جيل" جديد من التداول.
+            </div>
+        </div>
+        <div class="card cat-analysis">
+            <div class="card-header">
+                <span class="file-name">final_forensic_audit.py</span>
+                <span class="cat-badge">تحليل</span>
+            </div>
+            <div class="file-path">scripts/final_forensic_audit.py</div>
+            <div class="description">التدقيق الجنائي النهائي لتحليل أسباب رفض الصفقات وفهم منطق "مجلس الحكمة".</div>
+        </div>
+
+        <div class="card cat-maintenance">
+            <div class="card-header">
+                <span class="file-name">download_historical_data.py</span>
+                <span class="cat-badge">بيانات</span>
+            </div>
+            <div class="file-path">scripts/download_historical_data.py</div>
+            <div class="description">تحميل بيانات السوق التاريخية من منصة Binance وتخزينها بتنسيق Parquet عالي الأداء.
+            </div>
+        </div>
+    </div>
+
+    <div class="card cat-verify">
+        <div class="card-header">
+            <span class="file-name">verify_v17_upgrade.py</span>
+            <span class="cat-badge">تحقق</span>
+        </div>
+        <div class="file-path">scripts/verify_v17_upgrade.py</div>
+        <div class="description">يتحقق من سلامة ترقية النظام للإصدار V17 عبر تشغيل جلسة تجريبية للمجلس وفحص سجلات قاعدة
+            البيانات للتأكد من خلوها من القيم الفارغة (NULLs).</div>
+    </div>
+
+    <div class="footer-note">
+        تم توليد هذا الكتاب بواسطة Antigravity AI - نظام ArenaFlows السيادي © 2026
+    </div>
+
+    <script>
+        function filterCards() {
+            var input = document.getElementById("searchInput");
+            var filter = input.value.toLowerCase();
+            var grid = document.getElementById("scriptGrid");
+            var cards = grid.getElementsByClassName("card");
+
+            for (var i = 0; i < cards.length; i++) {
+                var fileName = cards[i].querySelector(".file-name").innerText.toLowerCase();
+                var description = cards[i].querySelector(".description").innerText.toLowerCase();
+                if (fileName.indexOf(filter) > -1 || description.indexOf(filter) > -1) {
+                    cards[i].style.display = "";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+    </script>
+
+</body>
+
+</html>

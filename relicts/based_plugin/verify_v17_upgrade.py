@@ -11,7 +11,6 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 from src.court2.council import CouncilSession
 from src.court2.judges.trend import Judge_Trend
 from src.court2.judges.market_maker import Judge_MarketMaker
-from src.strategies.active.Judge_Sovereign_Fusion import Judge_Sovereign_Fusion
 from src.court.judicial_db import JudicialRecorderDB
 
 async def verify_upgrade():
@@ -21,7 +20,6 @@ async def verify_upgrade():
     recorder = JudicialRecorderDB(db_path=db_path)
     
     judges = [
-        Judge_Sovereign_Fusion("FusionJudge"),
         Judge_Trend(weight=4.5),
         Judge_MarketMaker(weight=3.5)
     ]

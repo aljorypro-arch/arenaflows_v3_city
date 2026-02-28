@@ -21,16 +21,16 @@ from src.intelligence.weight_coordinator import WeightCoordinator
 from src.court.governor import SovereignGovernor
 
 # Agents & Judges
-from src.agents.chronos import ChronosGate
+from src.agents.chronos_v3 import ChronosAgentV3 as ChronosGate
 from src.agents.wave_judge import WaveJudge
 from src.agents.oracle_agent import OracleAgent
 from src.agents.replay_agent_v2 import SovereignReplay
 
 # Strategies (The Population)
 from src.strategies.SovereignTitan_OPTIMIZED import Strategy_SovereignTitan_OPTIMIZED
-from src.strategies.SovereignHunterZen import Strategy_SovereignHunterZen
-from src.strategies.SovereignHunterAccumulator import Strategy_SovereignHunterAccumulator
-from src.strategies.SovereignHunterAI import Strategy_SovereignHunterAI
+from src.strategies.archive.SovereignHunterZen import Strategy_SovereignHunterZen
+from src.strategies.archive.SovereignHunterAccumulator import Strategy_SovereignHunterAccumulator
+from src.strategies.archive.SovereignHunterAI import Strategy_SovereignHunterAI
 
 # Logging Setup
 logging.basicConfig(level=logging.INFO, format='%(asctime)s | %(name)s | %(message)s')

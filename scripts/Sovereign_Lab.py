@@ -86,11 +86,9 @@ class SovereignLab:
         print(f"📍 Location: src/lab_plugins/{plugin_filename}")
 
     async def _ask_ai_to_extract(self, original_code, filename):
-        prompt = f"""
+        prompt = rf"""
 [INST]
-You are The Sovereign Architect (V4 Supreme Engine). 
-Task: FULL SCRIPT INGESTION.
-Extract ALL CORE CAPABILITIES (Forensics, Audits, Snapshots, etc.) from the provided legacy script.
+You are The Sovereign Architect. Your mission is to extract the core logic from a legacy script and transform it into a Sovereign Plugin.
 
 Script Name: {filename}
 Legacy Code:
@@ -98,13 +96,16 @@ Legacy Code:
 
 RULES FOR EXTRACTION:
 1. Identify ALL distinct tools/modes in the script (e.g., Search, PnL Audit, Git Snapshot).
-2. Wrap them into a clean, unified interface: `def run_forensic(context: dict) -> dict:`.
+2. Wrap them into a clean, unified interface: `def run_forensic(context: dict) -> dict:`. You MUST use this EXACT name.
 3. Use `context.get('mode')` to determine which internal tool to execute.
-4. PATH HANDLING: Calculate `project_root = context.get('project_root')`. Ensure ALL helper functions can access this (e.g., by passing it or calculating it locally).
+4. PATH HANDLING: Calculate `project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))`.
 5. EXTERNAL CALLS: Use `subprocess.run` for git or system commands.
-6. IMPORTS: Include ALL required imports (os, sys, subprocess, re, collections, etc.) at the VERY TOP of the file.
-7. SCOPE: Helper functions must NOT rely on variables defined in `run_forensic` unless they are passed as arguments.
-8. OUTPUT RAW PYTHON CODE ONLY. NO MARKDOWN. NO EXPLANATIONS.
+6. IMPORTS & SYS.PATH: Include ALL required imports at the VERY TOP. You MUST add `project_root` to `sys.path` BEFORE any local imports.
+7. NO ASSUMPTIONS: Do NOT assume project-specific modules like `src.core.utils` exist unless you see them in the original code. Use standard `print()` for logging outputs.
+8. GENERATIVE TOLERANCE: The `run_forensic` function MUST handle a missing or empty `mode` in the context by performing a "FULL_RECONSTRUCTION" or default action. Do NOT use restrictive `if mode == ...` blocks that prevent all execution if no mode is provided.
+9. REGEX PATTERNS: Ensure regex is tolerant of emojis (e.g., 🔺, 🔻, ⚖️). AVOID nested capture groups (e.g., `(Swing (High|Low))`) as they cause unpacking errors. Use non-capturing groups `(?:...)` if nesting is needed. Match patterns like `Swing (High|Low) formed @ ([\d.]+)`.
+10. SCOPE: Helper functions must NOT rely on variables defined in `run_forensic` unless they are passed as arguments.
+11. OUTPUT RAW PYTHON CODE ONLY. NO MARKDOWN. NO EXPLANATIONS.
 [/INST]
 """
         return await self._call_ollama(prompt)
