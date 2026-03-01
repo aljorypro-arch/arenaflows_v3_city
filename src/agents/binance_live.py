@@ -73,10 +73,11 @@ class BinanceLiveAgent(BaseAgent):
                 async with websockets.connect(
                     url, 
                     ssl=ssl_context,
-                    ping_interval=20, # إرسال نبضة كل 20 ثانية
-                    ping_timeout=20,  # اعتبار الاتصال ميتاً إذا لم يرد خلال 20 ثانية
+                    ping_interval=20, 
+                    ping_timeout=20,  
                     close_timeout=10,
-                    max_size=None     # إزالة حدود حجم الرسالة
+                    open_timeout=30,  # MODIFIED: إطالة مهلة فتح الاتصال لتجنب الـ Timeout
+                    max_size=None     
                 ) as ws:
                     self._ws = ws
                     self.logger.info("✅ تم الاتصال بنجاح! بدء استقبال البيانات...")

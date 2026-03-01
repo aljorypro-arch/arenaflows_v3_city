@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SFL PORTAL | بوابة المختبر السيادي</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Kufi+Arabic:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #07080c;
+            --bg-card: rgba(20, 22, 31, 0.85);
+            --primary: #c29d5b;
+            --primary-glow: rgba(194, 157, 91, 0.3);
+            --text-main: #e0e0e0;
+            --text-dim: #909090;
+            --accent: #ff4d4d;
+            --success: #00ff88;
+            --border: rgba(255, 255, 255, 0.1);
+            --glass: blur(15px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1a1c2c, var(--bg-dark));
+            color: var(--text-main);
+            font-family: 'Outfit', 'Noto Kufi Arabic', sans-serif;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            flex-direction: row-reverse;
+        }
+
+        .sidebar-tools {
+            width: 260px;
+            background: var(--bg-card);
+            backdrop-filter: var(--glass);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px 15px;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: var(--primary);
+            font-weight: 800;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .plugin-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .plugin-item:hover {
+            background: rgba(194, 157, 91, 0.1);
+            border-color: var(--primary);
+        }
+
+        .plugin-item .name {
+            font-weight: 600;
+            display: block;
+            font-size: 0.85rem;
+        }
+
+        .plugin-item .id {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: transparent;
+            position: relative;
+            min-width: 0;
+        }
+
+        .header-bar {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(7, 8, 12, 0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .message {
+            max-width: 90%;
+            padding: 25px;
+            border-radius: 20px;
+            position: relative;
+            animation: slideIn 0.3s ease;
+            line-height: 1.9;
+            font-size: 1rem;
+            word-wrap: break-word;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .message.ai {
+            align-self: flex-end;
+            background: rgba(10, 11, 16, 0.75);
+            border: 1px solid var(--primary-glow);
+            text-align: right;
+            border-bottom-right-radius: 4px;
+        }
+
+        .result-content {
+            color: var(--text-main);
+        }
+
+        .result-content p {
+            margin-bottom: 18px;
+        }
+
+        .result-content h1,
+        .result-content h2,
+        .result-content h3 {
+            color: var(--primary);
+            margin: 25px 0 15px;
+            font-weight: 800;
+        }
+
+        .result-content ul,
+        .result-content ol {
+            margin-right: 25px;
+            margin-bottom: 18px;
+        }
+
+        .result-content li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar-vault {
+            width: 300px;
+            background: rgba(5, 5, 8, 0.95);
+            backdrop-filter: var(--glass);
+            border-right: 1px solid var(--border);
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vault-title {
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vault-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .vault-item:hover {
+            border-color: var(--primary);
+            background: rgba(194, 157, 91, 0.08);
+        }
+
+        .vault-item .target {
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .vault-item .time {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+
+        .input-area {
+            padding: 25px 30px 35px;
+        }
+
+        .input-glass {
+            background: rgba(20, 22, 31, 0.95);
+            border: 1px solid var(--border);
+            padding: 12px 25px;
+            border-radius: 35px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-glass:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 35px var(--primary-glow);
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 1.1rem;
+            padding: 8px;
+            font-family: inherit;
+        }
+
+        .btn-gold {
+            background: var(--primary);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px var(--primary-glow);
+            margin-right: 15px;
+            transition: 0.3s;
+        }
+
+        .btn-gold:hover {
+            transform: scale(1.1);
+            background: #d4a75a;
+        }
+
+        .pin-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-size: 0.7rem;
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: 800;
+            transition: 0.3s;
+        }
+
+        .pin-btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse-glow 2s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(194, 157, 91, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(194, 157, 91, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(194, 157, 91, 0);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="sidebar-tools">
+            <div class="sidebar-header">
+                <h1>SFL GATEWAY</h1>
+                <p style="font-size: 0.6rem; color: var(--text-dim); margin-top: 5px;">SOVEREIGN DNA LAB</p>
+            </div>
+            <div id="plugin-list" style="flex: 1; overflow-y: auto;"></div>
+            <div
+                style="margin-top: 25px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 0.7rem;">
+                <div class="pulse"></div> SECURE LINK
+            </div>
+        </div>
+
+        <div class="main-chat">
+            <div class="header-bar">
+                <div style="font-weight: 800; font-size: 0.95rem; letter-spacing: 1.5px; color: var(--primary);">بوابة
+                    التقصي والتحليل الجنائي</div>
+                <div id="loader" style="display: none; font-size: 0.75rem; color: var(--primary); font-weight: 800;">[
+                    PROCESSING... ]</div>
+            </div>
+            <div id="chat-messages" class="chat-scroll">
+                <div class="message ai">
+                    <div
+                        style="font-size: 0.7rem; font-weight: 800; color: var(--primary); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">
+                        SYSTEM INITIATED</div>
+                    مرحباً بك أيها السيادي. تم تطبيق الإصدار **Pure Analysis V2.3**.
+                    الواجهة الآن تركز كلياً على النتائج الجوهرية والتحليل العربي النقي كما أمرت.
+                </div>
+            </div>
+            <div class="input-area">
+                <div class="input-glass">
+                    <input type="text" id="chat-input" placeholder="اطلب المهمة السيادية القادمة..."
+                        onkeydown="if(event.key==='Enter') sendMessage()">
+                    <button class="btn-gold" onclick="sendMessage()"><svg width="24" height="24" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="3">
+                            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                        </svg></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-vault">
+            <div class="vault-title">FORENSIC VAULT</div>
+            <div id="vault-items" style="flex: 1; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <script>
+        const chatScroll = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const pluginList = document.getElementById('plugin-list');
+        const vaultItems = document.getElementById('vault-items');
+        const loader = document.getElementById('loader');
+
+        let vaultMemory = JSON.parse(localStorage.getItem('sfl_vault_v2_3') || '[]');
+
+        function saveToVault(title, analysis, rawData) {
+            const entry = { id: Date.now(), time: new Date().toLocaleTimeString('ar-SA'), title, analysis, rawData };
+            vaultMemory.unshift(entry);
+            localStorage.setItem('sfl_vault_v2_3', JSON.stringify(vaultMemory));
+            renderVault();
+        }
+
+        function renderVault() {
+            vaultItems.innerHTML = '';
+            vaultMemory.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'vault-item';
+                div.innerHTML = `<div class="target">${item.title}</div><div class="time">${item.time}</div>`;
+                div.onclick = () => { appendMessage('ai', `📊 تقرير مؤرشف: ${item.title}\n\n${item.analysis}`, false, item.rawData); };
+                vaultItems.appendChild(div);
+            });
+        }
+
+        async function fetchPlugins() {
+            try {
+                const r = await fetch('/api/status');
+                const d = await r.json();
+                pluginList.innerHTML = '';
+                Object.entries(d.plugins).forEach(([id, p]) => {
+                    const div = document.createElement('div');
+                    div.className = 'plugin-item';
+                    div.innerHTML = `<span class="name">${p.name}</span><span class="id">ID: ${id}</span>`;
+                    div.onclick = () => { chatInput.value = `run ${id}`; sendMessage(); };
+                    pluginList.appendChild(div);
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        function extractJson(text) {
+            try {
+                const match = text.match(/\{[\s\S]*\}/);
+                if (match) {
+                    const jsonStr = match[0];
+                    const data = JSON.parse(jsonStr);
+                    return { data };
+                }
+            } catch (e) { }
+            return { data: null };
+        }
+
+        function appendMessage(role, text, isCmd = false, preData = null) {
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            let label = role === 'user' ? 'SOVEREIGN_CMD' : 'FORENSIC_RESULT';
+            let content = `<div style="font-size: 0.65rem; font-weight: 800; color: var(--primary); margin-bottom: 12px; opacity: 0.7; border-bottom: 1px solid var(--border); padding-bottom: 5px;">[ ${label} ]</div>`;
+
+            if (role === 'ai') {
+                const { data } = preData ? { data: preData } : extractJson(text);
+
+                // Pure Analysis Mode: Logs and RAW JSON are hidden from main display
+                if (data && data.sovereign_analysis) {
+                    content += `<div class="result-content">${marked.parse(data.sovereign_analysis)}</div>`;
+                    content += `<button class="pin-btn" onclick="saveToVault('تحقيق: ${data.investigation_target || 'سيادي'}', \`${data.sovereign_analysis.split('`').join('\\`').split('$').join('\\$')}\`, ${JSON.stringify(data)})">PIN TO VAULT 🔒</button>`;
+                } else {
+                    content += `<div class="result-content">${marked.parse(text)}</div>`;
+                }
+            } else {
+                content += `<div style="font-weight: 600;">${text}</div>`;
+            }
+
+            div.innerHTML = content;
+            chatScroll.appendChild(div);
+            chatScroll.scrollTo({ top: chatScroll.scrollHeight, behavior: 'smooth' });
+        }
+
+        async function sendMessage() {
+            const q = chatInput.value.trim();
+            if (!q) return;
+            appendMessage('user', q);
+            chatInput.value = '';
+            loader.style.display = 'block';
+            let p = { type: 'run' };
+            if (q.startsWith('run ')) p.plugin_id = q.split(' ')[1];
+            else if (q.startsWith('find ')) { p.type = 'find'; p.query = q.substring(5); }
+            else if (q.startsWith('explain ')) { p.type = 'explain'; p.plugin_id = q.split(' ')[1]; }
+            else { p.type = 'find'; p.query = q; }
+
+            try {
+                const r = await fetch('/api/cmd', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+                const d = await r.json();
+                appendMessage('ai', d.output);
+            } catch (e) { appendMessage('ai', `❌ Error: ${e.message}`); }
+            finally { loader.style.display = 'none'; }
+        }
+
+        fetchPlugins();
+        renderVault();
+    </script>
+</body>
+
+</html>

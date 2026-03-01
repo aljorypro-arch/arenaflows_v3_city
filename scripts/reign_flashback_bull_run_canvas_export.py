@@ -59,7 +59,7 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s | %(name)s | %(levelname)s | %(message)s',
     handlers=[
-        logging.FileHandler(log_file, mode='w', encoding='utf-8'),
+        logging.FileHandler(os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs", "test", "reign_flashback_bull_run_canvas_export.log"), mode='w', encoding='utf-8'),
         logging.StreamHandler(sys.stdout)
     ]
 )
@@ -84,7 +84,7 @@ def zero_state_reset(project_root):
             except: pass
 
     # 2. Database
-    db_path = os.path.join(project_root, "data", "court_flashback", "audit_bull_run_canvas.db")
+    db_path = os.path.join(project_root, "data", "court_flashback", "test", "audit_bull_run_canvas.db")
     if os.path.exists(db_path):
         try: os.remove(db_path); print(f"   - Purged Database: {os.path.basename(db_path)}")
         except: pass
@@ -111,15 +111,15 @@ async def generate_bull_run_canvas():
     
     # 2. Judges Selection
     # نحن نستخدم القاضي V4 Supreme V2 المطور لهذا الباك تست
-    from src.strategies.active.Judge_Sovereign_V4_Supreme_V2 import Strategy_Judge_Sovereign_V4_Supreme
+    from src.strategies.active.Judge_Sovereign_V4_Supreme_V4 import Strategy_Judge_Sovereign_V4_Supreme
 
     # from src.strategies.active.Judge_Occurrence_V2 import Strategy_Judge_Occurrence_V2
     # from src.strategies.active.Judge_Occurrence_V3_Adaptive import Strategy_Judge_Occurrence_V3_Adaptive
     # from src.strategies.active.Judge3_Trend_Follower import Strategy_Judge3_Trend_Follower
     # from src.strategies.active.Judge1_Perfect_Entry import Strategy_Judge1_Perfect_Entry
-    from src.strategies.active.Judge_hack_Judge import Strategy_Judge_hack_Judge
-    from src.strategies.active.Judge_bandar import Strategy_Judge_bandar
-    from src.strategies.active.Judge_V2_Simple import Strategy_Judge_V2_Simple
+    # from src.strategies.active.Judge_hack_Judge import Strategy_Judge_hack_Judge
+    # from src.strategies.active.Judge_bandar import Strategy_Judge_bandar
+    # from src.strategies.active.Judge_V2_Simple import Strategy_Judge_V2_Simple
     # from src.strategies.active.Judge_Sovereign_V2_Fighter import Strategy_Judge_Sovereign_V2_Fighter
 
     # Instantiate the judge (as a Strategy/Agent)
@@ -131,20 +131,25 @@ async def generate_bull_run_canvas():
     # However, Strategy_Judge_Occurrence is an ACTIVE STRATEGY (V8).
     # V3 Fighter uses Sovereign V3 Engine (Al-Wetra)
     
-    # from src.strategies.active.Judge_Sovereign_V4_Supreme import Strategy_Judge_Sovereign_V4_Supreme
+    from src.strategies.active.Judge_Sovereign_V4_Supreme_V4 import Strategy_Judge_Sovereign_V4_Supreme
+    from src.agents.sovereign_guardian import SovereignGuardian
+
+    judges = [
+        Strategy_Judge_Sovereign_V4_Supreme("Judge_Sovereign_V4_Supreme_V3", bus), # النسخة المخبرية
+    ]
     
-    # 🏛️ The Primary Judge (Technical Excellence)
-    judge_agent = Strategy_Judge_Sovereign_V4_Supreme("Judge_Sovereign_V4_Supreme_V2", bus)
-    await judge_agent.setup()
-    judge_agent.weight = 100.0
+    # ⚔️ حقن الحارس السيادي في الميدان
+    guardian = SovereignGuardian("Guardian", bus)
+    await guardian.setup()
+    # Setup all judges
+    for judge in judges:
+        await judge.setup()
+        judge.weight = 100.0 # Assign default weight for now
     
-    judges = [judge_agent]
-    
-    # Council & Infrastructure
     # Council & Infrastructure
     # CRITICAL FIX: silent_mode=False is REQUIRED for DB query to work!
     # And we must use an ISOLATED DB path to avoid corrupting live data.
-    db_dir = os.path.join(project_root, "data", "court_flashback")
+    db_dir = os.path.join(project_root, "data", "court_flashback", "test")
     os.makedirs(db_dir, exist_ok=True)
     
     simulator_db_path = os.path.join(db_dir, "simulator_flashback.db")
@@ -189,7 +194,7 @@ async def generate_bull_run_canvas():
     
     print("🔄 Loading 15m data...")
     # data_path = os.path.join(project_root, "data", "parquet_db", "BTCUSDT_15m.parquet")
-    data_path = os.path.join(project_root, "docs", "flashback_data_15m.csv")
+    data_path = os.path.join(project_root, "data", "data_6h_T15m_NOW.csv")
     
     if not os.path.exists(data_path):
         print(f"❌ Data file not found: {data_path}")
@@ -218,7 +223,7 @@ async def generate_bull_run_canvas():
     
     # 🎯 Sovereign Core: Warmup size MUST match strategy requirement
     total_len = len(data_df)
-    warmup_size = 200
+    warmup_size = 230
     start_idx = warmup_size
     end_idx = total_len - 1
     
@@ -286,7 +291,7 @@ async def generate_bull_run_canvas():
                 print(f"📝 Trade Recorded: {p.get('side')} {p.get('amount', 0.0)} @ {p.get('price', 0.0)} (TS: {ts_ms})")
 
     # --- 🏗️ INDICATOR LOGGING LAYER ---
-    indicator_log_path = os.path.join(log_dir, "flashback_swingmacd.log")
+    indicator_log_path = os.path.join(project_root, "logs", "test", "flashback_swingmacd.log")
     indicator_engine = SwingMACD_Sovereign_V4() # Dedicated engine for per-candle tracking
 
     async def sovereign_trigger(payload):
@@ -507,6 +512,10 @@ async def generate_bull_run_canvas():
                 should_exit = False
                 exit_reason = ""
                 
+                # [LAB V3] تجربة الدخول المتدرج: تم تعطيل الحارس للسماح بالتعزيز
+                # if simulator.has_open_position(symbol):
+                #      continue
+                
                 if not is_in_profit:
                     # Low-profit or Loss: Be aggressive with structural breaks
                     for sev in sniper_events:
@@ -545,9 +554,14 @@ async def generate_bull_run_canvas():
                 if direction == "EXIT" and current_side == "NONE":
                     return
                 
-                if (direction == "BUY" and current_side == "LONG") or \
-                   (direction == "SELL" and current_side == "SHORT"):
-                    return
+                # [LAB V3] تسمح بالدخول إذا كان هناك مركز مفتوح ولكن نسبة الثقة تغيرت (لأغراض التعزيز)
+                if (direction == "BUY" and current_side == "LONG"):
+                     # التحقق من أن نسبة الثقة الحالية تختلف بشكل ملحوظ لضمان عدم التكرار العبثي
+                     pass # سنسمح بمرور الطلب للمحاكي ليقرر الفرق (Position Sizer سيعالج هذا)
+                elif (direction == "SELL" and current_side == "SHORT"):
+                     pass
+                elif (direction != "EXIT" and current_side == direction): # منع التكرار العبثي للجهات الأخرى
+                     return
 
                 # 🏛️ GOVERNOR GATE: Consult the Supreme Brain before entry
                 if direction in ["BUY", "SELL"]:
@@ -563,7 +577,7 @@ async def generate_bull_run_canvas():
                 # Calculate Qty: 20% of capital with 5x leverage * Governor Multiplier
                 risk_mult = governor.get_risk_multiplier()
                 equity = simulator.get_total_equity()
-                leveraged_usdt = equity * 0.2 * 5.0 * risk_mult
+                leveraged_usdt = equity * confidence * 5.0 * risk_mult
                 qty = leveraged_usdt / price
                 
                 print(f"   [COUNCIL #{case_id_counter}] Verdict: {direction} | Qty: {qty:.4f} @ {price} | Mult: {risk_mult}x")
@@ -681,7 +695,7 @@ async def generate_bull_run_canvas():
             if dd > mdd: mdd = dd
     
     # 💾 SAVE TRADE LEDGER
-    ledger_path = os.path.join(project_root, "logs", "flashback_trades.log")
+    ledger_path = os.path.join(project_root, "logs", "test", "flashback_trades.log")
     with open(ledger_path, 'w', encoding='utf-8') as f:
         for entry in trade_events:
             f.write(json.dumps(entry) + "\n")
@@ -1384,8 +1398,8 @@ async def generate_bull_run_canvas():
         print("✅ Injected ADVANCED X-Axis Time Format Fix (v10 API)")
     
     # 11. SAVE STANDALONE HTML
-    reports_dir = os.path.join(project_root, "reports", "flashback")
-    logs_dir = os.path.join(project_root, "logs")
+    reports_dir = os.path.join(project_root, "logs", "test")
+    logs_dir = os.path.join(project_root, "logs", "test")
     os.makedirs(reports_dir, exist_ok=True)
     ts = datetime.now().strftime('%Y%m%d_%H%M%S')
     output_path = os.path.join(reports_dir, f"bull_run_canvas_{ts}.html")

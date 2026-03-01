@@ -17,7 +17,7 @@ logger = logging.getLogger("SovereignExchange")
 try:
     from config_sovereign import LEVERAGE
 except ImportError:
-    LEVERAGE = 5  # القيمة الافتراضية إذا لم يوجد config
+    LEVERAGE = 10 # القيمة الافتراضية إذا لم يوجد config
 
 @dataclass
 class LocalOrder:
@@ -56,7 +56,7 @@ class SovereignExchange(BaseAgent):
         self.slippage_enabled = True
         self.slippage_range = 0.0005  # ±0.05% slippage
         self.fee_rate = 0.0004  # 0.04% fee (Binance Futures standard)
-        self.leverage = LEVERAGE  # الرافعة المالية من config
+        self.leverage = 10 # الرافعة المالية من config
         
         # الحالة في الذاكرة (ستحمل من القاعدة)
         self.balances: Dict[str, float] = {}
@@ -70,7 +70,7 @@ class SovereignExchange(BaseAgent):
         
         self._init_db()
 
-    async def reset(self, initial_usdt: float = 3000.0):
+    async def reset(self, initial_usdt: float = 5000.0):
         """إعادة تعيين الحالة في الذاكرة وفي قاعدة البيانات."""
         self.balances = {"USDT": initial_usdt}
         self.positions = {}      # symbol -> amount

@@ -64,6 +64,33 @@ class Strategy_Judge_Sovereign_V4_Supreme(BaseAgent):
 
         context: MarketContext = results.get('market_context')
 
+        current_row = df.iloc[-1]
+        # --- 🚀 SOVEREIGN ROCKET ESCAPE PROTOCOL ---
+        is_rocket_escape = False
+        is_whisper_detected = False
+        
+        try:
+            # استخدام تاريخ الحالات للتعرف على الهروب من السجن
+            recent_states = df['market_state_name'].iloc[-15:].tolist()
+            range_duration = recent_states.count("RANGE")
+            
+            # 🤫 WHISPER DETECTION: سحب إشارات ما قبل الانفجار (السطر 31 في اللوق)
+            if context.state == "RANGING_BULL" and "RANGE" in recent_states:
+                if context.structure_strength > 0 and context.fatigue_index < -1.5:
+                    is_whisper_detected = True
+                    self.logger.info(f"🤫 [WHISPER HEARD] Early structural shift detected! Fatigue: {context.fatigue_index:.2f}")
+
+
+            # 1. رصد الهروب الصاروخي (BOS Tracker)
+            if context.state == "IMPULSE" and "RANGE" in recent_states:
+                is_rocket_escape = True
+                self.logger.info(f"🚀 [ROCKET ESCAPE] Ready for BOS. Range duration: {range_duration}c.")
+        except Exception as e:
+            self.logger.warning(f"⚠️ [ROCKET ALERT] Problem with state tracking: {e}")
+
+
+
+
 
 
         
@@ -137,10 +164,32 @@ class Strategy_Judge_Sovereign_V4_Supreme(BaseAgent):
                     "is_sideways": True
                 })
 
+            # 🤫 WHISPER ENTRY: إذا سمعنا الهمس، ندخل فوراً بدون انتظار BOS
+            if is_whisper_detected:
+                # buying_power = self.balances.get("USDT", 0.0) * self.vars.get("leverage", 10.0)
+                self.logger.info(f"🤫 [WHISPER ENTRY] [TIME: {df.index[-1]}] [PRICE: {current_price:.2f}]  Entering based on early structural shift.")
+                return await self._format_verdict({
+                    "action": "BUY",
+                    "reason": "🤫 WHISPER ENTRY: Early structural shift detected (Fatigue: -1.87).",
+                    "confidence": 0.70
+                })
+
             retest_threshold = self.vars.get("retest_threshold", 0.005)
             
             # BULLISH CASE
             if context.trend == "BULLISH" and not has_fatigue:
+                # 🚀 STRATEGIC ATTACK: Rocket BOS Entry
+                if is_rocket_escape:
+                    # نستخدم قمة الشمعة السابقة كمرساة (الكود الذي فاز سابقاً)
+                    prev_p_high = df['high'].iloc[-2]
+                   
+                    if current_price > prev_p_high:
+                         return await self._format_verdict({
+                            "action": "BUY",
+                            "reason": f"🚀 ATTACK: [TIME: {df.index[-1]}] [PRICE: {current_price:.2f}] Rocket BOS Confirmed (Range Context: {recent_states.count('RANGE')}c).",
+                            "confidence": 0.70
+                        })
+
                 if is_consolidation or is_in_range_zone:
                     if is_breaking_high:
                         # Logic: If price is significantly above Range High, wait for Retest

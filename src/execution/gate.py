@@ -21,7 +21,7 @@ class SovereignGate:
                  executor_live: Any, 
                  executor_sim: Any, 
                  mode: str = "DEMO", 
-                 leverage: float = 5.0):
+                 leverage: float = 10.0):
         """
         Args:
             bus: MessageBus للنظام

@@ -1,12 +1,27 @@
 import os
 import sys
 import subprocess
+import traceback
 import asyncio
 import json
 import logging
 import aiohttp
 import re
+import io
+import json
 from datetime import datetime
+from aiohttp import web
+
+# ==============================================================================
+# 🛠️ TERMINAL ENCODING ENFORCEMENT (For Arabic Support)
+# ==============================================================================
+if sys.platform == "win32":
+    # Force UTF-8 in Windows Terminal/CMD
+    os.system('chcp 65001 > nul')
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    if hasattr(sys.stderr, 'reconfigure'):
+        sys.stderr.reconfigure(encoding='utf-8')
 
 # ==============================================================================
 # 🏛️🧪 SOVEREIGN FORENSIC LABORATORY (SFL) — THE CORE V1.0
@@ -157,6 +172,23 @@ AUDIT RULES:
             logger.error(f"Ollama Connection Error: {e}")
         return None
 
+    def _pre_flight_safety_check(self, plugin_code):
+        """
+        Iron Sandbox: Scan plugin code for unauthorized operations.
+        """
+        forbidden_patterns = [
+            (r'os\.remove', "File deletion detected"),
+            (r'shutil\.rmtree', "Directory deletion detected"),
+            (r'import\s+src\.core', "Direct core system manipulation"),
+            (r'from\s+src\.core', "Direct core system manipulation"),
+            (r'subprocess\.run\s*\(.*(rm\s|del\s|format\s)', "Destructive system command"),
+        ]
+        
+        for pattern, reason in forbidden_patterns:
+            if re.search(pattern, plugin_code, re.IGNORECASE):
+                return False, reason
+        return True, "Safe"
+
     async def run_plugin(self, plugin_id, context=None):
         """
         تشغيل Plugin مسجل بصلاحية سيادية.
@@ -178,13 +210,14 @@ AUDIT RULES:
             return
 
         # إذا لم يتم تحديد mode، نقوم بعرض "بوابة السيادة" لهذا الـ Plugin
-        if not context.get('mode'):
-            print(f"\n" + "🏛️ " * 15)
-            print(f"        SOVEREIGN PORTAL: {plugin_id.upper()}")
-            print("🏛️ " * 15 + "\n")
-            print(f"   Original Source: {plugin_info['original_file']}")
-            print(f"   Registration   : {plugin_info['registered_at']}")
-            print("-" * 60)
+        # Iron Sandbox: Safety Protocol
+        with open(plugin_file, "r", encoding="utf-8") as f:
+            plugin_code = f.read()
+        
+        is_safe, reason = self._pre_flight_safety_check(plugin_code)
+        if not is_safe:
+            print(f"🛑 [IRON SANDBOX] Execution blocked: {reason}")
+            return
 
         try:
             # التحميل الديناميكي للـ Plugin
@@ -212,7 +245,50 @@ AUDIT RULES:
             else:
                 print(f"❌ Error: Plugin {plugin_id} does not have 'run_forensic' entry point.")
         except Exception as e:
+            import traceback
+            err_msg = traceback.format_exc()
             print(f"❌ Execution Failure: {e}")
+            print("🔧 [SFL] Initiating Autonomous Repair (Self-Heal)...")
+            await self._self_heal_plugin(plugin_id, plugin_file, err_msg, context)
+
+    async def _self_heal_plugin(self, plugin_id, plugin_file, error_trace, context):
+        """
+        Self-Heal: Use AI to fix a failing plugin.
+        """
+        if context.get("_healed"):
+            print(f"❌ [HEAL FAILED] Plugin {plugin_id} failed again after repair. Stopping to prevent loop.")
+            return
+
+        with open(plugin_file, "r", encoding="utf-8") as f:
+            current_code = f.read()
+
+        prompt = rf"""
+[INST]
+You are The Sovereign Surgeon (Autonomous Repair System).
+A Sovereign Plugin has failed during execution. Your mission is to FIX the code accurately.
+
+Plugin ID: {plugin_id}
+Error Traceback:
+{error_trace}
+
+Current Code:
+{current_code}
+
+RULES FOR REPAIR:
+1. Fix the error while PRESERVING the original logic.
+2. Ensure ALL rules from the Architect (Path handling, sys.path, raw code output) are still followed.
+3. OUTPUT RAW REPAIRED PYTHON CODE ONLY. NO MARKDOWN. NO EXPLANATIONS.
+[/INST]
+"""
+        fixed_code = await self._call_ollama(prompt)
+        if fixed_code and "def run_forensic" in fixed_code:
+            with open(plugin_file, "w", encoding="utf-8") as f:
+                f.write(fixed_code)
+            print(f"✅ [SUCCESS] Plugin {plugin_id} repaired. Retrying execution...")
+            # Retry once
+            await self.run_plugin(plugin_id, {**context, "_healed": True})
+        else:
+            print(f"❌ [HEAL FAILED] AI unable to generate a valid fix for {plugin_id}.")
 
     async def explain_plugin(self, plugin_id):
         """
@@ -279,10 +355,120 @@ Code:
         
         print("\n" + "="*40)
 
+    async def start_web_server(self, host='127.0.0.1', port=5000):
+        """
+        The Gateway: Launch the web-based Sovereign Portal.
+        """
+        app = web.Application()
+        app.router.add_get('/', self._handle_index)
+        app.router.add_post('/api/cmd', self._handle_api_cmd)
+        app.router.add_get('/api/status', self._handle_api_status)
+        
+        runner = web.AppRunner(app)
+        await runner.setup()
+        site = web.TCPSite(runner, host, port)
+        
+        print("\n" + "🌐 " * 15)
+        print(f"        SOVEREIGN PORTAL ONLINE")
+        print(f"   URL: http://{host}:{port}")
+        print("🌐 " * 15 + "\n")
+        
+        await site.start()
+        # Keep alive
+        while True:
+            await asyncio.sleep(3600)
+
+    async def _handle_index(self, request):
+        portal_path = os.path.join(PROJECT_ROOT, "src", "lab_plugins", "lab_portal.html")
+        if os.path.exists(portal_path):
+            with open(portal_path, "r", encoding="utf-8") as f:
+                content = f.read()
+            return web.Response(text=content, content_type='text/html')
+        return web.Response(text="<h1>❌ Lab Portal File Missing</h1>", content_type='text/html')
+
+    async def _handle_api_status(self, request):
+        return web.json_response({
+            "plugins": self.registry.get("plugins", {}),
+            "registered_at": datetime.now().isoformat()
+        })
+
+    async def _handle_api_cmd(self, request):
+        try:
+            data = await request.json()
+        except:
+            return web.json_response({"error": "Invalid JSON"}, status=400)
+            
+        cmd_type = data.get("type", "run")
+        plugin_id = data.get("plugin_id")
+        query = data.get("query")
+        context = data.get("context", {})
+
+        # Redirect stdout to capture plugin output
+        stdout_capture = io.StringIO()
+        original_stdout = sys.stdout
+        sys.stdout = stdout_capture
+        
+        try:
+            if cmd_type == "run" and plugin_id:
+                await self.run_plugin(plugin_id, context)
+            elif cmd_type == "find" and query:
+                await self.find_plugin(query)
+            elif cmd_type == "status":
+                self.show_lab_status()
+            elif cmd_type == "explain" and plugin_id:
+                await self.explain_plugin(plugin_id)
+            else:
+                print("❌ Invalid API Command")
+        except Exception as e:
+            print(f"❌ API Execution Error: {e}")
+        finally:
+            sys.stdout = original_stdout
+
+        return web.json_response({
+            "output": stdout_capture.getvalue(),
+            "timestamp": datetime.now().isoformat()
+        })
+
+    async def find_plugin(self, query):
+        """
+        Semantic Search: Find plugins based on natural language intent.
+        """
+        print(f"🔍 [SEARCH] Searching for Sovereign Tools matching: '{query}'...")
+        
+        plugin_summaries = []
+        for pid, pdata in self.registry.get("plugins", {}).items():
+            plugin_summaries.append(f"- ID: {pid}, Name: {pdata['name']}, Original: {os.path.basename(pdata['original_file'])}")
+        
+        prompt = f"""
+[INST]
+You are The Sovereign Librarian (The Knowledge Navigator). 
+
+Task: SEMANTIC PLUGIN SEARCH & SYSTEM GUIDANCE.
+Candidate Plugins Registered in Lab:
+{chr(10).join(plugin_summaries)}
+
+Query: {query}
+
+MISSION RULES:
+1. If the user asks general questions like "What can you do?" or "How to use you?", don't say "No tools found". Instead, provide a SOVEREIGN OVERVIEW of the Lab's capabilities (Ingestion, Forensic Analysis, Plugin Execution) and list the available tools as your "Active Powers".
+2. If specific tools match, list them with clear, professional reasons.
+3. If none match but the user is asking for help, explain the command syntax: `ingest <path>`, `run <id>`, `explain <id>`.
+4. Tone: Highly professional, helpful, and "Sovereign".
+5. Language: Response MUST be in ARABIC.
+[/INST]
+"""
+        result = await self._call_ollama(prompt)
+        if result:
+            print("\n" + "📂 " * 15)
+            print("        SEARCH RESULTS")
+            print("📂 " * 15 + "\n")
+            print(result)
+            print("\n" + "="*40)
+
 if __name__ == "__main__":
     lab = SovereignLab()
     if len(sys.argv) < 2:
-        print("Usage: python scripts/Sovereign_Lab.py [status | ingest <path> | run <plugin_id> | snapshot <msg> | use <plugin_id> for what?]")
+        print("Usage: python scripts/Sovereign_Lab.py [web | status | ingest <path> | run <plugin_id> | find <query> | snapshot <msg> | use <plugin_id> for what?]")
     else:
         full_command = " ".join(sys.argv).lower()
         
@@ -298,6 +484,11 @@ if __name__ == "__main__":
         
         elif sys.argv[1].lower() == "status":
             lab.show_lab_status()
+        elif sys.argv[1].lower() == "web":
+            asyncio.run(lab.start_web_server())
+        elif sys.argv[1].lower() == "find" and len(sys.argv) > 2:
+            query = " ".join(sys.argv[2:])
+            asyncio.run(lab.find_plugin(query))
         elif sys.argv[1].lower() == "ingest" and len(sys.argv) > 2:
             asyncio.run(lab.ingest_script(sys.argv[2]))
         elif sys.argv[1].lower() == "snapshot":
@@ -315,8 +506,10 @@ if __name__ == "__main__":
             context = {}
             i = 3
             while i < len(sys.argv):
-                if sys.argv[i].startswith("--"):
-                    key = sys.argv[i].lstrip("-")
+                arg = sys.argv[i]
+                if arg.startswith("--"):
+                    key = arg.lstrip("-")
+                    # If it's --help, we often want to just pass it as True
                     if i + 1 < len(sys.argv) and not sys.argv[i+1].startswith("--"):
                         context[key] = sys.argv[i+1]
                         i += 2
@@ -324,6 +517,7 @@ if __name__ == "__main__":
                         context[key] = True
                         i += 1
                 else:
+                    # Treat positional args after plugin_id as unknown context or skip
                     i += 1
             
             asyncio.run(lab.run_plugin(plugin_id, context))

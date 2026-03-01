@@ -216,7 +216,7 @@ class ElliottWaveValidator:
         # Wave 3 is longest
         if wave_3 > wave_1 and wave_3 > wave_5:
             score += CONFIG.SCORE_IMPULSE_W3_LONGEST
-            if CONFIG.WAVE_3_MIN_RATIO < (wave_3 / wave_1) < CONFIG.WAVE_3_MAX_RATIO:
+            if wave_1 > 0 and CONFIG.WAVE_3_MIN_RATIO < (wave_3 / wave_1) < CONFIG.WAVE_3_MAX_RATIO:
                 score += CONFIG.SCORE_IMPULSE_W3_RATIO
         
         # Wave 2 retracement
@@ -665,7 +665,7 @@ class WaveDegreeAnalyzer:
         # Calculate price movement
         start_price = swings[0]['price_at_swing']
         end_price = swings[-1]['price_at_swing']
-        price_movement_pct = abs(end_price - start_price) / start_price * 100
+        price_movement_pct = abs(end_price - start_price) / start_price * 100 if start_price > 0 else 0
         
         # Determine degree by time
         time_based_degree = self._get_degree_by_time(duration)
