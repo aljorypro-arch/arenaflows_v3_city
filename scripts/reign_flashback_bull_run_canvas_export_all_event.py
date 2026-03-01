@@ -184,37 +184,57 @@ class EventCaptureLayer:
         indicator_state: dict = {}
         if ind_results:
             # 🎨 التقاط كل القمم والقيعان المتاحة من نتائج المؤشر
-            # ind_results هي غالباً dataclass وليست dict
-            swings = getattr(ind_results, "swings", [])
+            # ind_results قد تكون dict أو object
+            swings = ind_results.get("swings", []) if isinstance(ind_results, dict) else getattr(ind_results, "swings", [])
             
             for s in swings:
-                ts_ms = resolve_ts(s.timestamp)
-                if not any(h["timestamp"] == ts_ms and abs(h["price"] - float(s.price)) < 0.01 for h in self.swing_history):
-                    s_type_str = str(s.type).upper()
+                s_ts = s.get("timestamp") if isinstance(s, dict) else getattr(s, "timestamp", None)
+                s_price = s.get("price", 0.0) if isinstance(s, dict) else getattr(s, "price", 0.0)
+                s_type = s.get("type", "") if isinstance(s, dict) else getattr(s, "type", "")
+                s_structure = s.get("structure") if isinstance(s, dict) else getattr(s, "structure", None)
+
+                ts_ms = resolve_ts(s_ts)
+                
+                if not any(h["timestamp"] == ts_ms and abs(h["price"] - float(s_price)) < 0.01 for h in self.swing_history):
+                    s_type_str = str(s_type).upper()
                     is_high = "HIGH" in s_type_str
                     self.swing_history.append({
                         "timestamp": ts_ms,
-                        "price": float(s.price),
+                        "price": float(s_price),
                         "type": "HIGH" if is_high else "LOW",
-                        "label": "H" if is_high else "L",
+                        "label": s_structure if s_structure is not None else ("H" if is_high else "L"),
                         "color": "#ff3131" if is_high else "#39ff14"
                     })
 
             # استخراج محتوى الـ market_context بأمان
-            ctx = getattr(ind_results, "market_context", None)
+            ctx = ind_results.get("market_context") if isinstance(ind_results, dict) else getattr(ind_results, "market_context", None)
             if ctx:
-                indicator_state = {
-                    "trend"             : getattr(ctx, "trend", None),
-                    "state"             : str(getattr(ctx, "state", None)),
-                    "bias"              : getattr(ctx, "bias", None),
-                    "confidence"        : round(float(getattr(ctx, "confidence", 0) or 0), 4),
-                    "structure_strength": round(float(getattr(ctx, "structure_strength", 0) or 0), 4),
-                    "fatigue_index"     : round(float(getattr(ctx, "fatigue_index", 0) or 0), 4),
-                    "chord_warning"     : bool(getattr(ctx, "chord_warning", False)),
-                    "sovereign_alert"   : str(getattr(ctx, "sovereign_alert", "")),
-                    "efficiency"        : round(float(getattr(ctx, "efficiency_score", 0) or 0), 4),
-                    "retracement_ratio" : round(float(getattr(ctx, "retracement_ratio", 0) or 0), 4),
-                }
+                if isinstance(ctx, dict):
+                    indicator_state = {
+                        "trend"             : ctx.get("trend"),
+                        "state"             : str(ctx.get("state")),
+                        "bias"              : ctx.get("bias"),
+                        "confidence"        : round(float(ctx.get("confidence", 0) or 0), 4),
+                        "structure_strength": round(float(ctx.get("structure_strength", 0) or 0), 4),
+                        "fatigue_index"     : round(float(ctx.get("fatigue_index", 0) or 0), 4),
+                        "chord_warning"     : bool(ctx.get("chord_warning", False)),
+                        "sovereign_alert"   : str(ctx.get("sovereign_alert", "")),
+                        "efficiency"        : round(float(ctx.get("efficiency_score", 0) or 0), 4),
+                        "retracement_ratio" : round(float(ctx.get("retracement_ratio", 0) or 0), 4),
+                    }
+                else:
+                    indicator_state = {
+                        "trend"             : getattr(ctx, "trend", None),
+                        "state"             : str(getattr(ctx, "state", None)),
+                        "bias"              : getattr(ctx, "bias", None),
+                        "confidence"        : round(float(getattr(ctx, "confidence", 0) or 0), 4),
+                        "structure_strength": round(float(getattr(ctx, "structure_strength", 0) or 0), 4),
+                        "fatigue_index"     : round(float(getattr(ctx, "fatigue_index", 0) or 0), 4),
+                        "chord_warning"     : bool(getattr(ctx, "chord_warning", False)),
+                        "sovereign_alert"   : str(getattr(ctx, "sovereign_alert", "")),
+                        "efficiency"        : round(float(getattr(ctx, "efficiency_score", 0) or 0), 4),
+                        "retracement_ratio" : round(float(getattr(ctx, "retracement_ratio", 0) or 0), 4),
+                    }
                 
                 # إضافة حالة المؤشر كحدث من نوع خاص
                 all_detected.append({
@@ -476,12 +496,13 @@ async def generate_event_transparency_report() -> None:
 
     # from src.strategies.active.Judge_Sovereign_V4_Supreme_V4_Pure import Strategy_Judge_Sovereign_V4_Pure
     from src.strategies.active.Judge_IctMidnight import Judge_IctMidnight
+    from src.strategies.active.Judge_Sovereign_V4_Supreme_V4 import Strategy_Judge_Sovereign_V4_Supreme 
 
-    # judge_agent = Strategy_Judge_Sovereign_V4_Pure("Judge_Sovereign_V4_Supreme_V4_Pure", bus)
+    # judge_agent = Strategy_Judge_Sovereign_V4_Supreme_V4_Pure("Judge_Sovereign_V4_Supreme_V4_Pure", bus)
     # await judge_agent.setup()
     # judge_agent.weight = 100.0
 
-    ict_judge = Judge_IctMidnight("Judge_IctMidnight", bus)
+    ict_judge = Strategy_Judge_Sovereign_V4_Supreme("Strategy_Judge_Sovereign_V4_Supreme", bus)
     await ict_judge.setup()
     ict_judge.weight = 100.0
 
