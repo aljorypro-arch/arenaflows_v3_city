@@ -572,10 +572,190 @@ MISSION RULES:
             print(result)
             print("\n" + "="*40)
 
+    async def consult_paths(self, paths):
+        """
+        Sovereign Consultant: Analyze directories and suggest tools or offer to build new ones.
+        """
+        print(f"🧐 [CONSULT] Initiating Sovereign Stratos Analysis...")
+        
+        context_data = []
+        for path in paths:
+            abs_path = os.path.join(PROJECT_ROOT, path) if not os.path.isabs(path) else path
+            if not os.path.exists(abs_path):
+                continue
+                
+            if os.path.isdir(abs_path):
+                files = os.listdir(abs_path)
+                context_data.append(f"Directory: {path} (Contains {len(files)} files)")
+                for f in files[:5]: # Sample top 5
+                    f_path = os.path.join(abs_path, f)
+                    if f.endswith('.log'):
+                        try:
+                            with open(f_path, 'r', encoding='utf-8') as lg:
+                                head = [lg.readline().strip() for _ in range(3)]
+                                context_data.append(f"  - FILE: {f} (LOG Sample: {head})")
+                        except: pass
+                    elif f.endswith('.db'):
+                        try:
+                            import sqlite3
+                            conn = sqlite3.connect(f_path)
+                            cursor = conn.cursor()
+                            cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
+                            tables = [t[0] for t in cursor.fetchall()]
+                            context_data.append(f"  - FILE: {f} (SQLITE DB Tables: {tables})")
+                            conn.close()
+                        except: pass
+                    else:
+                        context_data.append(f"  - FILE: {f} ({os.path.getsize(f_path)} bytes)")
+
+        # Prepare Plugin list for AI
+        plugin_list = []
+        for pid, pdata in self.registry.get("plugins", {}).items():
+            plugin_list.append(f"- {pid}: {pdata['name']}")
+
+        prompt = f"""
+[INST]
+You are The Sovereign AI Strategist (The Consultant). 
+Your task is to analyze the user's data environment and propose a forensic investigation plan using the available Sovereign Lab Plugins.
+
+PATH CONTEXT:
+{chr(10).join(context_data)}
+
+AVAILABLE PLUGINS (HEARTS):
+{chr(10).join(plugin_list)}
+
+MISSION:
+1. Match existing plugins to the data found. 
+2. If match found: Explain HOW and WHY to use those specific plugins.
+3. If NO match found: Express deep regret in a Sovereign tone ("بكل أسف لا توجد أداة حالية تناسب هذا النمط من البيانات").
+4. If no match, PROACTIVELY ask the user: "لكن وش تبي تعرف؟" and explain that you can BUILD a new tool specifically for this objective if they define it.
+5. Provide a summary of the suggested approach.
+
+FORMAT: Response MUST be in ARABIC. Keep it professional, strategic, and "Sovereign".
+[/INST]
+"""
+        result = await self._call_ollama(prompt)
+        if result:
+            print("\n" + "🔮 " * 15)
+            print("        SOVEREIGN STRATOS REPORT")
+            print("🔮 " * 15 + "\n")
+            print(result)
+            print("\n💡 Tip: Use 'python scripts/Sovereign_Lab.py forge <path> \"Your Objective\"' to build it!")
+            print("\n" + "="*40)
+
+    async def forge_plugin(self, target_path, objective):
+        """
+        Sovereign Forge: Build a complete plugin on-the-fly based on data sample and objective.
+        """
+        abs_path = os.path.join(PROJECT_ROOT, target_path) if not os.path.isabs(target_path) else target_path
+        if not os.path.exists(abs_path):
+            print(f"❌ Error: Data source not found at {target_path}")
+            return
+
+        print(f"⚒️ [FORGE] Forging new Sovereign Tool for objective: '{objective}'...")
+        print(f"📂 [FORGE] Analyzing source material: {os.path.basename(target_path)}...")
+
+        # Sample data
+        data_sample = ""
+        if os.path.isfile(abs_path):
+            if abs_path.endswith('.db'):
+                import sqlite3
+                conn = sqlite3.connect(abs_path)
+                cursor = conn.cursor()
+                cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
+                tables = [t[0] for t in cursor.fetchall()]
+                schema_info = []
+                for t in tables[:3]:
+                    cursor.execute(f"PRAGMA table_info({t});")
+                    cols = [c[1] for c in cursor.fetchall()]
+                    schema_info.append(f"Table {t}: {cols}")
+                data_sample = f"SQLite DB Schema: {schema_info}"
+                conn.close()
+            else:
+                try:
+                    with open(abs_path, 'r', encoding='utf-8') as f:
+                        data_sample = "".join([f.readline() for _ in range(20)]) # 20 lines sample
+                except:
+                    data_sample = f"File exists but sampling failed (Size: {os.path.getsize(abs_path)} bytes)"
+
+        # Detection of format for AI guidance
+        format_guidance = "LOG FORMAT: Use regex to parse lines with timestamps and component names."
+        if target_path.lower().endswith('.jsonl'):
+            format_guidance = "JSONL FORMAT: This is a file of JSON objects (one per line). Use `json.loads(line)` and access keys like 'outcome', 'pnl', 'entry_events' etc."
+        elif target_path.lower().endswith('.db'):
+            format_guidance = "SQLITE DB FORMAT: Use `sqlite3` to query the tables found in the sample."
+
+        prompt = rf"""
+[INST]
+You are The Sovereign Architect (The Master Forger). 
+Your task is to BUILD a brand new Sovereign Plugin from scratch.
+
+DATA CONTEXT (Sample):
+{data_sample}
+
+DATA FORMAT GUIDANCE:
+{format_guidance}
+
+USER OBJECTIVE:
+{objective}
+
+FILE PATH INVOLVED:
+{target_path}
+
+RULES FOR FORGING:
+1. Create a clean, professional Python script.
+2. Unified interface: `def run_forensic(context: dict) -> dict:`. 
+3. Logic: Parse/Analyze the data to fulfill the USER OBJECTIVE.
+4. CRITICAL: "Sequential Analysis". The objective may require matching events across multiple lines.
+5. LOG TEMPLATES (Use these patterns):
+   - Judge Signal: `r'Agent\.(Judge_\w+) \| INFO \| \[.*\] ⚖️ Mandatory Direction: (BUY|SELL|HOLD)'`
+   - Court Decree: `r'Court\.V2 \| INFO \| ⚪ Sovereign Decree: (WAIT|BUY|SELL)'`
+6. STATE TRACKING: If matching a sequence, store the state of the last Judge Signal and compare it with the *very next* Sovereign Decree found in the log.
+7. COMPATIBILITY: Ensure the returned `dict` is JSON serializable (convert `numpy` types or `int64` to standard `int/float`). Do NOT use undeclared variables like `logger`.
+8. PATH HANDLING: Calculate `project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))`.
+9. Tone: Sovereign.
+10. OUTPUT RAW PYTHON CODE ONLY. NO MARKDOWN. NO EXPLANATIONS.
+[/INST]
+"""
+        print(f"🧠 [OLLAMA] Designing tool logic...")
+        plugin_code = await self._call_ollama(prompt)
+        
+        if not plugin_code or "def run_forensic" not in plugin_code:
+            print("❌ Failure: AI failed to forge the tool.")
+            return
+
+        # Register it
+        # Handle Arabic/Unicode in naming by filtering non-word characters but keeping letters
+        clean_name = re.sub(r'[^\w\s]', '', objective[:20])
+        clean_name = re.sub(r'\s+', '_', clean_name).lower()
+        if not clean_name:
+            clean_name = "custom"
+            
+        plugin_id = f"{clean_name}_{datetime.now().strftime('%M%S')}"
+        plugin_filename = f"lab_plugin_{plugin_id}.py"
+        plugin_path = os.path.join(PROJECT_ROOT, "src", "lab_plugins", plugin_filename)
+        
+        with open(plugin_path, "w", encoding="utf-8") as f:
+            f.write(plugin_code)
+
+        self.registry["plugins"][plugin_id] = {
+            "name": plugin_id.upper(),
+            "original_file": "GENERTED_BY_FORGE",
+            "plugin_file": plugin_path,
+            "registered_at": datetime.now().isoformat(),
+            "version": "1.0-FORGED",
+            "objective": objective
+        }
+        self._save_registry()
+        
+        print(f"✅ [SUCCESS] New Tool Forged: {plugin_id.upper()}")
+        print(f"📍 Location: src/lab_plugins/{plugin_filename}")
+        print(f"🚀 Usage: python scripts/Sovereign_Lab.py run {plugin_id}")
+
 if __name__ == "__main__":
     lab = SovereignLab()
     if len(sys.argv) < 2:
-        print("Usage: python scripts/Sovereign_Lab.py [web | status | ingest <path> | run <plugin_id> | find <query> | snapshot <msg> | use <plugin_id> for what?]")
+        print("Usage: python scripts/Sovereign_Lab.py [web | status | consult <paths...> | ingest <path> | run <plugin_id> | find <query> | snapshot <msg> | use <plugin_id> for what? | archive [--all | id]]")
     else:
         full_command = " ".join(sys.argv).lower()
         
@@ -593,6 +773,13 @@ if __name__ == "__main__":
             lab.show_lab_status()
         elif sys.argv[1].lower() == "web":
             asyncio.run(lab.start_web_server())
+        elif sys.argv[1].lower() == "consult" and len(sys.argv) > 2:
+            paths = sys.argv[2:]
+            asyncio.run(lab.consult_paths(paths))
+        elif sys.argv[1].lower() == "forge" and len(sys.argv) > 3:
+            path = sys.argv[2]
+            obj = " ".join(sys.argv[3:])
+            asyncio.run(lab.forge_plugin(path, obj))
         elif sys.argv[1].lower() == "find" and len(sys.argv) > 2:
             query = " ".join(sys.argv[2:])
             asyncio.run(lab.find_plugin(query))

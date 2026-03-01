@@ -1,12 +1,12 @@
-﻿filename,path,status,description,benefit_percentage,can_be_plugin,last_modified
+filename,path,status,description,benefit_percentage,can_be_plugin,last_modified
 analyze_yesterday.py,scripts/analysis/analyze_yesterday.py,STABLE / ACTIVE,تحليل جلسات الأمس: يقوم باستخراج ملخص لكافة الجلسات التي تمت بالأمس لتقييم الأداء اليومي.,80%,Yes,2026-02-05 04:19:54
 diagnose.py,scripts/analysis/diagnose.py,STABLE / ACTIVE,أداة تشخيص شاملة: تفحص سجلات النظام لكشف أي خلل في تدفق البيانات أو تنفيذ الأوامر.,75%,Yes,2026-02-05 04:40:54
-analyze_double_entry_db.py,scripts/analyze_double_entry_db.py,STABLE / ACTIVE,تحليل القيد المزدوج: يطابق بين قرارات القضاة (Buy/Sell) والنتائج الفعلية في قاعدة البيانات.,90%,Yes,2026-02-12 14:17:59
+analyze_double_entry_db.py,relicts/based_plugin/analyze_double_entry_db.py,ARCHIVED / PLUGIN,تحليل القيد المزدوج: يطابق بين قرارات القضاة (Buy/Sell) والنتائج الفعلية في قاعدة البيانات.,90%,Yes,2026-02-12 14:17:59
 analyze_events.py,scripts/analyze_events.py,STABLE / ACTIVE,تحليل الأحداث البنيوية: يدرس الأحداث التي أدت لانعقاد المحكمة وكيفية تفاعل القضاة معها.,85%,Yes,2026-02-26 01:03:59
 analyze_exits_db.py,scripts/analyze_exits_db.py,STABLE / ACTIVE,تحليل الخروج: يركز على صفقات البيع (Sell) لتقييم جودة جني الأرباح أو وقف الخسارة.,85%,Yes,2026-02-12 14:18:26
-analyze_hunters.py,scripts/analyze_hunters.py,OLD / UNVERIFIED,إحصائيات الصيادين: يجمع أداء كل استراتيجية (صياد) مسجلة في "ذاكرة القضاء" لمعرفة الأفضل.,70%,Yes,2026-01-20 01:33:12
+analyze_hunters.py,scripts/analyze_hunters.py,OLD / UNVERIFIED,"إحصائيات الصيادين: يجمع أداء كل استراتيجية (صياد) مسجلة في ""ذاكرة القضاء"" لمعرفة الأفضل.",70%,Yes,2026-01-20 01:33:12
 analyze_state_transitions.py,scripts/analyze_state_transitions.py,STABLE / ACTIVE,تحليل انتقالات الحالة: يراقب كيف يتغير وضع النظام (Halted/Active) بناءً على مراسيم الحاكم.,80%,Yes,2026-02-24 00:23:49
-analyze_volatility.py,scripts/analyze_volatility.py,OLD / UNVERIFIED,تحليل التذبذب: يقيس مستويات الفوضى في السوق لتعديل حساسية فلاتر الدخول.,80%,Yes,2026-01-21 23:41:58
+analyze_volatility.py,relicts/based_plugin/analyze_volatility.py,ARCHIVED / PLUGIN,تحليل التذبذب: يقيس مستويات الفوضى في السوق لتعديل حساسية فلاتر الدخول.,80%,Yes,2026-01-21 23:41:58
 arena_wizard.py,scripts/arena_wizard.py,ACTIVE / CORE,معالج الساحة: مساعد ذكي لتوليد استراتيجيات ArenaScript باستخدام ذكاء Ollama المعتمد.,95%,No,2026-02-08 04:27:03
 audit_5m_failures.py,scripts/audit_5m_failures.py,STABLE / ACTIVE,تدقيق إخفاقات 5 د: يحلل الصفقات الخاسرة على الفريم الصغير لكشف نقاط الضعف اللحظية.,85%,Yes,2026-02-24 02:10:14
 check_data.py,scripts/challenge/check_data.py,STABLE / ACTIVE,فحص البيانات: يتأكد من سلامة ملفات التدريب (CSV/Parquet) قبل البدء في التحديات السيادية.,70%,Yes,2026-02-02 14:11:01
@@ -20,16 +20,16 @@ check_db_schema.py,scripts/check_db_schema.py,STABLE / ACTIVE,مخطط البي�
 check_duplicate_judges.py,scripts/check_duplicate_judges.py,STABLE / ACTIVE,كاشف التكرار: يتأكد من عدم وجود قضاة بأسماء مكررة لتجنب تضارب الكارما والأوزان.,75%,Yes,2026-02-05 11:44:49
 check_sessions_score.py,scripts/check_sessions_score.py,STABLE / ACTIVE,تحليل الدرجات: يقارن درجات ثقة المجلس (Scores) بالتحرك الفعلي للسعر لاكتشاف الانحرافات.,80%,Yes,2026-02-10 01:01:29
 cli_chart_demo.py,scripts/cli_chart_demo.py,STABLE / ACTIVE,عرض الشارت: تجربة بصرية لرسم شموع BTCUSDT الملونة داخل الطرفية لمحاكاة لوحة CLI.,50%,No,2026-02-25 15:57:37
-compare_swings_sovereign_vector.py,scripts/compare_swings_sovereign_vector.py,STABLE / ACTIVE,مقارنة المحركات: يوازن بين دقة كشف الـ Swings في المحرك التقليدي والنسخة الموجهة السيادية.,90%,Yes,2026-02-09 21:35:37
+compare_swings_sovereign_vector.py,relicts/based_plugin/compare_swings_sovereign_vector.py,ARCHIVED / PLUGIN,مقارنة المحركات: يوازن بين دقة كشف الـ Swings في المحرك التقليدي والنسخة الموجهة السيادية.,90%,Yes,2026-02-09 21:35:37
 compile_strats.py,scripts/compile_strats.py,ACTIVE / CORE,مصنع الاستراتيجيات: المترجم الأساسي الذي يحول ملفات .arena إلى وكلاء بايثون أحياء.,90%,No,2026-01-22 16:30:42
 config_sovereign.py,scripts/config_sovereign.py,STABLE / ACTIVE,الإعدادات السيادية: قلب النظام الذي يحوي مفاتيح API، الرافعة المالية، وأوضاع التشغيل الحية.,100%,No,2026-02-09 12:47:58
-council_deep_audit.py,scripts/council_deep_audit.py,STABLE / ACTIVE,تدقيق المجلس: فحص عميق لكل جلسة انعقاد لكشف أي تناقضات في أصوات القضاة أو إدارة المحكمة.,85%,Yes,2026-02-10 00:44:44
+council_deep_audit.py,relicts/based_plugin/council_deep_audit.py,ARCHIVED / PLUGIN,تدقيق المجلس: فحص عميق لكل جلسة انعقاد لكشف أي تناقضات في أصوات القضاة أو إدارة المحكمة.,85%,Yes,2026-02-10 00:44:44
 count_trades.py,scripts/count_trades.py,STABLE / ACTIVE,إحصاء الصفقات: يقدم ملخصاً رقمياً لعدد الصفقات المنفذة ونتائجها النهائية في فترة معينة.,70%,Yes,2026-02-09 23:39:13
-analyze_bull_impact.py,scripts/debug/analyze_bull_impact.py,DEBUG / TEMPORARY,تحليل الارتفاع: يدرس أداء القضاة أثناء الصعود العنيف لتحرير فلاتر الشراء الأكثر ربحية.,90%,Yes,2026-02-10 20:09:42
-analyze_corona_impact.py,scripts/debug/analyze_corona_impact.py,DEBUG / TEMPORARY,تحليل كورونا: يدرس سلوك النظام أثناء الانهيارات الحادة (مثل مارس 2020) لتعزيز الدفاع السيادي.,95%,Yes,2026-02-10 19:47:36
+analyze_bull_impact.py,relicts/based_plugin/analyze_bull_impact.py,ARCHIVED / PLUGIN,تحليل الارتفاع: يدرس أداء القضاة أثناء الصعود العنيف لتحرير فلاتر الشراء الأكثر ربحية.,90%,Yes,2026-02-10 20:09:42
+analyze_corona_impact.py,relicts/based_plugin/analyze_corona_impact.py,ARCHIVED / PLUGIN,تحليل كورونا: يدرس سلوك النظام أثناء الانهيارات الحادة (مثل مارس 2020) لتعزيز الدفاع السيادي.,95%,Yes,2026-02-10 19:47:36
 analyze_drop_period.py,scripts/debug/analyze_drop_period.py,DEBUG / TEMPORARY,تحليل الهبوط: يدرس الجلسات التي تزامنت مع ترند هابط لكشف القضاة الذين نجحوا في البيع.,85%,Yes,2026-02-10 12:17:03
 analyze_honesty.py,scripts/debug/analyze_honesty.py,DEBUG / TEMPORARY,تحليل الصدق البرمجي: يكشف الجلسات التي كان فيها انقسام في الآراء وفشلت في إصدار حكم (Wait).,80%,Yes,2026-02-10 12:15:47
-analyze_honesty_fixed.py,scripts/debug/analyze_honesty_fixed.py,DEBUG / TEMPORARY,تحليل الصدق المطور: نسخة محسنة تدرس أسباب "تجميد" القرارات رغم وجود إشارات واضحة.,80%,Yes,2026-02-10 12:16:33
+analyze_honesty_fixed.py,scripts/debug/analyze_honesty_fixed.py,DEBUG / TEMPORARY,"تحليل الصدق المطور: نسخة محسنة تدرس أسباب ""تجميد"" القرارات رغم وجود إشارات واضحة.",80%,Yes,2026-02-10 12:16:33
 audit_new_era.py,scripts/debug/audit_new_era.py,DEBUG / TEMPORARY,تدقيق العهد الجديد: يراقب أداء القضاة بعد تحديثات المعمارية لضمان عدم حدوث تراجع.,80%,Yes,2026-02-10 17:38:27
 audit_short_opportunities.py,scripts/debug/audit_short_opportunities.py,DEBUG / TEMPORARY,تدقيق فرص البيع: يبحث عن الفرص الضائعة في الترند الهابط لتحسين أداء قضاة الـ Short.,60%,Yes,2026-02-10 14:11:38
 check_new_trades.py,scripts/debug/check_new_trades.py,DEBUG / TEMPORARY,كاشف الصفقات الجديدة: يعرض فوراً أي قرار بالدخول (غير الانتظار) لتدقيق سرعة الاستجابة.,100%,Yes,2026-02-10 20:52:33
@@ -51,14 +51,14 @@ reign_sovereign_v3_event.py,scripts/reign_sovereign_v3_event.py,ACTIVE / CORE,م
 reign_flashback_v5.py,scripts/reign_flashback_v5.py,ACTIVE / CORE,الوميض V5: أسرع محاكي سيادي يعمل بمحرك SwingMACD والحساب الموجه فائق السرعة.,98%,No,2026-02-05 17:15:54
 pure_logic_engine.py,scripts/Pure_Logic_Testing/pure_logic_engine.py,STABLE / ACTIVE,محرك المنطق: مختبر اختبار دقة توقعات القضاة برمجياً دون تدخل المحاكاة المالية.,90%,No,2026-02-03 15:10:13
 atomic_geometry.py,scripts/Pure_Logic_Testing/atomic_geometry.py,STABLE / ACTIVE,الهندسة الذرية: تحليل رياضي دقيق لاكتشاف تباعد السعر عن الزخم بدقة هندسية عالية.,85%,No,2026-02-03 12:45:29
-final_forensic_audit.py,scripts/final_forensic_audit.py,STABLE / ACTIVE,التدقيق النهائي: النسخة الرسمية لتشريح الصفقات ومعرفة أسباب قرارات مجلس الحكمة القاطعة.,95%,No,2026-02-28 12:09:17
+final_forensic_audit.py,relicts/based_plugin/final_forensic_audit.py,ARCHIVED / PLUGIN,التدقيق النهائي: النسخة الرسمية لتشريح الصفقات ومعرفة أسباب قرارات مجلس الحكمة القاطعة.,95%,No,2026-02-28 12:09:17
 sovereign_snapshot.py,scripts/sovereign_snapshot.py,STABLE / ACTIVE,لقطة السيادة: أرشفة فورية لحالة النظام في Git بمرسوم سيادي لضمان سلامة الكود.,100%,No,2026-02-15 23:05:36
 forensic_mission.py,scripts/forensic_mission.py,ACTIVE / CORE,مهمة جنائية: محاكاة شاملة لأسبوع كامل من التداول لتقديم تقرير أولي للحاكم السيادي.,95%,No,2026-02-05 04:19:54
-inspect_crash.py,scripts/inspect_crash.py,OLD / UNVERIFIED,تحقيق الانهيار: دراسة حالات هبوط السعر المفاجئ لتطوير فلاتر حماية رأس المال.,95%,Yes,2026-01-21 23:43:25
+inspect_crash.py,relicts/based_plugin/inspect_crash.py,ARCHIVED / PLUGIN,تحقيق الانهيار: دراسة حالات هبوط السعر المفاجئ لتطوير فلاتر حماية رأس المال.,95%,Yes,2026-01-21 23:43:25
 verify_judges_repair.py,scripts/verify_judges_repair.py,STABLE / ACTIVE,تحقق الإصلاح: يضمن أن التعديلات البرمجية في منطق القضاة لم تؤثر سلباً على النتائج التاريخية.,90%,No,2026-02-09 11:24:44
 tabula_rasa_v3.py,scripts/tabula_rasa_v3.py,STABLE / ACTIVE,المسح الشامل V3: تصفير كافة سجلات النظام وقواعد البيانات استعداداً لبدء عهد جديد ونظيف.,95%,No,2026-02-09 12:56:28
 reign_flashback_sovereign_V5_visual_audit.py,scripts/reign_flashback_sovereign_V5_visual_audit.py,ACTIVE / CORE,التدقيق البصري V5: محرك فلاش باك يولد تقارير تفاعلية تشرح منطق كل صفقة بوضوح.,95%,No,2026-02-10 22:33:32
 migrate_db_for_event_system.py,scripts/migrate_db_for_event_system.py,STABLE / ACTIVE,ترقية البيانات: سكربت حيوي لتطوير قاعدة البيانات لتدعم نظام الأحداث والقيود الزمنية.,95%,No,2026-02-11 10:51:20
 auto_restructure.py,scripts/maintenance/auto_restructure.py,STABLE / ACTIVE,إعادة الهيكلة: تنفيذ آلي لخطة ترتيب المجلدات التنظيمية لحماية البنية التحتية للسيادة.,100%,No,2026-02-05 04:19:54
 fetch_now_v2.py,scripts/fetch_now_v2.py,LEGACY / ARCHIVE,جلب البيانات: أداة قديمة لجلب الأسعار الحالية من بينانس، تم استبدالها بـ RealityGate.,30%,No,2026-03-01 08:20:10
-diagnose_losing_trades.py,scripts/diagnose_losing_trades.py,STABLE / ACTIVE,تشخيص الارتداد: يشرح بدقة لماذا تحولت صفقات رابحة إلى خاسرة لتحسين جني الأرباح.,90%,Yes,2026-02-26 01:26:07
+diagnose_losing_trades.py,relicts/based_plugin/diagnose_losing_trades.py,ARCHIVED / PLUGIN,تشخيص الارتداد: يشرح بدقة لماذا تحولت صفقات رابحة إلى خاسرة لتحسين جني الأرباح.,90%,Yes,2026-02-26 01:26:07
