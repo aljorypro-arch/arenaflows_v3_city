@@ -289,8 +289,9 @@ class BaseAgent(ABC):
 
         # ⚔️ SOVEREIGN ENFORCEMENT PROTOCOL
         direction = decision.get('direction')
+        is_exit_call = decision.get('is_exit', False) # رصد ما إذا كان الطلب هو "خروج"
         
-        if direction == "SELL" and trend == "BULLISH":
+        if direction == "SELL" and trend == "BULLISH" and not is_exit_call:
             return {
                 'direction': "WAIT",
                 'confidence': 1.0,
@@ -301,7 +302,7 @@ class BaseAgent(ABC):
                 'internal_classification': internal_class
             }
 
-        if direction == "BUY" and trend == "BEARISH":
+        if direction == "BUY" and trend == "BEARISH" and not is_exit_call:
             return {
                 'direction': "WAIT",
                 'confidence': 1.0,

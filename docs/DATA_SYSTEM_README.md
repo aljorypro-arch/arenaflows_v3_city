@@ -8,11 +8,9 @@
 
 ```
 arenaflows_v2_city/
-├── scripts/
-│   └── download_historical_data.py    # سكربت تحميل البيانات
 ├── src/
 │   ├── data/
-│   │   └── data_vault.py              # خزينة البيانات (DataVault)
+│   │   └── data_vault.py              # المحرك الشامل (DataVault CLI)
 │   └── agents/
 │       └── replay_agent_v2.py         # وكيل إعادة البث المحدث
 ├── data/
@@ -34,7 +32,7 @@ pip install python-binance pyarrow pandas
 
 ```bash
 cd D:\SovereignCanvas\arenaflows_v2_city
-python scripts/download_historical_data.py
+python src/data/data_vault.py sync --symbol BTCUSDT --days 7
 ```
 
 هذا السكربت سيقوم بـ:

@@ -1,0 +1,30 @@
+﻿filename,description,benefit_percentage,can_be_plugin,tech_stack
+analyze_bull_impact.py,query the votes table,100%,نعم,sqlite3 pandas
+analyze_corona_impact.py,query the votes table,100%,نعم,sqlite3 pandas
+analyze_drop_period.py,البحث في الجلسات التي تزامنت مع بداية الهبوط (مثلاً بين 2 صباحاً و 5 صباحاً اليوم),80%,نعم,sqlite3 pandas
+analyze_honesty.py,1. جلب ملخص الجلسات,80%,نعم,sqlite3 pandas
+analyze_honesty_fixed.py,1. جلب الجلسات التي شهدت انقساماً (أحدهم قال BUY/SELL والنتيجة كانت WAIT),80%,نعم,sqlite3 pandas
+audit_new_era.py,Check Total Votes and Sessions,80%,نعم,sqlite3
+audit_short_opportunities.py,استعلام عن آخر الجلسات وأصوات القضاة,60%,نعم,sqlite3
+check_data_range.py,أداة تصحيح وتحليل,40%,ربما,pandas
+check_first_recording.py,Check if sessions table exists,60%,نعم,sqlite3
+check_market_volatility.py,جلب البيانات من جدول votes,80%,نعم,sqlite3 pandas
+check_new_trades.py,Check total decisions made that are NOT WAIT,100%,نعم,sqlite3 pandas
+check_sync.py,1. Check DB,80%,نعم,sqlite3 pandas
+count_corona_sessions.py,أداة تصحيح وتحليل,80%,نعم,sqlite3
+debug_conan_time.py,Check if 'timestamp' is in columns instead of index,40%,ربما,pandas
+deep_inspect_db.py,1. Total records check,100%,نعم,sqlite3 pandas
+dissect_bull_ascent.py,نأخذ عينة من منتصف الصعود (حيث كان السعر يرتفع بقوة),100%,نعم,sqlite3 pandas
+dissect_waves.py,إضافة المسارات اللازمة للاستيراد,60%,نعم,pandas
+find_bull_window.py,Find a window of 500 candles with highest total return,40%,ربما,pandas
+find_comment.py,أداة تصحيح وتحليل,60%,نعم,sqlite3
+get_bull_dates.py,أداة تصحيح وتحليل,20%,ربما,pandas
+get_bull_run_details.py,أداة تصحيح وتحليل,20%,ربما,pandas
+get_fusion_reasons.py,"Get the last 10 votes of Sovereign Fusion to see if it recovered from ""Insufficient Data""",80%,نعم,sqlite3
+inspect_corona_justifications.py,أداة تصحيح وتحليل,100%,نعم,sqlite3 pandas
+inspect_db_schema.py,أداة تصحيح وتحليل,80%,نعم,sqlite3
+inspect_parquet_sample.py,أداة تصحيح وتحليل,40%,ربما,pandas
+list_bull_decisions.py,استخراج كل الجلسات التي لم تكن WAIT أو التي كانت WAIT ولكن بوجود Buy من أحد القضاة,100%,نعم,sqlite3 pandas
+list_judges_in_db.py,أداة تصحيح وتحليل,80%,نعم,sqlite3
+reproduce_500.py,Setup paths,40%,ربما,pandas
+view_raw_votes.py,"If all were WAIT, check any row",80%,نعم,sqlite3

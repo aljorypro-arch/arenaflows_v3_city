@@ -1,0 +1,264 @@
+
+    <div dir="rtl" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: #e2e8f0; padding: 30px; border-radius: 15px;">
+        <h1 style="color: #38bdf8; text-align: center; border-bottom: 2px solid #38bdf8; padding-bottom: 10px;">🛡️ تقرير تحليل ملفات التصحيح (Debug) السيادي</h1>
+        <p style="text-align: center; color: #94a3b8;">تاريخ التقرير: 2026-03-01 10:54:52</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-top: 25px; background: #1e293b; border-radius: 10px; overflow: hidden;">
+            <thead>
+                <tr style="background-color: #334155; color: #38bdf8;">
+                    <th style="padding: 15px; border: 1px solid #475569;">اسم الملف</th>
+                    <th style="padding: 15px; border: 1px solid #475569;">الوصف الوظيفي</th>
+                    <th style="padding: 15px; border: 1px solid #475569;">التقنيات المستخدمة</th>
+                    <th style="padding: 15px; border: 1px solid #475569;">فائدة التحويل لـ Plugin</th>
+                    <th style="padding: 15px; border: 1px solid #475569;">قابلية التحويل</th>
+                </tr>
+            </thead>
+            <tbody>
+    
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">analyze_bull_impact.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">query the votes table</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">100%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">analyze_corona_impact.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">query the votes table</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">100%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">analyze_drop_period.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">البحث في الجلسات التي تزامنت مع بداية الهبوط (مثلاً بين 2 صباحاً و 5 صباحاً اليوم)</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">analyze_honesty.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">1. جلب ملخص الجلسات</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">analyze_honesty_fixed.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">1. جلب الجلسات التي شهدت انقساماً (أحدهم قال BUY/SELL والنتيجة كانت WAIT)</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">audit_new_era.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">Check Total Votes and Sessions</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">audit_short_opportunities.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">استعلام عن آخر الجلسات وأصوات القضاة</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">60%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">check_data_range.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">أداة تصحيح وتحليل</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #f59e0b;">40%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">ربما</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">check_first_recording.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">Check if sessions table exists</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">60%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">check_market_volatility.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">جلب البيانات من جدول votes</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">check_new_trades.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">Check total decisions made that are NOT WAIT</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">100%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">check_sync.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">1. Check DB</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">count_corona_sessions.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">أداة تصحيح وتحليل</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">debug_conan_time.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">Check if 'timestamp' is in columns instead of index</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #f59e0b;">40%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">ربما</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">deep_inspect_db.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">1. Total records check</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">100%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">dissect_bull_ascent.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">نأخذ عينة من منتصف الصعود (حيث كان السعر يرتفع بقوة)</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">100%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">dissect_waves.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">إضافة المسارات اللازمة للاستيراد</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">60%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">find_bull_window.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">Find a window of 500 candles with highest total return</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #f59e0b;">40%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">ربما</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">find_comment.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">أداة تصحيح وتحليل</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">60%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">get_bull_dates.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">أداة تصحيح وتحليل</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #f59e0b;">20%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">ربما</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">get_bull_run_details.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">أداة تصحيح وتحليل</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #f59e0b;">20%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">ربما</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">get_fusion_reasons.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">Get the last 10 votes of Sovereign Fusion to see if it recovered from "Insufficient Data"</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">inspect_corona_justifications.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">أداة تصحيح وتحليل</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">100%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">inspect_db_schema.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">أداة تصحيح وتحليل</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">inspect_parquet_sample.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">أداة تصحيح وتحليل</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #f59e0b;">40%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">ربما</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">list_bull_decisions.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">استخراج كل الجلسات التي لم تكن WAIT أو التي كانت WAIT ولكن بوجود Buy من أحد القضاة</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3 pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">100%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">list_judges_in_db.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">أداة تصحيح وتحليل</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">reproduce_500.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">Setup paths</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">pandas</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #f59e0b;">40%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">ربما</td>
+                </tr>
+        
+                <tr style="border-bottom: 1px solid #475569; transition: background 0.3s; cursor: default;">
+                    <td style="padding: 15px; border: 1px solid #475569; font-weight: bold; color: #60a5fa;">view_raw_votes.py</td>
+                    <td style="padding: 15px; border: 1px solid #475569;">If all were WAIT, check any row</td>
+                    <td style="padding: 15px; border: 1px solid #475569;"><code style="background: #0f172a; padding: 4px 8px; border-radius: 5px;">sqlite3</code></td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center; font-weight: bold; color: #10b981;">80%</td>
+                    <td style="padding: 15px; border: 1px solid #475569; text-align: center;">نعم</td>
+                </tr>
+        
+            </tbody>
+        </table>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #1e293b; border-right: 5px solid #38bdf8; border-radius: 5px;">
+            <h3 style="color: #38bdf8; margin-top: 0;">💎 ملاحظات المحلل السيادي (Sovereign Notes):</h3>
+            <ul>
+                <li>جميع الملفات التي تستخدم <b>sqlite3</b> تعتبر أهدافاً ذهبية للتحويل إلى Plugins لأنها توفر قدرات "تحقيق جنائي" (Forensic) على قاعدة البيانات.</li>
+                <li>الملفات التي تحلل الـ Bull Run ومعدل الأمانة (Honesty) يجب دمجها فوراً لتعزيز قرارات <b>مجلس الحكمة</b>.</li>
+                <li>تحويل هذه الملفات سيعطي <b>SovereignLab</b> قوة مراقبة وتحليل غير مسبوقة للبيانات التاريخية والحية.</li>
+            </ul>
+        </div>
+        
+        <p style="text-align: center; margin-top: 40px; color: #475569; font-size: 0.9em;">تم إنشاء هذا التقرير آلياً بواسطة ArenaFlows Agent ⚖️</p>
+    </div>
+    

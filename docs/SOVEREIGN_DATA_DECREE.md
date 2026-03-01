@@ -159,11 +159,10 @@ arenaflows_v2_city/
 │   │   ├── replay_agent_v2.py    ✅ المكون الرسمي الوحيد
 │   │   └── replay_agent.py       ⚠️ للحالات الاستثنائية فقط
 │   └── data/
-│       └── data_vault.py         ✅ المصدر الرسمي الوحيد
+│       └── data_vault.py         ✅ المحرك السيادي الشامل (تحميل + إدارة + تصدير)
 ├── data/
 │   └── parquet_db/               ✅ قاعدة البيانات السيادية
-└── scripts/
-    └── download_historical_data.py  ✅ أداة التحميل الرسمية
+└── scripts/                      ⚠️ تم دمج الأدوات المنفصلة في DataVault
 ```
 
 ---
@@ -237,9 +236,8 @@ arenaflows_v2_city/
 
 ### **المكونات السيادية الثلاثة:**
 
-1. **`replay_agent_v2.py`** - لإعادة البث
-2. **`data_vault.py`** - لإدارة البيانات
-3. **`download_historical_data.py`** - لتحميل البيانات
+1. **`data_vault.py`** - المحرك الشامل (تحميل Sync، إدارة Vault، وتصدير Export)
+2. **`replay_agent_v2.py`** - لإعادة البث التاريخي
 
 ### **المبدأ الأساسي:**
 
