@@ -53,21 +53,33 @@ class SovereignLab:
         with open(REGISTRY_FILE, "w", encoding="utf-8") as f:
             json.dump(self.registry, f, indent=4, ensure_ascii=False)
 
-    async def ingest_script(self, script_path):
+    async def ingest_script(self, script_path, method="legacy"):
         """
-        امتصاص سكريبت جديد وتحويله إلى Plugin مع تدقيق المحاسب.
+        امتصاص سكريبت جديد وتحويله إلى Plugin.
+        الطرق المتاحة: legacy (مباشر), mot (خريطة المنطق).
         """
         if not os.path.exists(script_path):
             print(f"❌ Error: Script not found at {script_path}")
             return
 
-        print(f"🧬 [SFL] Reading script heart: {os.path.basename(script_path)}...")
+        print(f"🧬 [SFL] Reading script heart: {os.path.basename(script_path)} [Method: {method.upper()}]...")
         with open(script_path, "r", encoding="utf-8") as f:
             original_code = f.read()
 
+        logic_map = None
+        if method == "mot":
+            # المرحلة 0: استخراج خريطة المنطق (Modularization of Thoughts)
+            print("🧠 [MOT] Generating Reasoning Graph (Logic Map)...")
+            logic_map = await self._generate_logic_map(original_code, os.path.basename(script_path))
+            if not logic_map:
+                print("⚠️ [MOT] Failed to generate logic map. Falling back to legacy extraction...")
+                method = "legacy"
+            else:
+                print("✅ [MOT] Logic Map Secured.")
+
         # المرحلة أ: استخراج القلب وتوليد الـ Plugin
-        print("🧠 [OLLAMA] Extracting core logic and generating Sovereign Plugin...")
-        plugin_code = await self._ask_ai_to_extract(original_code, os.path.basename(script_path))
+        print(f"🧠 [OLLAMA] Extracting core logic using {method.upper()} protocol...")
+        plugin_code = await self._ask_ai_to_extract(original_code, os.path.basename(script_path), logic_map=logic_map)
         
         if not plugin_code:
             print("❌ Failure: AI failed to extract logic.")
@@ -94,18 +106,50 @@ class SovereignLab:
             "original_file": script_path,
             "plugin_file": plugin_path,
             "registered_at": datetime.now().isoformat(),
-            "version": "1.0-AUDITED"
+            "version": "1.0-AUDITED",
+            "extraction_method": method
         }
         self._save_registry()
         
-        print(f"✅ [SUCCESS] Sovereign Plugin Registered: {plugin_id.upper()}")
+        print(f"✅ [SUCCESS] Sovereign Plugin Registered: {plugin_id.upper()} ({method})")
         print(f"📍 Location: src/lab_plugins/{plugin_filename}")
 
-    async def _ask_ai_to_extract(self, original_code, filename):
+    async def _generate_logic_map(self, original_code, filename):
+        """
+        Modularization of Thoughts (MoT): Extract the reasoning graph.
+        """
+        prompt = f"""
+[INST]
+You are The Sovereign Logic Architect. 
+Your task is to analyze the provided code and extract its 'Reasoning Graph' (Logic Map) before any code generation happens.
+
+Script Name: {filename}
+Code:
+{original_code[:5000]}
+
+MISSION:
+Break down the complex logic into a structured Logic Map.
+Identify:
+1. INPUTS: What data does this script require?
+2. REASONING NODES: List the logical steps/checkpoints (e.g., 'Verify OHLCV integrity', 'Calculate Swing Highs').
+3. DECISION EDGES: What conditions lead to what actions?
+4. OUTPUTS: What is the final result/action?
+
+FORMAT: Provide a structured bullet-point list in Arabic. 
+Do NOT output code. Focus on the 'WHY' and 'HOW' of the logic.
+[/INST]
+"""
+        return await self._call_ollama(prompt)
+
+    async def _ask_ai_to_extract(self, original_code, filename, logic_map=None):
+        logic_context = ""
+        if logic_map:
+            logic_context = f"\nFOLLOW THIS LOGIC MAP (MoT):\n{logic_map}\n"
+
         prompt = rf"""
 [INST]
 You are The Sovereign Architect. Your mission is to extract the core logic from a legacy script and transform it into a Sovereign Plugin.
-
+{logic_context}
 Script Name: {filename}
 Legacy Code:
 {original_code}
@@ -289,6 +333,69 @@ RULES FOR REPAIR:
             await self.run_plugin(plugin_id, {**context, "_healed": True})
         else:
             print(f"❌ [HEAL FAILED] AI unable to generate a valid fix for {plugin_id}.")
+
+    async def archive_original(self, plugin_id=None):
+        """
+        نقل الملفات الأصلية للـ Plugins المسجلة إلى مجلد الأرشفة relicts/based_plugin.
+        """
+        archive_dir = os.path.join(PROJECT_ROOT, "relicts", "based_plugin")
+        os.makedirs(archive_dir, exist_ok=True)
+        
+        plugins_to_archive = []
+        if plugin_id:
+            if plugin_id in self.registry.get("plugins", {}):
+                plugins_to_archive.append(plugin_id)
+            else:
+                print(f"❌ Error: Plugin '{plugin_id}' not found.")
+                return
+        else:
+            plugins_to_archive = list(self.registry.get("plugins", {}).keys())
+
+        moved_count = 0
+        for pid in plugins_to_archive:
+            pdata = self.registry["plugins"][pid]
+            orig_path = pdata.get("original_file")
+            
+            if not orig_path:
+                continue
+
+            # Path check
+            full_orig = os.path.join(PROJECT_ROOT, orig_path) if not os.path.isabs(orig_path) else orig_path
+            
+            if not os.path.exists(full_orig):
+                # Maybe already moved?
+                filename = os.path.basename(orig_path)
+                if os.path.exists(os.path.join(archive_dir, filename)):
+                    rel_archive = os.path.join("relicts", "based_plugin", filename).replace("\\", "/")
+                    if pdata["original_file"] != rel_archive:
+                        pdata["original_file"] = rel_archive
+                        # Wait, we need to save registry later
+                        moved_count += 0.1 # dummy to trigger save
+                continue
+
+            abs_orig = os.path.abspath(full_orig)
+            
+            # Skip if already in safe folders
+            if "src\\lab_plugins" in abs_orig or "relicts\\based_plugin" in abs_orig or "src/lab_plugins" in abs_orig or "relicts/based_plugin" in abs_orig:
+                continue
+
+            filename = os.path.basename(abs_orig)
+            dest_path = os.path.join(archive_dir, filename)
+            
+            try:
+                import shutil
+                shutil.move(abs_orig, dest_path)
+                pdata["original_file"] = os.path.join("relicts", "based_plugin", filename).replace("\\", "/")
+                print(f"📦 Archived: {pid} -> {pdata['original_file']}")
+                moved_count += 1
+            except Exception as e:
+                print(f"❌ Error archiving {pid}: {e}")
+
+        if moved_count > 0:
+            self._save_registry()
+            print(f"✅ Mission Complete: Archive vault updated.")
+        else:
+            print("✨ All original sources are already in secure locations.")
 
     async def explain_plugin(self, plugin_id):
         """
@@ -490,7 +597,18 @@ if __name__ == "__main__":
             query = " ".join(sys.argv[2:])
             asyncio.run(lab.find_plugin(query))
         elif sys.argv[1].lower() == "ingest" and len(sys.argv) > 2:
-            asyncio.run(lab.ingest_script(sys.argv[2]))
+            script_path = sys.argv[2]
+            method = "legacy"
+            if "--method" in sys.argv:
+                idx = sys.argv.index("--method")
+                if idx + 1 < len(sys.argv):
+                    method = sys.argv[idx + 1]
+            asyncio.run(lab.ingest_script(script_path, method=method))
+        elif sys.argv[1].lower() == "archive":
+            plugin_id = None
+            if "--all" not in sys.argv and len(sys.argv) > 2:
+                plugin_id = sys.argv[2]
+            asyncio.run(lab.archive_original(plugin_id))
         elif sys.argv[1].lower() == "snapshot":
             msg = " ".join(sys.argv[2:]) if len(sys.argv) > 2 else "Manual Sovereign Sync"
             # We can use the justice_blade's logic or a direct call
