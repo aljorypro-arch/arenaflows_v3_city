@@ -24,7 +24,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 import src.court2.config as court_config
 import src.court2.mizan as mizan
 # 🔥 Hard-Patch Council Config for Backtest
-court_config.REQUIRED_JUDGES = {"Judge_IctMidnight"}
+court_config.REQUIRED_JUDGES = {"Strategy_Judge_Sovereign_V5_Pure"}
 court_config.DEGRADED_POSITION_REDUCTION = 1.0
 court_config.CONSENSUS_THRESHOLD = 0.01
 court_config.ROUND1_TIMEOUT_SEC = 20.0  # 🔥 Optimized for AI judges
@@ -495,14 +495,15 @@ async def generate_event_transparency_report() -> None:
     karma = KarmaLedger(storage_path=karma_path)
 
     # from src.strategies.active.Judge_Sovereign_V4_Supreme_V4_Pure import Strategy_Judge_Sovereign_V4_Pure
-    from src.strategies.active.Judge_IctMidnight import Judge_IctMidnight
-    from src.strategies.active.Judge_Sovereign_V4_Supreme_V4 import Strategy_Judge_Sovereign_V4_Supreme 
+    # from src.strategies.active.Judge_IctMidnight import Judge_IctMidnight
+    # from src.strategies.active.Judge_Sovereign_V4_Supreme_V4 import Strategy_Judge_Sovereign_V4_Supreme 
+    from src.strategies.active.Judge_Sovereign_V4_Supreme_V5_Pure import Strategy_Judge_Sovereign_V5_Pure
 
     # judge_agent = Strategy_Judge_Sovereign_V4_Supreme_V4_Pure("Judge_Sovereign_V4_Supreme_V4_Pure", bus)
     # await judge_agent.setup()
     # judge_agent.weight = 100.0
 
-    ict_judge = Strategy_Judge_Sovereign_V4_Supreme("Strategy_Judge_Sovereign_V4_Supreme", bus)
+    ict_judge = Strategy_Judge_Sovereign_V5_Pure(bus)
     await ict_judge.setup()
     ict_judge.weight = 100.0
 
@@ -518,7 +519,7 @@ async def generate_event_transparency_report() -> None:
         except Exception:
             pass
 
-    simulator = SovereignExchange("Simulator_Events", bus, initial_balance=100000.0, silent_mode=False)
+    simulator = SovereignExchange("Simulator_Events", "V1.0", bus, initial_balance=100000.0, silent_mode=False)
     simulator.db_path = simulator_db_path
     simulator._init_db()
     await simulator.reset(initial_usdt=100000.0)

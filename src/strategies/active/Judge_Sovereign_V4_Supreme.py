@@ -109,6 +109,31 @@ class Strategy_Judge_Sovereign_V4_Supreme(BaseAgent):
         
         # 2. 🚀 ENTRY PROTOCOL (Sovereign Decree: BREAKOUT ONLY)
         if current_side == "NONE":
+            # --- 🛡️ VWAP & EMA PROTECTIONS ---
+            # Calculate EMA 200
+            ema_200 = df['close'].ewm(span=200, adjust=False).mean().iloc[-1]
+            
+            # Calculate VWAP
+            typical_price = (df['high'] + df['low'] + df['close']) / 3
+            vwap = (typical_price * df['volume']).cumsum() / df['volume'].cumsum()
+            current_vwap = vwap.iloc[-1]
+            
+            # Check VWAP slope over last 5 candles (Trend Recovery Detection)
+            if len(vwap) >= 5:
+                vwap_slope = current_vwap - vwap.iloc[-5] 
+            else:
+                vwap_slope = 0
+                
+            is_vwap_support = (current_price > current_vwap) and (vwap_slope > 0)
+            
+            # ⛔ The Gatekeeper: Strict Downtrend / Suppressed Sideways
+            if current_price < ema_200 and current_price < current_vwap:
+                self.logger.info(f"🛡️ GATEKEEPER BLOCK: Price < EMA 200 ({ema_200:.2f}) & VWAP ({current_vwap:.2f})")
+                return await self._format_verdict({
+                    "action": "HOLD", 
+                    "reason": f"🛡️ SOVEREIGN BLOCK: Price ({current_price:.2f}) is strictly BELOW EMA200 ({ema_200:.2f}) & VWAP ({current_vwap:.2f}). No LONG allowed."
+                })
+
             # BULLISH CASE
             if context.trend == "BULLISH" and not has_fatigue:
                 # Rule A: If we were in consolidation, we MUST break out

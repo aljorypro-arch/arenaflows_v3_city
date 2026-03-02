@@ -46,8 +46,8 @@ class SovereignExchange(BaseAgent):
     المحاكي السيادي (Sovereign Simulator) - الإصدار المحصن (Hardened).
     يحاكي سلوك المنصة وينفذ الطلبات محلياً مع ذاكرة دائمة (SQLite).
     """
-    def __init__(self, name: str, bus: MessageBus, initial_balance: float = 10000.0, silent_mode: bool = False) -> None:
-        super().__init__(name, bus)
+    def __init__(self, name: str, version: str, bus: MessageBus, initial_balance: float = 10000.0, silent_mode: bool = False) -> None:
+        super().__init__(name, version, bus)
         self.db_path = "data/exchange_state.db"
         self.initial_balance_config = initial_balance
         self.silent_mode = silent_mode

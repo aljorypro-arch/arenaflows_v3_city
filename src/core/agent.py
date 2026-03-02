@@ -28,8 +28,9 @@ class BaseAgent(ABC):
     """
     الوكيل الأساسي (Base Agent) - الإصدار المحسن للأداء.
     """
-    def __init__(self, name: str, bus: MessageBus) -> None:
+    def __init__(self, name: str,version: str, bus: MessageBus) -> None:
         self.name: str = name
+        self.version: str = version
         self.bus: MessageBus = bus
         self._simulation_mode: bool = True 
         

@@ -1,0 +1,7 @@
+class SovereignConfig:
+    ATR_PERIOD = 14
+    COIL_ATR_RATIO = 0.7
+    COIL_VOLUME_RATIO = 0.8
+    FATIGUE_LIMIT = 0.65
+    RETRACE_LIMIT = 2.2
+    SCORE_THRESHOLD = 4
