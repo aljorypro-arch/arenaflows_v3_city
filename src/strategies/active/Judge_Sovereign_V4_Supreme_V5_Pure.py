@@ -65,10 +65,15 @@ class Strategy_Judge_Sovereign_V5_Pure(BaseAgent):
                 {"action": "HOLD", "reason": "Warmup...", "is_sideways": True}
             )
 
-        results = self.sovereign.calculate(df, output_format="dataclass")
+        # ⚡ Sovereign Optimization: إعطاء القاضي آخر 300 شمعة لتوفير مساحة Warmup كافية (200+) 
+        # ولحماية المعالج من دراسة التاريخ الميت مع الاحتفاظ بالدقة الكاملة للقمم والقيعان.
+        window_df_judge = df.tail(300).copy()
+        results = self.sovereign.calculate(window_df_judge, output_format="dataclass")
         swings = results.get("swings", [])
         context: MarketContext = results.get("market_context")
-        engine_result = self.engine.run(df, context)
+        
+        # ⚠️ البق القاتل تم حله: يجب أن نمرر لمُحرك القرار نفس الـ DataFrame التي تم تعديلها وحُسب فيها الـ histogram بواسطة الـ sovereign أعلاه
+        engine_result = self.engine.run(window_df_judge, context)
         self.logger.info(f"Engine result: {engine_result}")
         if not context:
             return await self._format_verdict(
@@ -114,13 +119,13 @@ class Strategy_Judge_Sovereign_V5_Pure(BaseAgent):
 
 
 
-        if current_side == "NONE":
-            if engine_result["decision"] == "ENTER" and context.trend == "BULLISH":
-                return await self._format_verdict({
-                    "action": "BUY",
-                    "reason": f"🤖 Sovereign Engine (Score: {engine_result['score']}/5) - {engine_result['narrative']}",
-                    "confidence": engine_result["confidence"]
-                }, symbol)
+        # if current_side == "NONE":
+        #     if engine_result["decision"] == "ENTER" and context.trend == "BULLISH":
+        #         return await self._format_verdict({
+        #             "action": "BUY",
+        #             "reason": f"🤖 Sovereign Engine (Score: {engine_result['score']}/5) - {engine_result['narrative']}",
+        #             "confidence": engine_result["confidence"]
+        #         }, symbol)
 
 
 
@@ -129,6 +134,14 @@ class Strategy_Judge_Sovereign_V5_Pure(BaseAgent):
         # --- ⚔️ PURE ENTRY LOGIC (WITH JUDICIAL MEMORY) ---
         if current_side == "NONE":
             retest_threshold = self.vars.get("retest_threshold", 0.005)
+         
+            # 🛡️ SOVEREIGN VETO (ZIGZAG_RANGE FILTER)
+            if any(x in m_state for x in ["RANGE", "FLAT", "CHOP"]):
+                return await self._format_verdict(
+                    {"action": "HOLD", "reason": f"Sovereign Veto: Range detected ({m_state}). Breakouts are blocked.", "is_sideways": True},
+                    symbol
+                )
+            
 
             # BULLISH CASE (LONG %100 Logic)
             if context.trend == "BULLISH" and not has_fatigue:
@@ -159,15 +172,34 @@ class Strategy_Judge_Sovereign_V5_Pure(BaseAgent):
                                     symbol,
                                 )
                 elif m_state == "ZIGZAG_BULL" and not is_in_range_zone:
-                    current_time = df.index[-1]
-                    active_events = warehouse.get_events(
-                        symbol, timestamp=current_time)
+                    # تعديل ليتوافق مع Enum المخزن (STRUCTURE_BREAK_BULL) بدلاً من BOS
+                    bull_breaks = warehouse.get_events(symbol, "structure_break_bull", limit=5)
+                    
+                    # 2. جلب مناطق FVG الشرائية (حروف صغيرة لتطابق المخزن)
+                    fvg_events = warehouse.get_events(symbol, "order_block", limit=5)
+                    
+                    # دمجهم في قائمة واحدة للبحث
+                    active_events = bull_breaks + fvg_events
+                    last_event_count = len(active_events)
+                    
+                    # 3. التأكد هل يوجد حدث حديث نسبياً يدعم الدخول؟
+                    # الأحداث المرجعة هي من نوع CourtEventRUND                     has_structural_confirm = last_event_count > 0
+                    # last_event = warehouse.get_events(symbol, "STRUCTURE_BREAK_BULL")
+                    # last_event_count = len(last_event)
+                    # current_time = df.index[-1]
+                    # active_events = warehouse.get_events(
+                    #     symbol, timestamp=current_time)
+                    # last_event_count = len(active_events)
                     has_structural_confirm = any(
-                        e.get("type") in ["BOS", "ZoneType.ORDER_BLOCK", "ZoneType.FVG"]
+                        e.event_type.value in ["structure_break_bull", "order_block", "fvg_formed"] or 
+                        (hasattr(e, "metadata") and e.metadata.get("uranus_type") in ["BOS", "MSS", "ZoneType.ORDER_BLOCK", "ZoneType.FVG"])
                         for e in active_events
                     )
 
                     if has_structural_confirm:
+                        self.logger.info(
+                            "BANDAR [Sovereign_V5_Pure] 🚀 Pure Continuation: {m_state} confirmed with structural anchor."
+                        )
                         return await self._format_verdict(
                             {
                                 "action": "BUY",

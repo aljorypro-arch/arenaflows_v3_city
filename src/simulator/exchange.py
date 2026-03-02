@@ -46,11 +46,17 @@ class SovereignExchange(BaseAgent):
     المحاكي السيادي (Sovereign Simulator) - الإصدار المحصن (Hardened).
     يحاكي سلوك المنصة وينفذ الطلبات محلياً مع ذاكرة دائمة (SQLite).
     """
-    def __init__(self, name: str, version: str, bus: MessageBus, initial_balance: float = 10000.0, silent_mode: bool = False) -> None:
+    def __init__(self, name: str, version: str, bus: MessageBus, initial_balance: float = 10000.0, silent_mode: bool = False, deferred_db_recording: bool = False) -> None:
         super().__init__(name, version, bus)
         self.db_path = "data/exchange_state.db"
         self.initial_balance_config = initial_balance
         self.silent_mode = silent_mode
+        self.deferred_db_recording = deferred_db_recording
+        
+        # قوائم للأرشفة المؤجلة في الذاكرة
+        self._deferred_orders = []
+        self._deferred_balances = {}
+        self._deferred_positions = {}
         
         # Trading Configuration
         self.slippage_enabled = True
@@ -210,6 +216,11 @@ class SovereignExchange(BaseAgent):
         """حفظ الرصيد في القاعدة."""
         if self.silent_mode:
             return
+            
+        if self.deferred_db_recording:
+            self._deferred_balances[asset] = amount
+            return
+
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("INSERT OR REPLACE INTO balances (asset, amount) VALUES (?, ?)", (asset, amount))
             conn.commit()
@@ -223,6 +234,18 @@ class SovereignExchange(BaseAgent):
             if amount == 0:
                 if symbol in self.position_stops: del self.position_stops[symbol]
                 if symbol in self.entry_prices: del self.entry_prices[symbol]
+            return
+
+        if self.deferred_db_recording:
+            self.entry_prices[symbol] = entry_price
+            if stop_loss or take_profit:
+                 self.position_stops[symbol] = {'stop_loss': stop_loss, 'take_profit': take_profit}
+            if amount == 0:
+                if symbol in self.position_stops: del self.position_stops[symbol]
+                if symbol in self.entry_prices: del self.entry_prices[symbol]
+                self._deferred_positions[symbol] = None # Mark for deletion
+            else:
+                self._deferred_positions[symbol] = (amount, entry_price, stop_loss, take_profit)
             return
 
         with sqlite3.connect(self.db_path) as conn:
@@ -244,12 +267,70 @@ class SovereignExchange(BaseAgent):
         """حفظ أو تحديث الطلب في القاعدة."""
         if self.silent_mode:
             return
+            
+        if self.deferred_db_recording:
+            # تحديث الطلب في الذاكرة (بحث عن الطلب القديم واستبداله)
+            for i, existing_order in enumerate(self._deferred_orders):
+                if existing_order[0] == order.order_id:
+                    self._deferred_orders[i] = (order.order_id, order.symbol, order.side, order.order_type, order.price, order.amount, order.status, order.timestamp.isoformat(), order.pnl)
+                    return
+            # إذا لم يكن موجوداً، نضيفه
+            self._deferred_orders.append((order.order_id, order.symbol, order.side, order.order_type, order.price, order.amount, order.status, order.timestamp.isoformat(), order.pnl))
+            return
+
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
                 INSERT OR REPLACE INTO orders (order_id, symbol, side, type, price, amount, status, timestamp, pnl)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (order.order_id, order.symbol, order.side, order.order_type, order.price, order.amount, order.status, order.timestamp.isoformat(), order.pnl))
             conn.commit()
+
+    def flush_deferred_data(self):
+        """ضخ البيانات المتراكمة في الذاكرة إلى قاعدة البيانات دفعة واحدة."""
+        if not self.deferred_db_recording:
+            return
+            
+        import time
+        t0 = time.time()
+        logger.info(f"💾 صب بيانات المحاكي في قاعدة البيانات (Deferred Sync)...")
+        
+        with sqlite3.connect(self.db_path) as conn:
+            # 1. تحديث الأرصدة
+            if self._deferred_balances:
+                balance_data = [(asset, amount) for asset, amount in self._deferred_balances.items()]
+                conn.executemany("INSERT OR REPLACE INTO balances (asset, amount) VALUES (?, ?)", balance_data)
+                
+            # 2. تحديث المراكز (Positions)
+            if self._deferred_positions:
+                pos_inserts = []
+                for symbol, data in self._deferred_positions.items():
+                    if data is None:
+                        conn.execute("DELETE FROM positions WHERE symbol = ?", (symbol,))
+                    else:
+                        amount, entry_price, sl, tp = data
+                        pos_inserts.append((symbol, amount, entry_price, sl, tp))
+                
+                if pos_inserts:
+                    conn.executemany("""INSERT OR REPLACE INTO positions (symbol, amount, entry_price, stop_loss, take_profit) 
+                                        VALUES (?, ?, ?, ?, ?)""", pos_inserts)
+                                        
+            # 3. إدراج جميع الطلبات دفعة واحدة
+            if self._deferred_orders:
+                conn.executemany("""
+                    INSERT OR REPLACE INTO orders (order_id, symbol, side, type, price, amount, status, timestamp, pnl)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, self._deferred_orders)
+                
+            conn.commit()
+            
+        # تفريغ الذاكرة المؤقتة
+        orders_count = len(self._deferred_orders)
+        self._deferred_balances.clear()
+        self._deferred_positions.clear()
+        self._deferred_orders.clear()
+        
+        t1 = time.time()
+        logger.info(f"✅ اكتمل ترحيل {orders_count} طلب للمحاكي خلال {t1-t0:.2f} ثانية.")
 
     def get_buying_power(self) -> float:
         """حساب القوة الشرائية مع الرافعة المالية."""

@@ -532,12 +532,13 @@ async def generate_event_transparency_report(data_path: str = None, target_dir: 
     from src.strategies.active.Judge_ICTTimeJudge import Strategy_ICTTimeJudge
     from src.strategies.active.Judge_ICTTimeJudge_v2 import Strategy_ICTTimeJudge_v2
     from src.strategies.active.Judge_Sovereign_V4_Supreme_V4 import Strategy_Judge_Sovereign_V4_Supreme
+    from src.strategies.active.Judge_Sovereign_V4_Supreme_V6_gates import Strategy_Judge_Sovereign_V6_gates
 
     # judge_agent = Strategy_Judge_Sovereign_V4_Supreme_V4_Pure("Judge_Sovereign_V4_Supreme_V4_Pure", bus)
     # await judge_agent.setup()
     # judge_agent.weight = 100.0
 
-    sovereign_judge = Strategy_Judge_Sovereign_V4_Supreme("Strategy_Judge_Sovereign_V4_Supreme_V4", bus)
+    sovereign_judge = Strategy_Judge_Sovereign_V6_gates(bus)
     await sovereign_judge.setup()
     sovereign_judge.weight = 100.0
 
@@ -553,7 +554,7 @@ async def generate_event_transparency_report(data_path: str = None, target_dir: 
         except Exception:
             pass
 
-    simulator = SovereignExchange("Simulator_Events", bus, initial_balance=100000.0, silent_mode=False)
+    simulator = SovereignExchange("Simulator_Events", "V4", bus, initial_balance=100000.0, silent_mode=False)
     simulator.db_path = simulator_db_path
     simulator._init_db()
     await simulator.reset(initial_usdt=100000.0)

@@ -633,7 +633,6 @@
 
                 // 🗓️ SOVEREIGN TIME FORMAT OVERRIDE
                 // Force KLineCharts to show full date+time
-                /* [Conflict Fix] Commenting out old styles to let the injector take control
                 chart.setStyles({
                     xAxis: {
                         tickText: {
@@ -643,16 +642,34 @@
                         }
                     },
                     crosshair: {
-                        horizontal: {
-                            text: { family: 'Outfit', weight: 'bold' }
-                        },
-                        vertical: {
-                            text: { family: 'Outfit', weight: 'bold' }
-                        }
+                        horizontal: { text: { family: 'Outfit', weight: 'bold' } },
+                        vertical: { text: { family: 'Outfit', weight: 'bold' } }
                     }
                 });
-                */
 
+                // In v10, you can customize the x-axis time format globally like this:
+                klinecharts.extension.addValueFormatter({
+                    name: 'sovereignTimeFormatter',
+                    format: (value) => {
+                        if (!value) return '';
+                        const date = new Date(value);
+                        const MM = String(date.getMonth() + 1).padStart(2, '0');
+                        const DD = String(date.getDate()).padStart(2, '0');
+                        const HH = String(date.getHours()).padStart(2, '0');
+                        const mm = String(date.getMinutes()).padStart(2, '0');
+                        return `${MM}-${DD} ${HH}:${mm}`;
+                    }
+                });
+                chart.setCustomApi({
+                    formatDate: (dateTimeFormat, timestamp) => {
+                        const date = new Date(timestamp);
+                        const MM = String(date.getMonth() + 1).padStart(2, '0');
+                        const DD = String(date.getDate()).padStart(2, '0');
+                        const HH = String(date.getHours()).padStart(2, '0');
+                        const mm = String(date.getMinutes()).padStart(2, '0');
+                        return `${MM}-${DD} ${HH}:${mm}`;
+                    }
+                });
                 // [REMOVED] setCustomConfig/setCustomApi causing crash in V10-beta.
                 // Reverting to default formatter + Styles.
 

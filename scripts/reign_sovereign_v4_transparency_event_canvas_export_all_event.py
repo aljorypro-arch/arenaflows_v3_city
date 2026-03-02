@@ -79,14 +79,16 @@ class EventCaptureLayer:
     - summary.log: ملخص نصي للقراءة البشرية
     """
 
-    def __init__(self, output_dir: str) -> None:
+    def __init__(self, output_dir: str, deferred_db_sync: bool = False) -> None:
         """
         تهيئة طبقة التقاط الأحداث.
 
         Args:
             output_dir: مسار مجلد المخرجات (logs/)
+            deferred_db_sync: هل نؤجل تسجيل قاعدة البيانات حتى نهاية المحاكاة؟
         """
         self.output_dir = output_dir
+        self.deferred_db_sync = deferred_db_sync
         os.makedirs(output_dir, exist_ok=True)
 
         # مسارات الملفات
@@ -109,6 +111,7 @@ class EventCaptureLayer:
         self.trade_count: int = 0
         self.all_candles: list = []                   # لتصدير Canvas
         self.swing_history: list = []                 # لتصدير ZigZag
+        self._seen_swing_keys: set = set()            # لتسريع البحث O(1)
 
         logger.info(f"✅ EventCaptureLayer initialized")
         logger.info(f"   → Candle Events  : {self.candle_events_path}")
@@ -194,8 +197,10 @@ class EventCaptureLayer:
                 s_structure = s.get("structure") if isinstance(s, dict) else getattr(s, "structure", None)
 
                 ts_ms = resolve_ts(s_ts)
+                key = f"{ts_ms}_{round(float(s_price), 2)}"
                 
-                if not any(h["timestamp"] == ts_ms and abs(h["price"] - float(s_price)) < 0.01 for h in self.swing_history):
+                if key not in self._seen_swing_keys:
+                    self._seen_swing_keys.add(key)
                     s_type_str = str(s_type).upper()
                     is_high = "HIGH" in s_type_str
                     self.swing_history.append({
@@ -405,6 +410,83 @@ class EventCaptureLayer:
             )
         logger.info(f"📊 Session summary written to: {self.summary_path}")
 
+    # --------------------------------------------------------------------------
+    def sync_jsonl_to_db(self, recorder) -> None:
+        """
+        مزامنة البيانات من ملفات JSONL إلى قاعدة البيانات دفعة واحدة.
+        يعتمد على قراءة التداولات والشموع التي تحتوي قرارات مجلس لاستخراج البيانات.
+        """
+        if not self.deferred_db_sync or not recorder:
+            return
+            
+        import sqlite3
+        import time
+        t0 = time.time()
+        logger.info(f"💾 صب بيانات المحكمة في قاعدة البيانات (Deferred Sync)...")
+        
+        # ربط رقم الصفقة بمعرف القضية لسهولة التتبع  (اختياري ولكن مفيد للتوافق)
+        session_inserts = []
+        votes_inserts = []
+        
+        if os.path.exists(self.candle_events_path):
+            with open(self.candle_events_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    try:
+                        c = json.loads(line)
+                        v = c.get("council_verdict")
+                        
+                        # إذا كان هناك قرار فعلي بالدخول أو الخروج
+                        if v and v.get("direction") and v.get("direction") not in ["WAIT", "HOLD"]:
+                            # إعداد الجلسة
+                            session_id = f"S-{resolve_ts(c['timestamp'])}"
+                            action = v.get("direction")
+                            score = v.get("confidence", 0)
+                            details = v.get("reason", "")
+                            
+                            session_inserts.append((session_id, str(c['timestamp']), "BTCUSDT", action, float(score), details, None, None, None))
+                            
+                            # محاولة استخراج الأصوات إن وجدت في السجل
+                            raw_votes = c.get("votes", [])  # لم نكن نسجلها للأسف في السجل الحالي، سنفترض صوتاً واحداً بناءً على القرار
+                            # حيلة سيادية: إنشاء صوت افتراضي للقاضي بناءً على القرار لأننا لم نسجل الـ votes القادمة من council
+                            # لمعالجة المعمارية بدقة، يجب أن نضيف "votes" لـ struct JSONL في المستقبل.
+                            votes_inserts.append((
+                                session_id,
+                                "Virtual_Council_Voice",
+                                action,
+                                float(score),
+                                details,
+                                session_id,
+                                str(c['timestamp']),
+                                "Deferred_Sync",
+                                c["price"]["close"],
+                                None,
+                                None
+                            ))
+                    except Exception as e:
+                        pass
+        
+        if not session_inserts:
+             logger.warning("No court decisions found to sync.")
+             return
+
+        # التنفيذ الشامل السريع
+        try:
+            with sqlite3.connect(recorder.db_path) as conn:
+                # Sessions
+                conn.executemany('''INSERT OR IGNORE INTO sessions 
+                                 (id, timestamp, symbol, final_action, final_score, consensus_details,
+                                  trigger_type, trigger_data, time_since_event)
+                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''', session_inserts)
+                # Votes
+                conn.executemany('''INSERT INTO votes (session_id, judge_name, direction, confidence, reason, 
+                                                 verdict_id, timestamp, signature, entry_price, stop_loss, take_profit)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''', votes_inserts)
+                conn.commit()
+                
+            t1 = time.time()
+            logger.info(f"✅ اكتمل ترحيل {len(session_inserts)} قرار محكمة خلال {t1-t0:.2f} ثانية.")
+        except Exception as e:
+             logger.error(f"❌ فشل المزامنة المؤجلة لقاعدة المحكمة: {e}")
 
 # ==============================================================================
 # 🧹 Zero-State Reset (نسخة مستقلة)
@@ -484,8 +566,8 @@ async def generate_event_transparency_report() -> None:
     # 🧹 تنظيف المخرجات القديمة في المجلد المخصص
     zero_state_reset_events(project_root, target_dir)
 
-    # 🏛️ تهيئة طبقة التقاط الأحداث في المجلد المخصص
-    capture = EventCaptureLayer(output_dir=target_dir)
+    # 🏛️ تهيئة طبقة التقاط الأحداث في المجلد المخصص مع تفعيل المزامنة المؤجلة
+    capture = EventCaptureLayer(output_dir=target_dir, deferred_db_sync=True)
 
     # ──────────────────────────────────────────────
     # INFRASTRUCTURE (مطابق للملف الأصلي)
@@ -497,13 +579,13 @@ async def generate_event_transparency_report() -> None:
     # from src.strategies.active.Judge_Sovereign_V4_Supreme_V4_Pure import Strategy_Judge_Sovereign_V4_Pure
     # from src.strategies.active.Judge_IctMidnight import Judge_IctMidnight
     # from src.strategies.active.Judge_Sovereign_V4_Supreme_V4 import Strategy_Judge_Sovereign_V4_Supreme 
-    from src.strategies.active.Judge_Sovereign_V4_Supreme_V5_Pure import Strategy_Judge_Sovereign_V5_Pure
+    from src.strategies.active.Judge_Sovereign_V4_Supreme_V6_gates import Strategy_Judge_Sovereign_V6_gates
 
     # judge_agent = Strategy_Judge_Sovereign_V4_Supreme_V4_Pure("Judge_Sovereign_V4_Supreme_V4_Pure", bus)
     # await judge_agent.setup()
     # judge_agent.weight = 100.0
 
-    ict_judge = Strategy_Judge_Sovereign_V5_Pure(bus)
+    ict_judge = Strategy_Judge_Sovereign_V6_gates(bus)
     await ict_judge.setup()
     ict_judge.weight = 100.0
 
@@ -519,7 +601,7 @@ async def generate_event_transparency_report() -> None:
         except Exception:
             pass
 
-    simulator = SovereignExchange("Simulator_Events", "V1.0", bus, initial_balance=100000.0, silent_mode=False)
+    simulator = SovereignExchange("Simulator_Events", "V1.0", bus, initial_balance=100000.0, silent_mode=False, deferred_db_recording=True)
     simulator.db_path = simulator_db_path
     simulator._init_db()
     await simulator.reset(initial_usdt=100000.0)
@@ -533,7 +615,8 @@ async def generate_event_transparency_report() -> None:
             pass
 
     recorder = JudicialRecorderDB(db_path=recorder_path)
-    council = CouncilSession(judges, None, karma, bus=bus, recorder=recorder)
+    # 🛑 إيقاف التسجيل اللحظي للمحكمة عبر تمرير (recorder=None) أثناء المحاكاة. سيتم التسجيل المؤجل لاحقاً.
+    council = CouncilSession(judges, None, karma, bus=bus, recorder=None)
 
     cog_log_path = os.path.join(target_dir, "flashback_cognition_events.log")
     if os.path.exists(cog_log_path):
@@ -589,6 +672,19 @@ async def generate_event_transparency_report() -> None:
     candle_idx: int = 0
     trade_events: list = []
     equity_history: list = []
+    
+    # ⏱️ PROFILING STATS
+    profiling_stats = {
+        "sniper": 0.0,
+        "uranus": 0.0,
+        "judges": 0.0,
+        "indicator": 0.0,
+        "governor": 0.0,
+        "council": 0.0,
+        "record_events": 0.0,
+        "guardian": 0.0,
+        "execution": 0.0
+    }
 
     # ===========================================================================
     # 🔥 SOVEREIGN TRIGGER WITH EVENT CAPTURE
@@ -601,7 +697,10 @@ async def generate_event_transparency_report() -> None:
         Args:
             payload: بيانات الشمعة (OHLCV + symbol + timeframe + timestamp)
         """
-        nonlocal backtest_now_ms, case_id_counter, candle_idx
+        nonlocal backtest_now_ms, case_id_counter, candle_idx, profiling_stats
+        
+        import time
+        t_start = time.time()
 
         candle_idx += 1
         ts_raw = payload.get("timestamp") or payload.get("time")
@@ -643,6 +742,9 @@ async def generate_event_transparency_report() -> None:
                     "climax_ratio": round(float(current_vol / avg_vol), 2) if avg_vol > 0 else 0,
                 })
 
+        t_sniper = time.time()
+        profiling_stats["sniper"] += (t_sniper - t_start)
+
         # ── 2. URANUS STRUCTURAL EVENTS ───────────────────────────────────────
         uranus.swing_len = 5
         struct_events = (
@@ -650,6 +752,52 @@ async def generate_event_transparency_report() -> None:
             if (df_uranus is not None and current_idx > 10)
             else []
         )
+        
+        # 🔗 Sovereignty Bridge: ضخ أحداث الهيكل (BOS, MSS, FVG) إلى المخزن ليراها القاضي
+        if struct_events:
+            print(f"🔥 URANUS DETECTED EVENTS: {struct_events}") # <-- أضف هذا السطر فقط
+            from src.court2.event_types import CourtEvent, EventType
+            for sev in struct_events:
+                if hasattr(sev, 'type'):
+                    # ترجمة أنواع أورانوس إلى لغة المحكمة (CourtEvent Enums)
+                    evt_type_val = None
+                    if evt_type_val is None and hasattr(sev, 'direction'):
+                        if sev.direction == "UP" and sev.type in ["BOS", "MSS"]:
+                            evt_type_val = EventType.STRUCTURE_BREAK_BULL
+                        elif sev.direction == "DOWN" and sev.type in ["BOS", "MSS"]:
+                            evt_type_val = EventType.STRUCTURE_BREAK_BEAR
+                            
+                    if evt_type_val:
+                        warehouse.add_event(CourtEvent(
+                            symbol=symbol,
+                            event_type=evt_type_val,
+                            price=sev.level if hasattr(sev, 'level') else row["close"],
+                            timestamp=pd.to_datetime(ts_raw),
+                            metadata={
+                                "direction": sev.direction if hasattr(sev, 'direction') else "UNKNOWN",
+                                "uranus_type": sev.type
+                            }
+                        ))
+                elif hasattr(sev, 'id') and hasattr(sev, 'type'):
+                    # هذا منطقة Zone (إما FVG أو OB)
+                    zone_str = str(sev.type) if hasattr(sev.type, 'value') else str(sev.type)
+                    metadata_zone = {
+                        "type": zone_str,
+                        "subtype": sev.subtype if hasattr(sev, 'subtype') else "UNKNOWN",
+                        "top": sev.top, 
+                        "bottom": sev.bottom
+                    }
+                    
+                    warehouse.add_event(CourtEvent(
+                        symbol=symbol, 
+                        event_type=EventType.ORDER_BLOCK, # نعتبر كل المناطق مبدئياً ORDER_BLOCK في المخزن
+                        price=sev.top, 
+                        timestamp=pd.to_datetime(ts_raw), 
+                        metadata=metadata_zone
+                    ))
+                        
+        t_uranus = time.time()
+        profiling_stats["uranus"] += (t_uranus - t_sniper)
 
         # ── تحديث Warehouse ───────────────────────────────────────────────────
         warehouse.update_candle(payload)
@@ -668,6 +816,7 @@ async def generate_event_transparency_report() -> None:
         current_side = v2_pos.get("side", "NONE")
 
         # ── 4. JUDGES SYNC ────────────────────────────────────────────────────
+        t_pre_judges = time.time()
         from src.core.bus import ArenaEvent
         df_for_judges = df_uranus.iloc[:current_idx] if df_uranus is not None else pd.DataFrame()
         payload["df"] = df_for_judges
@@ -677,13 +826,21 @@ async def generate_event_transparency_report() -> None:
         for j in judges:
             if hasattr(j, "on_market_ohlcv_sync"):
                 await j.on_market_ohlcv_sync(event)
+                
+        t_judges = time.time()
+        profiling_stats["judges"] += (t_judges - t_pre_judges)
 
         # ── 5. INDICATOR STATE ────────────────────────────────────────────────
         ind_results = {}
         if df_uranus is not None and len(df_uranus) > 10:
+            # ⚡ Sovereign Optimization: إرسال 100 شمعة فقط للمحرك لتقليل زمن الحساب
+            window_df_ind = df_uranus.iloc[max(0, current_idx - 100):current_idx]
             ind_results = indicator_engine.calculate(
-                df_uranus.iloc[:current_idx], include_waves=True, output_format="dataclass"
+                window_df_ind, include_waves=True, output_format="dataclass"
             )
+            
+        t_indicator = time.time()
+        profiling_stats["indicator"] += (t_indicator - t_judges)
 
         # ── 6. GOVERNOR UPDATE ────────────────────────────────────────────────
         results_v4 = ind_results.get("dataclass", ind_results)
@@ -691,6 +848,9 @@ async def generate_event_transparency_report() -> None:
         governor.evaluate_market_consciousness({"instability": 0.1}, swings_v4)
 
         equity_history.append(simulator.get_total_equity())
+        
+        t_governor = time.time()
+        profiling_stats["governor"] += (t_governor - t_indicator)
 
         # ── 7. COUNCIL CONVENE ────────────────────────────────────────────────
         await council.convene(
@@ -720,6 +880,9 @@ async def generate_event_transparency_report() -> None:
                 "reason"    : " | ".join(judge_reasons) if judge_reasons else "",
                 "case_id"   : case_id_counter,
             }
+            
+        t_council = time.time()
+        profiling_stats["council"] += (t_council - t_governor)
 
         # ── 9. 🏛️ RECORD CANDLE EVENTS (الخطوة الأهم) ────────────────────────
         candle_detected_events = capture.record_candle(
@@ -732,6 +895,9 @@ async def generate_event_transparency_report() -> None:
             council_verdict= council_verdict,
             position_state = current_side,
         )
+        
+        t_record = time.time()
+        profiling_stats["record_events"] += (t_record - t_council)
 
         # ── 10. GUARDIAN EXIT CHECKS (مطابق للأصلي) ──────────────────────────
         if current_side != "NONE" and council_verdict:
@@ -783,7 +949,12 @@ async def generate_event_transparency_report() -> None:
                     "price": price, "size": v2_pos.get("amount", 0.0),
                     "guardian": True, "reason": exit_reason,
                 })
+                
+                profiling_stats["guardian"] += (time.time() - t_record)
                 return
+                
+        t_guardian = time.time()
+        profiling_stats["guardian"] += (t_guardian - t_record)
 
         # ── 11. EXECUTE COUNCIL VERDICT ───────────────────────────────────────
         if council_verdict:
@@ -853,27 +1024,15 @@ async def generate_event_transparency_report() -> None:
 
                 # تسجيل حدث التداول للرسم
                 if order_result and "order_id" in order_result:
-                    import sqlite3
-                    try:
-                        conn_db = sqlite3.connect(simulator.db_path)
-                        cursor_db = conn_db.cursor()
-                        cursor_db.execute(
-                            "SELECT order_id, symbol, side, type, price, amount, status, timestamp, pnl "
-                            "FROM orders WHERE order_id = ?",
-                            (order_result["order_id"],)
-                        )
-                        row = cursor_db.fetchone()
-                        conn_db.close()
-
-                        if row:
-                            trade_events.append({
-                                "timestamp": backtest_now_ms,
-                                "action"   : order_side,
-                                "price"    : float(row[4]) if row[4] else float(price),
-                                "size"     : float(row[5]) if row[5] else qty,
-                            })
-                    except Exception as e:
-                        logger.warning(f"DB read error: {e}")
+                    amount_to_record = qty if direction != "EXIT" else v2_pos.get("amount", 0.0)
+                    trade_events.append({
+                        "timestamp": backtest_now_ms,
+                        "action"   : order_side,
+                        "price"    : float(price),
+                        "size"     : float(amount_to_record),
+                    })
+                    
+        profiling_stats["execution"] += (time.time() - t_guardian)
 
     # ──────────────────────────────────────────────
     # 🧬 WARMUP
@@ -915,8 +1074,21 @@ async def generate_event_transparency_report() -> None:
     # 📊 FINAL SUMMARY
     # ──────────────────────────────────────────────
     final_equity = simulator.get_total_equity()
-    pnl = final_equity - 5000.0
-    pnl_pct = (pnl / 5000.0) * 100
+    pnl = final_equity - 100000.0
+    pnl_pct = (pnl / 100000.0) * 100
+
+    # ──────────────────────────────────────────────
+    # 💾 FLUSH DEFERRED DATA TO DATABASES
+    # ──────────────────────────────────────────────
+    logger.info("\n" + "="*80)
+    logger.info("💾 INITIATING DEFERRED DATABASE SYNC...")
+    logger.info("="*80)
+    
+    # 1. صب بيانات المحاكي (Orders, Positions, Balances)
+    simulator.flush_deferred_data()
+    
+    # 2. صب بيانات المحكمة والأحداث (Sessions, Votes)
+    capture.sync_jsonl_to_db(recorder)
 
     capture.write_session_summary(
         total_candles=candle_idx,
@@ -934,6 +1106,16 @@ async def generate_event_transparency_report() -> None:
     logger.info(f"   → Candle Events  : {capture.candle_events_path}")
     logger.info(f"   → Trade Causation: {capture.trade_causation_path}")
     logger.info(f"   → Summary        : {capture.summary_path}")
+    logger.info("="*80)
+    
+    logger.info("\n" + "="*80)
+    logger.info("⏱️ EXECUTION SPEED PROFILING STATS")
+    logger.info("="*80)
+    total_prof_time = sum(profiling_stats.values())
+    for k, v in profiling_stats.items():
+        pct = (v / total_prof_time * 100) if total_prof_time > 0 else 0
+        logger.info(f"   {k:15s}: {v:6.2f} seconds ({pct:5.2f}%)")
+    logger.info(f"   TOTAL COMPUTATION: {total_prof_time:6.2f} seconds")
     logger.info("="*80)
 
     # ──────────────────────────────────────────────
@@ -1001,7 +1183,7 @@ async def export_to_standalone_canvas(capture, project_root, symbol, final_bal, 
         window.SOVEREIGN_SWINGS_DATA = {json.dumps(capture.swing_history)};
         window.SOVEREIGN_JUDGMENTS = {json.dumps(judgment_history)};
         window.SOVEREIGN_METRICS = {{
-            "initial_balance": 5000.0,
+            "initial_balance": 100000.0,
             "final_balance": {final_bal},
             "pnl": {pnl},
             "pnl_pct": {pnl_pct},
