@@ -1,6 +1,0 @@
-# 🛡️ SOVEREIGN CHALLENGE REPORT: CRASH
-# JUDGE: The Council (Elliott, Chop, Trend, Professor)
-# DATA: 2020-03-07 -> 2020-03-23 (15m)
---------------------------------------------------
-Final Balance: $24534.44
-Equity (USDT): 2466.72

@@ -532,13 +532,13 @@ async def generate_event_transparency_report(data_path: str = None, target_dir: 
     from src.strategies.active.Judge_ICTTimeJudge import Strategy_ICTTimeJudge
     from src.strategies.active.Judge_ICTTimeJudge_v2 import Strategy_ICTTimeJudge_v2
     from src.strategies.active.Judge_Sovereign_V4_Supreme_V4 import Strategy_Judge_Sovereign_V4_Supreme
-    from src.strategies.active.Judge_Sovereign_V7_Trend_Fighter import Strategy_Judge_Sovereign_V7_Trend_Fighter
+    from src.strategies.active.Judge_Chief_Justice import Strategy_Chief_Justice
 
     # judge_agent = Strategy_Judge_Sovereign_V4_Supreme_V4_Pure("Judge_Sovereign_V4_Supreme_V4_Pure", bus)
     # await judge_agent.setup()
     # judge_agent.weight = 100.0
 
-    sovereign_judge = Strategy_Judge_Sovereign_V7_Trend_Fighter(bus)
+    sovereign_judge = Strategy_Chief_Justice(bus)
     await sovereign_judge.setup()
     sovereign_judge.weight = 100.0
 

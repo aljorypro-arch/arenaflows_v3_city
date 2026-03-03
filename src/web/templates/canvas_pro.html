@@ -647,12 +647,9 @@
                     }
                 });
 
-                // In v10, you can customize the x-axis time format globally like this:
-                klinecharts.extension.addValueFormatter({
-                    name: 'sovereignTimeFormatter',
-                    format: (value) => {
-                        if (!value) return '';
-                        const date = new Date(value);
+                chart.setFormatter({
+                    formatDate: (params) => {
+                        const date = new Date(params.timestamp);
                         const MM = String(date.getMonth() + 1).padStart(2, '0');
                         const DD = String(date.getDate()).padStart(2, '0');
                         const HH = String(date.getHours()).padStart(2, '0');
@@ -660,16 +657,10 @@
                         return `${MM}-${DD} ${HH}:${mm}`;
                     }
                 });
-                chart.setCustomApi({
-                    formatDate: (dateTimeFormat, timestamp) => {
-                        const date = new Date(timestamp);
-                        const MM = String(date.getMonth() + 1).padStart(2, '0');
-                        const DD = String(date.getDate()).padStart(2, '0');
-                        const HH = String(date.getHours()).padStart(2, '0');
-                        const mm = String(date.getMinutes()).padStart(2, '0');
-                        return `${MM}-${DD} ${HH}:${mm}`;
-                    }
-                });
+                // to prevent setOptions / setCustomApi crashes.
+                // Reverting to default formatter + Styles ensures stability.
+
+                // [REMOVED] klinecharts.extension.addValueFormatter and chart.setCustomApi causing crash in V10-beta.
                 // [REMOVED] setCustomConfig/setCustomApi causing crash in V10-beta.
                 // Reverting to default formatter + Styles.
 
