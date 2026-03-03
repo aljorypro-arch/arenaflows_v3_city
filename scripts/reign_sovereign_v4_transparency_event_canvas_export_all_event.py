@@ -263,7 +263,7 @@ class EventCaptureLayer:
         # بناء سجل الشمعة الكامل
         candle_record = {
             "candle_idx"      : candle_idx,
-            "timestamp"       : timestamp,
+            "timestamp"       : resolve_ts(timestamp),
             "price"           : {
                 "open"  : round(float(payload.get("open", 0)), 2),
                 "high"  : round(float(payload.get("high", 0)), 2),

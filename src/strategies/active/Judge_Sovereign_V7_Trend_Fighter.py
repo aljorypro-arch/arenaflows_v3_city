@@ -133,12 +133,23 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
 
         # --- ⚔️ THE TREND FIGHTER GATES (ENTRY LOGIC) ---
         if current_side == "NONE":
-            # 1. Gate Level 1: Range Veto (The Absolute Trend Shield)
-            # هذه النسخة تحتقر التذبذب. لا صفقات جانبية هنا.
+            # 1. Gate Level 1: Range Smart Filter (Sovereign Update)
+            # تم تحديث القاعدة: يمنع الدخول في التذبذب الميت، لكن يفتح البوابة إذا كان هناك حجم تداول ضخم أو إشارة Sniper.
             is_range = any(x in m_state for x in ["RANGE", "FLAT", "CHOP", "UNDEFINED"])
-            if is_range:
+            
+            # فحص أحداث السنايبر الأخيرة من الـ Warehouse
+            recent_events = warehouse.get_events(symbol, "15m").tail(5) if 'warehouse' in locals() else pd.DataFrame()
+            has_sniper_confirmation = False
+            if not recent_events.empty:
+                for _, row_evs in recent_events.iterrows():
+                    evs = row_evs.get("detected_events", [])
+                    if any(e.get("source") == "SNIPER_ENGINE" for e in evs):
+                        has_sniper_confirmation = True
+                        break
+
+            if is_range and not (has_vol_spike or has_sniper_confirmation):
                 return await self._format_verdict(
-                    {"action": "HOLD", "reason": f"Trend Shield: Absolute Block on ({m_state}). Waiting for Breakout.", "is_sideways": True},
+                    {"action": "HOLD", "reason": f"Trend Shield: Absolute Block on ({m_state}). No VSA/Sniper confirmation.", "is_sideways": True},
                     symbol
                 )
 
@@ -179,16 +190,17 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
                              symbol,
                          )
 
-            # 4. Gate Level 4: Pure Continuation (Trend Riding)
+            # 4. Gate Level 4: Pure Continuation (Trend Riding & Impulse)
             if not is_in_range_zone:
-                if context.trend == "BULLISH" and not has_fatigue and m_state == "ZIGZAG_BULL":
-                    # Trend Fighter يدخل بمجرد تأكيد السوينغ الصاعد أو تصحيح بسيط في الاتجاه العام
+                is_impulse = "IMPULSE" in m_state
+                if context.trend == "BULLISH" and not has_fatigue and (m_state == "ZIGZAG_BULL" or is_impulse):
+                    # Trend Fighter يدخل بمجرد تأكيد السوينغ الصاعد أو حالة الاندفاع (IMPULSE)
                     return await self._format_verdict(
                         {"action": "BUY", "reason": f"⚔️ Trend Fighter Continuation: Riding {m_state} wave.", "confidence": 0.90},
                         symbol,
                     )
 
-                elif context.trend == "BEARISH" and not has_fatigue and m_state == "ZIGZAG_BEAR":
+                elif context.trend == "BEARISH" and not has_fatigue and (m_state == "ZIGZAG_BEAR" or is_impulse):
                     return await self._format_verdict(
                         {"action": "SELL", "reason": f"⚔️ Trend Fighter Continuation: Riding {m_state} wave.", "confidence": 0.90},
                         symbol,

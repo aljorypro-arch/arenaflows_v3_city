@@ -649,20 +649,41 @@
 
                 chart.setFormatter({
                     formatDate: (params) => {
-                        const date = new Date(params.timestamp);
+                        // اكتشاف الوحدة: أقل من 10 مليار = ثواني → نضرب في 1000
+                        const ts = params.timestamp < 10000000000
+                            ? params.timestamp * 1000
+                            : params.timestamp;
+                        const date = new Date(ts);
+                        const YYYY = date.getFullYear();
                         const MM = String(date.getMonth() + 1).padStart(2, '0');
                         const DD = String(date.getDate()).padStart(2, '0');
                         const HH = String(date.getHours()).padStart(2, '0');
                         const mm = String(date.getMinutes()).padStart(2, '0');
-                        return `${MM}-${DD} ${HH}:${mm}`;
+                        return `${YYYY}-${MM}-${DD} ${HH}:${mm}`;
                     }
                 });
-                // to prevent setOptions / setCustomApi crashes.
-                // Reverting to default formatter + Styles ensures stability.
-
-                // [REMOVED] klinecharts.extension.addValueFormatter and chart.setCustomApi causing crash in V10-beta.
-                // [REMOVED] setCustomConfig/setCustomApi causing crash in V10-beta.
-                // Reverting to default formatter + Styles.
+                // ╔════════════════════════════════════════════════════════════╗
+                // ║  ⚠️  SOVEREIGN PROTOCOL — TIME FORMAT ENGINE v1.0          ║
+                // ╠════════════════════════════════════════════════════════════╣
+                // ║  هذا الكتلة غير قابلة للاستبدال من ملفات Python.          ║
+                // ║                                                            ║
+                // ║  البروتوكول:                                               ║
+                // ║  • setStyles  → لا يُعدَّل. خطوط + ألوان المحور ثابتة.   ║
+                // ║  • formatDate → لا يُعدَّل. يتعامل مع seconds & ms.       ║
+                // ║                                                            ║
+                // ║  السبب:                                                    ║
+                // ║  params.timestamp يصل أحياناً بالثواني (10 أرقام)         ║
+                // ║  وأحياناً بالمللي ثانية (13 رقم).                         ║
+                // ║  الدالة تكتشف الوحدة تلقائياً وتحول إلى ms.              ║
+                // ║  أي استبدال يسبب تاريخ 1970 على X-axis.                   ║
+                // ║                                                            ║
+                // ║  PYTHON EXPORTERS — DO NOT INJECT A REPLACEMENT:          ║
+                // ║  ✅ export_to_standalone_canvas() → inject data only.     ║
+                // ║  ❌ Never replace setFormatter block via string replace.   ║
+                // ╚════════════════════════════════════════════════════════════╝
+                // [STABLE] setStyles + setFormatter — لا تعديل بعد هذا السطر
+                // [REMOVED] klinecharts.extension.addValueFormatter → crash in V10-beta.
+                // [REMOVED] setCustomConfig/setCustomApi → crash in V10-beta.
 
 
                 // Inject waves after a short delay

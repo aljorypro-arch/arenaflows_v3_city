@@ -30,8 +30,11 @@ def run_challenge(round_num: int, csv_name: str, target_folder_name: str):
     
     print(f"   📂 Output will be strictly isolated in: {target_dir}")
     
+    env = os.environ.copy()
+    env["PYTHONPATH"] = project_root + os.pathsep + env.get("PYTHONPATH", "")
+
     with open(log_file_path, "w", encoding='utf-8') as f:
-        process = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=project_root)
+        process = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=project_root, env=env)
         
         # Wait and show spinner
         while process.poll() is None:
