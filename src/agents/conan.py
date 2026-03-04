@@ -11,7 +11,7 @@ class ConanAgent(BaseAgent):
     حارس الاستقرار ومنفذ الدستور التقني.
     """
     def __init__(self, name: str, bus: MessageBus) -> None:
-        super().__init__(name, bus)
+        super().__init__(name="ConanAgent", version="V1.0", bus=bus)
         self.system_health: Dict[str, bool] = {}
         self.readonly_mode = False
 
@@ -167,9 +167,9 @@ class ConanAgent(BaseAgent):
         cmd_args = [
             sys.executable,
             script_path,
-            "--symbol", "BTCUSDT,ETHUSDT",
-            "--interval", "1m",
-            "--days", str(days)
+            "--symbol", "BTCUSDT",
+            "--interval", "1m", 
+            "--limit", "1000"
         ]
         
         try:

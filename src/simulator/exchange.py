@@ -47,7 +47,7 @@ class SovereignExchange(BaseAgent):
     يحاكي سلوك المنصة وينفذ الطلبات محلياً مع ذاكرة دائمة (SQLite).
     """
     def __init__(self, name: str, version: str, bus: MessageBus, initial_balance: float = 10000.0, silent_mode: bool = False, deferred_db_recording: bool = False) -> None:
-        super().__init__(name, version, bus)
+        super().__init__(name='VirtualExchange', version="V1.0", bus = bus )
         self.db_path = "data/exchange_state.db"
         self.initial_balance_config = initial_balance
         self.silent_mode = silent_mode

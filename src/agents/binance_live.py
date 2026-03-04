@@ -21,8 +21,8 @@ class BinanceLiveAgent(BaseAgent):
     - يتصل بـ Websocket
     - يبث أحداث market.ohlcv و chronos.set_sim_time في الوقت الفعلي
     """
-    def __init__(self, name: str, bus: MessageBus, symbols: List[str] = None, intervals: List[str] = None):
-        super().__init__(name, bus)
+    def __init__(self, name: str, version: str, bus: MessageBus, symbols: List[str] = None, intervals: List[str] = None):
+        super().__init__(name, version, bus)
         self.symbols = symbols or ["btcusdt", "ethusdt"]
         self.intervals = intervals or ["1m"] # قائمة الفريمات المطلوبة
         self.base_url = "wss://stream.binance.com:9443/stream"

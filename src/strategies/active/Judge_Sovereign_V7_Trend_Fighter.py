@@ -138,14 +138,13 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
             is_range = any(x in m_state for x in ["RANGE", "FLAT", "CHOP", "UNDEFINED"])
             
             # فحص أحداث السنايبر الأخيرة من الـ Warehouse
-            recent_events = warehouse.get_events(symbol, "15m").tail(5) if 'warehouse' in locals() else pd.DataFrame()
+            recent_events = warehouse.get_events(symbol, "15m")[-5:] if 'warehouse' in locals() else []
             has_sniper_confirmation = False
-            if not recent_events.empty:
-                for _, row_evs in recent_events.iterrows():
-                    evs = row_evs.get("detected_events", [])
-                    if any(e.get("source") == "SNIPER_ENGINE" for e in evs):
-                        has_sniper_confirmation = True
-                        break
+            for ev in recent_events:
+                evs = ev.get("detected_events", []) if isinstance(ev, dict) else getattr(ev, "detected_events", [])
+                if any(e.get("source") == "SNIPER_ENGINE" for e in evs):
+                    has_sniper_confirmation = True
+                    break
 
             if is_range and not (has_vol_spike or has_sniper_confirmation):
                 return await self._format_verdict(

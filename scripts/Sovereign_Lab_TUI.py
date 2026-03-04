@@ -529,7 +529,7 @@ class SovereignTUI:
         left_win = Window(
             content=FormattedTextControl(get_body_left, focusable=True),
             style="class:screen",
-            width=D(weight=5),
+            width=D(weight=8),   # Fibonacci 8  ≈ 61.5% of flexible space
         )
 
         # فاصل عمودي
@@ -538,7 +538,7 @@ class SovereignTUI:
         detail_win = Window(
             content=FormattedTextControl(get_detail_panel),
             style="class:panel",
-            width=D(weight=1),
+            width=D(weight=5),   # Fibonacci 5  ≈ 38.5% of flexible space
         )
 
         body_split = VSplit([left_win, separator, detail_win])
@@ -557,11 +557,11 @@ class SovereignTUI:
 
         root = HSplit([
             header_win,
-            Window(height=1, char="─", style="class:sidebar-border"),
+            Window(height=1, char="─", style="class:sidebar-border"),  # Fibonacci 1
             body_split,
-            Window(height=1, char="─", style="class:sidebar-border"),
+            Window(height=1, char="─", style="class:sidebar-border"),  # Fibonacci 1
             footer_win,
-        ])
+        ])  # Heights: 3 + 1 + body + 1 + 1 = Fibonacci (3,1,1,1) pattern
 
         layout = Layout(root, focused_element=left_win)
 

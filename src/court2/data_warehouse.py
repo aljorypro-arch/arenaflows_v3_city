@@ -1,4 +1,5 @@
 # src/court2/data_warehouse.py
+import os
 import pandas as pd
 import logging
 from typing import Dict, List, Optional
@@ -100,6 +101,19 @@ class DataWarehouse:
                     all_event_types.extend([e.event_type.value for e in store])
         
         return list(set(all_event_types))
+
+    def save_snapshot(self, path: str = "data/live_snapshots"):
+        """حفظ الـ buffers كاملة (مفتوحة + مغلقة) في ملفات Parquet."""
+        os.makedirs(path, exist_ok=True)
+        for key, buffer in self.buffers.items():
+            if not buffer:
+                continue
+            try:
+                df = pd.DataFrame(buffer)
+                filepath = os.path.join(path, f"{key}.parquet")
+                df.to_parquet(filepath, index=False)
+            except Exception as e:
+                logger.warning(f"⚠️ فشل حفظ {key}: {e}")
 
 # Global Instance
 warehouse = DataWarehouse()
