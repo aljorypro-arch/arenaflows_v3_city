@@ -421,25 +421,39 @@ class SwingMACD_Sovereign_V4:
             
         return True
 
-    def calculate(self, df: pd.DataFrame, output_format: Literal['dict', 'dataclass'] = 'dict', **kwargs) -> Dict:
+    def calculate(self, df: pd.DataFrame, output_format: Literal['dict', 'dataclass'] = 'dict', skip_history: bool = False, **kwargs) -> Dict:
         """Sovereign V4 Interface"""
         if df is None or df.empty:
             return {'candles': [], 'market_context': None, 'swings': []}
 
+        # 🔬 SOVEREIGN PROBE: عداد الاستدعاءات
+        if not hasattr(self, '_call_count'):
+            self._call_count = 0
+        self._call_count += 1
+
         df = self._calculate_macd(df)
         df = self._detect_swings_v4(df)
         
+        # ⚡ STRIKE 5: NumPy vectorized swing extraction (بديل df.iterrows() البطيء)
+        # استخراج المصفوفات مرة واحدة بدلاً من إنشاء Python objects لكل صف
+        _sh = df['swing_high'].values
+        _sl = df['swing_low'].values
+        _hi = df['high'].values
+        _lo = df['low'].values
+        _ht = df['histogram'].values
+        _ix = df.index
+
         raw_swings = []
-        for idx, row in df.iterrows():
-            if row.get('swing_high', False):
+        for i in range(len(df)):
+            if _sh[i]:
                 raw_swings.append({
-                    'type': 'HIGH', 'index': df.index.get_loc(idx) if not isinstance(idx, int) else idx,
-                    'time': idx, 'price_at_swing': row['high'], 'hist_at_swing': row['histogram']
+                    'type': 'HIGH', 'index': i,
+                    'time': _ix[i], 'price_at_swing': float(_hi[i]), 'hist_at_swing': float(_ht[i])
                 })
-            elif row.get('swing_low', False):
+            elif _sl[i]:
                 raw_swings.append({
-                    'type': 'LOW', 'index': df.index.get_loc(idx) if not isinstance(idx, int) else idx,
-                    'time': idx, 'price_at_swing': row['low'], 'hist_at_swing': row['histogram']
+                    'type': 'LOW', 'index': i,
+                    'time': _ix[i], 'price_at_swing': float(_lo[i]), 'hist_at_swing': float(_ht[i])
                 })
                 
         structured_swings = self._structure_engine(raw_swings)
@@ -448,25 +462,43 @@ class SwingMACD_Sovereign_V4:
         
         if not is_50_safe:
             context.sovereign_alert += " | 🛡️ 50% BARRIER VIOLATED!"
-            
-        # Post-Processing & Export (HISTORICAL TRACKING)
+
+        # ⚡ SOVEREIGN FAST PATH: في وضع Live نرجع فوراً بدون أي عمليات DataFrame إضافية
+        # يتجاهل: column assignments, df.to_dict(), reset_index(), iterrows
+        if skip_history:
+            return {
+                "candles": [],
+                "market_context": context,
+                "swings": structured_swings,
+                "is_50_barrier_safe": is_50_safe
+            }
+
+        # Post-Processing & Export (HISTORICAL TRACKING فقط)
         df['swing_type'] = None
         df['price_at_swing'] = None
         df['market_state_name'] = "UNDEFINED"
         df['swing_structure_chain'] = ""
         df['swing_structure'] = None
         
-        # 🧠 HISTORICAL STATE SCAN
-        # For each point in time, calculate what the engine would see
-        for i in range(len(df)):
-            idx = df.index[i]
-            # Swings available up to this point
-            swings_up_to_now = [s for s in structured_swings if s.index <= i]
-            if len(swings_up_to_now) >= 2:
-                current_context = self._derive_market_state(swings_up_to_now)
-                df.at[idx, 'market_state_name'] = current_context.state
-                df.at[idx, 'swing_structure_chain'] = " -> ".join([s.structure for s in swings_up_to_now[-6:]])
-                df.at[idx, 'sovereign_alert'] = current_context.sovereign_alert
+        # 🧠 HISTORICAL STATE SCAN (للرسم التاريخي فقط - يُتجاهل في وضع Live)
+        # ملاحظة: هذا الـ loop يعيد حساب _derive_market_state() لكل صف تاريخي.
+        # في وضع Live، نحن نحتاج فقط للحالة الأخيرة (context) المحسوبة أعلاه.
+        if not skip_history:
+            _scan_iterations = 0
+            for i in range(len(df)):
+                idx = df.index[i]
+                swings_up_to_now = [s for s in structured_swings if s.index <= i]
+                if len(swings_up_to_now) >= 2:
+                    _scan_iterations += 1
+                    current_context = self._derive_market_state(swings_up_to_now)
+                    df.at[idx, 'market_state_name'] = current_context.state
+                    df.at[idx, 'swing_structure_chain'] = " -> ".join([s.structure for s in swings_up_to_now[-6:]])
+                    df.at[idx, 'sovereign_alert'] = current_context.sovereign_alert
+
+            # 🔬 SOVEREIGN PROBE: عدد المرات التي استدعت فيها _derive_market_state() داخل الـ loop
+            logger.warning(
+                f"🔬 PROBE | Call #{self._call_count} | `_derive_market_state` called {_scan_iterations} times inside HISTORICAL SCAN (for {len(df)} rows)"
+            )
 
         df.loc[df['swing_high'], 'swing_type'] = 'High Swing'
         df.loc[df['swing_low'], 'swing_type'] = 'Low Swing'

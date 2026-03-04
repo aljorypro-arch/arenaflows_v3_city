@@ -13,6 +13,7 @@ import asyncio
 import time
 import logging
 import json
+import websockets
 from datetime import datetime, timedelta
 from typing import Optional
 import pandas as pd
@@ -65,6 +66,11 @@ logging.basicConfig(
 )
 logger = logging.getLogger("SovereignEventTransparency")
 logger.info(f"📝 Event Transparency Logger started (Custom Path) → {log_file}")
+
+# ==============================================================================
+# 🎮 SIMULATION CONFIG
+# ==============================================================================
+SIMULATION_DELAY_SEC = 0.05  # 🔥 تم الضبط ليكون سريعاً وسلساً للمراقبة
 
 # ==============================================================================
 # 🏛️ EventCaptureLayer — طبقة التقاط الأحداث السيادية
@@ -543,6 +549,35 @@ def resolve_ts(ts_raw) -> int:
 
 
 # ==============================================================================
+# 📡 WebSocket Broadcast Layer
+# ==============================================================================
+_ws_clients = set()
+
+async def _ws_handler(websocket):
+    """استقبال اتصال عميل جديد وإبقائه مفتوحاً."""
+    _ws_clients.add(websocket)
+    try:
+        # Handshake — يُخبر الـ Frontend بالوضع
+        await websocket.send(json.dumps({
+            "type":       "SYSTEM",
+            "mode":       "FLASHBACK",
+            "jsonl_path": "/flashback_launcher/flashback_candle_events.jsonl"
+        }, ensure_ascii=False))
+        await websocket.wait_closed()
+    finally:
+        _ws_clients.discard(websocket)
+
+async def _broadcast(data: dict):
+    """بث البيانات لجميع العملاء المتصلين."""
+    if not _ws_clients:
+        return
+    msg = json.dumps(data, ensure_ascii=False, default=str)
+    await asyncio.gather(
+        *[c.send(msg) for c in list(_ws_clients)],
+        return_exceptions=True
+    )
+
+# ==============================================================================
 # 🚀 MAIN FUNCTION
 # ==============================================================================
 async def generate_event_transparency_report() -> None:
@@ -836,7 +871,8 @@ async def generate_event_transparency_report() -> None:
             # ⚡ Sovereign Optimization: إرسال 100 شمعة فقط للمحرك لتقليل زمن الحساب
             window_df_ind = df_uranus.iloc[max(0, current_idx - 100):current_idx]
             ind_results = indicator_engine.calculate(
-                window_df_ind, include_waves=True, output_format="dataclass"
+                window_df_ind, include_waves=True, output_format="dataclass",
+                skip_history=True  # ⚡ تجاهل الـ HISTORICAL SCAN - نحتاج فقط آخر context
             )
             
         t_indicator = time.time()
@@ -857,6 +893,7 @@ async def generate_event_transparency_report() -> None:
             {symbol: price},
             position=v2_pos,
             governor_state=governor.state.regime.name,
+            ind_results=ind_results  # 🔥 SOVEREIGN FIX: Pass results to judges
         )
 
         # ── 8. BUILD COUNCIL VERDICT ──────────────────────────────────────────
@@ -1035,6 +1072,14 @@ async def generate_event_transparency_report() -> None:
         profiling_stats["execution"] += (time.time() - t_guardian)
 
     # ──────────────────────────────────────────────
+    # 🚀 SIMULATION START & WS SERVER
+    # ──────────────────────────────────────────────
+    # Start WebSocket Server before warmup to allow frontend to capture historical data
+    WS_PORT = 8766
+    await websockets.serve(_ws_handler, "localhost", WS_PORT)
+    logger.info(f"📡 Flashback WS Server → ws://localhost:{WS_PORT}")
+
+    # ──────────────────────────────────────────────
     # 🧬 WARMUP
     # ──────────────────────────────────────────────
     logger.info(f"🧬 Warming up Warehouse with {len(warmup_df)} prior candles...")
@@ -1044,8 +1089,11 @@ async def generate_event_transparency_report() -> None:
             "timestamp": ts.isoformat(),
             "open": row["open"], "high": row["high"],
             "low": row["low"], "close": row["close"], "volume": row["volume"],
+            "is_warmup": True  # Mark as warmup
         }
         warehouse.update_candle(payload)
+        await _broadcast(payload) # 📡 Broadcast to fill frontend chart
+        
         from src.core.bus import ArenaEvent
         ev = ArenaEvent(priority=1, topic="market.ohlcv", payload=payload, sender="Warmup_Events")
         for j in judges:
@@ -1056,6 +1104,7 @@ async def generate_event_transparency_report() -> None:
     # 🚀 SIMULATION LOOP
     # ──────────────────────────────────────────────
     logger.info(f"\n🚀 SIMULATION ENGAGE — Event Transparency Mode")
+    
     tasks = [asyncio.create_task(bus.start()), asyncio.create_task(simulator.run())]
     for j in judges:
         if hasattr(j, "run"):
@@ -1069,6 +1118,10 @@ async def generate_event_transparency_report() -> None:
             "low": row["low"], "close": row["close"], "volume": row["volume"],
         }
         await sovereign_trigger_with_events(payload)
+        await _broadcast(payload)
+        
+        if SIMULATION_DELAY_SEC > 0:
+            await asyncio.sleep(SIMULATION_DELAY_SEC)
 
     # ──────────────────────────────────────────────
     # 📊 FINAL SUMMARY

@@ -10,11 +10,11 @@ import pandas as pd
 from typing import Dict, Any, List, Optional
 from src.core.agent import BaseAgent
 from src.tools.debugger.debugger_core import get_debugger
-from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import (
-    SwingMACD_Sovereign_V4,
-    MarketContext,
-)
-from src.libraries.indicators.sovereign_engine.decision_engine import SovereignDecisionEngine
+# from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import (
+#     SwingMACD_Sovereign_V4,
+#     MarketContext,
+# )
+# from src.libraries.indicators.sovereign_engine.decision_engine import SovereignDecisionEngine
 
 
 class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
@@ -38,8 +38,7 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
             "volume_multiplier": 1.5,  # المستعاد من testA.py: Volume confirmation
         }
         self.debugger = get_debugger()
-        self.sovereign = SwingMACD_Sovereign_V4(debug=True)
-        self.engine = SovereignDecisionEngine()
+        # تمت إزالة تعريف sovereign و engine هنا لأن الحسابات تتم بالخارج
         self.required_timeframes = ["15m"]
 
         # 🧠 SOVEREIGN MEMORY: الذاكرة السيادية
@@ -62,26 +61,43 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
 
         if df is None or len(df) < 100:
             return await self._format_verdict(
-                {"action": "HOLD", "reason": "Warmup...", "is_sideways": True}
+                {"action": "HOLD", "reason": "Warmup...", "is_sideways": True},
+                symbol,
+                ind_results=None
             )
 
-        # ⚡ Sovereign Optimization: إعطاء القاضي آخر 300 شمعة لتوفير مساحة Warmup كافية (200+) 
-        # ولحماية المعالج من دراسة التاريخ الميت مع الاحتفاظ بالدقة الكاملة للقمم والقيعان.
-        window_df_judge = df.tail(300).copy()
-        results = self.sovereign.calculate(window_df_judge, output_format="dataclass")
-        swings = results.get("swings", [])
-        context: MarketContext = results.get("market_context")
+        # ⚡ Sovereign Optimization: إعطاء القاضي آخر 300 شمعة لكن بدون حسابات
+        # نستقبل المؤشرات الجاهزة لتجنب اختناق الـ 79 ثانية
+        window_df_judge = df.tail(300)
         
-        # ⚠️ البق القاتل تم حله: يجب أن نمرر لمُحرك القرار نفس الـ DataFrame التي تم تعديلها وحُسب فيها الـ histogram بواسطة الـ sovereign أعلاه
-        engine_result = self.engine.run(window_df_judge, context)
-        self.logger.info(f"Engine result: {engine_result}")
+        ind_results = kwargs.get("ind_results")
+        if not ind_results:
+            return await self._format_verdict(
+                {
+                    "action": "HOLD",
+                    "reason": "Missing Indicator Results from Council",
+                    "is_sideways": True,
+                },
+                symbol,
+                None
+            )
+
+        context: MarketContext = ind_results.get("market_context")
+        swings = ind_results.get("swings", [])
+        
+        # ⚠️ تمت إزالة self.engine.run لأنها مكلفة ولن تستخدم إلا للدخول
+        engine_result = {}
+        # self.logger.info(f"Engine result: {engine_result}")
+        
         if not context:
             return await self._format_verdict(
                 {
                     "action": "HOLD",
-                    "reason": "Structural Analysis Failed",
+                    "reason": "Structural Analysis Failed (No Context)",
                     "is_sideways": True,
-                }
+                },
+                symbol,
+                ind_results
             )
 
         current_price = float(df["close"].iloc[-1])
@@ -133,24 +149,38 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
 
         # --- ⚔️ THE TREND FIGHTER GATES (ENTRY LOGIC) ---
         if current_side == "NONE":
-            # 1. Gate Level 1: Range Smart Filter (Sovereign Update)
-            # تم تحديث القاعدة: يمنع الدخول في التذبذب الميت، لكن يفتح البوابة إذا كان هناك حجم تداول ضخم أو إشارة Sniper.
+            # 1. Gate Level 1: Selective Range Veto (Sovereign Update)
             is_range = any(x in m_state for x in ["RANGE", "FLAT", "CHOP", "UNDEFINED"])
             
-            # فحص أحداث السنايبر الأخيرة من الـ Warehouse
-            recent_events = warehouse.get_events(symbol, "15m")[-5:] if 'warehouse' in locals() else []
-            has_sniper_confirmation = False
+            # فحص أحداث السنايبر والكسر الهيكلي من الـ Warehouse
+            bull_breaks = warehouse.get_events(symbol, "structure_break_bull", limit=5)
+            bear_breaks = warehouse.get_events(symbol, "structure_break_bear", limit=5)
+            # يمكن إضافة أحداث أخرى مثل ORDER_BLOCK إذا لزم الأمر
+            recent_events = bull_breaks + bear_breaks
+            
+            has_high_conviction_entry = False
             for ev in recent_events:
-                evs = ev.get("detected_events", []) if isinstance(ev, dict) else getattr(ev, "detected_events", [])
-                if any(e.get("source") == "SNIPER_ENGINE" for e in evs):
-                    has_sniper_confirmation = True
-                    break
+                # في الفلاش باك، نعتمد أي كسر هيكلي من Uranus كمحفز للاختراق
+                has_high_conviction_entry = True
+                break
 
-            if is_range and not (has_vol_spike or has_sniper_confirmation):
+            # تحقق إضافي من Sniper Engine
+            if not has_high_conviction_entry:
+                all_raw_events = warehouse.get_events(symbol, "15m") # fallback checking for generic events if any
+                for ev in all_raw_events:
+                    ev_source = getattr(ev, "source", None) or (ev.get("source") if isinstance(ev, dict) else None)
+                    if ev_source == "SNIPER_ENGINE":
+                        has_high_conviction_entry = True
+                        break
+
+            if is_range and not (has_vol_spike or has_high_conviction_entry):
                 return await self._format_verdict(
-                    {"action": "HOLD", "reason": f"Trend Shield: Absolute Block on ({m_state}). No VSA/Sniper confirmation.", "is_sideways": True},
-                    symbol
+                    {"action": "HOLD", "reason": f"Trend Shield: Blocked on ({m_state}). No VSA/Structural confirmation.", "is_sideways": True},
+                    symbol,
+                    ind_results
                 )
+            elif is_range and has_high_conviction_entry:
+                self.logger.info(f"🔓 [Selective Veto V7] Range detected but Structural/Sniper found. Penetrating Shield.")
 
             # 2. Gate Level 2: Reversal Memory (High Conviction)
             if context.trend == "BULLISH" and not has_fatigue and self.judicial_bias == "BULLISH":
@@ -161,6 +191,7 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
                         "confidence": 1.0,
                     },
                     symbol,
+                    ind_results
                 )
 
             # 3. Gate Level 3: Momentum Breakout (Zone Escape)
@@ -176,6 +207,7 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
                                 "confidence": 0.95,
                             },
                             symbol,
+                            ind_results
                         )
                 elif context.trend == "BEARISH" and not has_fatigue and is_breaking_low:
                      distance_pct = (range_info["low"] - current_price) / range_info["low"]
@@ -187,6 +219,7 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
                                  "confidence": 0.95,
                              },
                              symbol,
+                             ind_results
                          )
 
             # 4. Gate Level 4: Pure Continuation (Trend Riding & Impulse)
@@ -197,12 +230,14 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
                     return await self._format_verdict(
                         {"action": "BUY", "reason": f"⚔️ Trend Fighter Continuation: Riding {m_state} wave.", "confidence": 0.90},
                         symbol,
+                        ind_results
                     )
 
                 elif context.trend == "BEARISH" and not has_fatigue and (m_state == "ZIGZAG_BEAR" or is_impulse):
                     return await self._format_verdict(
                         {"action": "SELL", "reason": f"⚔️ Trend Fighter Continuation: Riding {m_state} wave.", "confidence": 0.90},
                         symbol,
+                        ind_results
                     )
 
         # --- ⚔️ EXIT LOGIC (WITH MEMORY INJECTION) ---
@@ -229,6 +264,7 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
                             "is_exit": True,
                         },
                         symbol,
+                        ind_results
                     )
 
             if current_side == "SHORT":
@@ -252,6 +288,7 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
                             "is_exit": True,
                         },
                         symbol,
+                        ind_results
                     )
 
         return await self._format_verdict(
@@ -260,6 +297,7 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
                 "reason": f"Pure Scanning... (Bias: {self.judicial_bias})",
             },
             symbol,
+            ind_results
         )
 
     def _get_dynamic_range(self, swings: List[Any]) -> Optional[Dict]:
@@ -345,7 +383,7 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
         avg_vol = df["volume"].rolling(20).mean().iloc[-1]
         return bool(df["volume"].iloc[-1] > (avg_vol * multiplier))
 
-    async def _format_verdict(self, details: Dict, symbol: str = None) -> Dict:
+    async def _format_verdict(self, details: Dict, symbol: str = None, ind_results: Dict = None) -> Dict:
         raw = {
             "direction": details.get("action", "WAIT"),
             "confidence": details.get("confidence", 0),
@@ -353,4 +391,4 @@ class Strategy_Judge_Sovereign_V7_Trend_Fighter(BaseAgent):
             "is_exit": details.get("is_exit", False),
             "is_sideways": details.get("is_sideways", False),
         }
-        return await self.can_i_vote(raw, symbol)
+        return await self.can_i_vote(raw, symbol, ind_results)

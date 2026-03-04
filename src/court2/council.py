@@ -29,7 +29,7 @@ class CouncilSession:
         """
         judge_id = getattr(judge, "name", "Unknown")
         judge_weight = getattr(judge, "weight", 1.0)
-        self.logger.info(f"DEBUG: Consulting Judge {judge_id}...")
+        # self.logger.info(f"DEBUG: Consulting Judge {judge_id}...")
     
 
         if self.karma:
@@ -58,10 +58,11 @@ class CouncilSession:
             elif hasattr(judge, "get_verdict"):
                 # Pass market data and position to V1 judges
                 my_pos = market_data.get("position")
+                ind_results = market_data.get("ind_results")
                 if asyncio.iscoroutinefunction(judge.get_verdict):
-                    verdict_data = await judge.get_verdict("BTCUSDT", my_pos=my_pos)
+                    verdict_data = await judge.get_verdict("BTCUSDT", my_pos=my_pos, ind_results=ind_results)
                 else:
-                    verdict_data = await asyncio.to_thread(judge.get_verdict, "BTCUSDT", my_pos=my_pos)
+                    verdict_data = await asyncio.to_thread(judge.get_verdict, "BTCUSDT", my_pos=my_pos, ind_results=ind_results)
                 
                 # Normalize Decision
                 raw_dir = verdict_data.get("direction", "WAIT").upper()
@@ -92,8 +93,12 @@ class CouncilSession:
             return JudgeVote(judge_id, "WAIT", 0.0, 0.0)
 
     async def _round1(self, market, market_snapshot):
-        # Merge position into market context for V1 judges
-        market_ctx = {"market": market, "position": market_snapshot.get("position")}
+        # Merge position and pre-calculated indicators into market context for V1 judges
+        market_ctx = {
+            "market": market, 
+            "position": market_snapshot.get("position"),
+            "ind_results": market_snapshot.get("ind_results")
+        }
         tasks = [self._consult_judge_safe(j, market_ctx) for j in self.judges]
         return await asyncio.wait_for(asyncio.gather(*tasks), timeout=ROUND1_TIMEOUT_SEC)
 
@@ -108,7 +113,7 @@ class CouncilSession:
         try:
             # self.logger.info(f"DEBUG: Starting Round 1 with {len(self.judges)} judges...")
             votes = await self._round1(market, market_snapshot)
-            self.logger.info(f"DEBUG: Got {len(votes)} votes.")
+            # self.logger.info(f"DEBUG: Got {len(votes)} votes.")
             valid_votes = [v for v in votes if v.weight > 0]
             decision, conf, sc = decide(valid_votes)
         except asyncio.TimeoutError:
@@ -130,7 +135,7 @@ class CouncilSession:
         )
         return verdict, votes
 
-    async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None, trigger_reason: Any = None, governor_state: str = None):
+    async def convene(self, prices: Dict[str, float] = None, position: Dict[str, Any] = None, trigger_reason: Any = None, governor_state: str = None, ind_results: Dict = None):
         """
         Legacy Interface Compatibility Layer.
         Orchestrates the V2 logic + Execution Side Effects + Archiving.
@@ -140,6 +145,7 @@ class CouncilSession:
             position: المركز الحالي (إن وجد)
             trigger_reason: سبب انعقاد الجلسة (من Event System)
             governor_state: حالة السوق من المحافظ السيادي (إن وجدت)
+            ind_results: النتائج المحسوبة مسبقاً للمؤشرات (لتجنب إعادة الحساب في القضاة)
         """
         # حفظ trigger_reason
         self.trigger_reason = trigger_reason
@@ -175,8 +181,14 @@ class CouncilSession:
             events=self.trigger_reason.events if self.trigger_reason else []
         )
         
+        # Inject pre-calculated indicators to prevent 79s bottleneck in judges
+        market_context_data = {
+            "position": position,
+            "ind_results": ind_results
+        }
+        
         # 3. Run the Court Logic (Pure)
-        verdict, votes = await self.run(market, active_ids, {"position": position})
+        verdict, votes = await self.run(market, active_ids, market_context_data)
         self.last_votes = votes
 
         # 3. Log & Publish (Side Effects)
@@ -283,12 +295,15 @@ class CouncilSession:
                 logger.error(f"⚠️ Failed to record session: {e}", exc_info=True)
 
     def _log_verdict(self, v: CourtVerdict):
+        if v.decision == "WAIT":
+            return  # 🔇 Silence the WAIT flood
+            
         icon = "🟢" if v.decision == "BUY" else "🔴" if v.decision == "SELL" else "⚪"
         msg = f"{icon} Sovereign Decree: {v.decision} | Conf: {v.confidence * 100:.1f}% | Mode: {v.mode}"
         if v.strong_conflict:
             msg += " | ⚔️ CONFLICT DETECTED"
         logger.info(msg)
-        if hasattr(logger, "console"):
+        if hasattr(logger, "console") and v.decision != "WAIT":
             logger.console(msg)
 
     async def _execute_mandate(self, v: CourtVerdict):

@@ -162,3 +162,16 @@ IF court_score < 0
 THEN TERMINATE_AGENT
 
 CORE is READ_ONLY forever
+
+🟥 LAYER 12 — ROOT ZONE PROTECTION
+RULE-110 — Root Read-Only
+IF target_path == "D:\\SovereignCanvas\\arenaflows_v2_city\\" (Root Directory)
+AND file.name NOT IN [
+    ".gitignore",
+    "requirements.txt",
+    "requirements_conda.txt",
+    "SOVEREIGN_V2_MANIFESTO.md",
+    "replay_fast_core.cp313-win_amd64.pyd"
+]
+THEN HARD_BLOCK
+AND REQUIRE "رسالة سيادية: Root Contaminated! Clean the root directory before adding new files."

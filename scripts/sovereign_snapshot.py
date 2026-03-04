@@ -28,6 +28,35 @@ def take_snapshot():
         print("❌ Error: Git repository not found in current directory.")
         return
 
+    # 1.5 Sovereign Root Protection (RULE-110)
+    allowed_root_files = {
+        ".gitignore",
+        "requirements.txt",
+        "requirements_conda.txt",
+        "SOVEREIGN_V2_MANIFESTO.md",
+        "replay_fast_core.cp313-win_amd64.pyd"
+    }
+
+    # Get all actual files in the root directory
+    root_files = set()
+    for item in os.listdir("."):
+        if os.path.isfile(item):
+            root_files.add(item)
+
+    # Check for unauthorized files
+    violation_files = root_files - allowed_root_files
+    if violation_files:
+        print("\n" + "⚠️ "*20)
+        print("🛑 SOVEREIGN VETO: ROOT CONTAMINATED! (RULE-110)")
+        print("⚠️ "*20)
+        print(f"The following unauthorized files were found in the root directory:")
+        for v_file in violation_files:
+            print(f"  - {v_file}")
+        print("\nAction Required:")
+        print("Remove or move these files before taking a snapshot to preserve architectural integrity.")
+        print("Snapshot Aborted.\n")
+        return
+
     # 2. Get Custom Message if provided
     custom_msg = " ".join(sys.argv[1:]) if len(sys.argv) > 1 else ""
     

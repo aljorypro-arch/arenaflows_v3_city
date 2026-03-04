@@ -7,8 +7,11 @@ Event Transparency Layer - Sovereign Flashback Engine
 ⚠️ هذا الملف لا يُعدّل الملف الأصلي أبداً
 """
 
+# Setup Path
 import os
 import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
+
 import asyncio
 import time
 import logging
@@ -19,13 +22,10 @@ from src.core.bus import ArenaEvent
 import pandas as pd
 from tqdm import tqdm
 
-# Setup Path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
-
 import src.court2.config as court_config
 import src.court2.mizan as mizan
 # 🔥 Hard-Patch Council Config for Backtest
-court_config.REQUIRED_JUDGES = {"Judge_IctMidnight"}
+court_config.REQUIRED_JUDGES = {"Strategy_Chief_Justice"}
 court_config.DEGRADED_POSITION_REDUCTION = 1.0
 court_config.CONSENSUS_THRESHOLD = 0.01
 court_config.ROUND1_TIMEOUT_SEC = 20.0  # 🔥 Optimized for AI judges
@@ -518,7 +518,7 @@ async def generate_event_transparency_report(data_path: str = None, target_dir: 
     karma_path = os.path.join(project_root, "data", "karma_ledger_events_transparency.json")
     karma = KarmaLedger(storage_path=karma_path)
 
-    from src.strategies.active.Judge_IctMidnight import Judge_IctMidnight
+    # from src.strategies.active.Judge_IctMidnight import Judge_IctMidnight
     from src.strategies.active.Judge_Chief_Justice import Strategy_Chief_Justice
 
     sovereign_judge = Strategy_Chief_Justice(bus)

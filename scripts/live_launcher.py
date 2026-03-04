@@ -332,7 +332,7 @@ async def main():
         pos = await gate.executor.get_position(symbol) if cli_args.mode == "LIVE" else simulator.get_position(symbol)
         
         # ── 5. COUNCIL CONVENE
-        await council.convene(prices, position=pos)
+        await council.convene(prices, position=pos, ind_results=ind_results)
         
         # ── 5.1 JUDICIAL CONFLICT ALERT [NEW]
         if hasattr(council, 'last_votes') and council.last_votes:

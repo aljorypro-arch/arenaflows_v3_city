@@ -10,10 +10,10 @@ import pandas as pd
 from typing import Dict, Any, List, Optional
 from src.core.agent import BaseAgent
 from src.tools.debugger.debugger_core import get_debugger
-from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import (
-    SwingMACD_Sovereign_V4,
-    MarketContext,
-)
+# from src.libraries.indicators.swingmacd.swingmacd_sovereign_v4 import (
+#     SwingMACD_Sovereign_V4,
+#     MarketContext,
+# )
 from src.libraries.indicators.sovereign_engine.decision_engine import SovereignDecisionEngine
 
 
@@ -38,8 +38,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
             "volume_multiplier": 1.5,  # المستعاد من testA.py: Volume confirmation
         }
         self.debugger = get_debugger()
-        self.sovereign = SwingMACD_Sovereign_V4(debug=True)
-        self.engine = SovereignDecisionEngine()
+        # تمت إزالة تعريف sovereign و engine هنا لأن الحسابات تتم بالخارج
         self.required_timeframes = ["15m"]
 
         # 🧠 SOVEREIGN MEMORY: الذاكرة السيادية
@@ -62,26 +61,42 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
 
         if df is None or len(df) < 100:
             return await self._format_verdict(
-                {"action": "HOLD", "reason": "Warmup...", "is_sideways": True}
+                {"action": "HOLD", "reason": "Warmup...", "is_sideways": True},
+                symbol,
+                None
             )
 
-        # ⚡ Sovereign Optimization: إعطاء القاضي آخر 300 شمعة لتوفير مساحة Warmup كافية (200+) 
-        # ولحماية المعالج من دراسة التاريخ الميت مع الاحتفاظ بالدقة الكاملة للقمم والقيعان.
-        window_df_judge = df.tail(300).copy()
-        results = self.sovereign.calculate(window_df_judge, output_format="dataclass")
-        swings = results.get("swings", [])
-        context: MarketContext = results.get("market_context")
+        # ⚡ Sovereign Optimization: إعطاء القاضي آخر 300 شمعة لكن بدون حسابات
+        # نستقبل المؤشرات الجاهزة لتجنب اختناق الـ 79 ثانية
+        window_df_judge = df.tail(300)
         
-        # ⚠️ البق القاتل تم حله: يجب أن نمرر لمُحرك القرار نفس الـ DataFrame التي تم تعديلها وحُسب فيها الـ histogram بواسطة الـ sovereign أعلاه
-        engine_result = self.engine.run(window_df_judge, context)
-        self.logger.info(f"Engine result: {engine_result}")
+        ind_results = kwargs.get("ind_results")
+        if not ind_results:
+            return await self._format_verdict(
+                {
+                    "action": "HOLD",
+                    "reason": "Missing Indicator Results from Council",
+                    "is_sideways": True,
+                },
+                symbol,
+                None
+            )
+            
+        context: MarketContext = ind_results.get("market_context")
+        swings = ind_results.get("swings", [])
+        
+        # ⚠️ تمت إزالة self.engine.run لأنها مكلفة ولن تستخدم إلا للدخول (في المستقبل يتم نقلها للخارج أيضاً)
+        engine_result = {}
+        # self.logger.info(f"Engine result: {engine_result}")
         if not context:
             return await self._format_verdict(
                 {
                     "action": "HOLD",
-                    "reason": "Structural Analysis Failed",
+                    "reason": "Structural Analysis Failed (No Context)",
                     "is_sideways": True,
-                }
+                },
+                symbol,
+                ind_results
             )
 
         current_price = float(df["close"].iloc[-1])
@@ -145,7 +160,8 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                 if distance_from_low <= sniper_tolerance and distance_from_low >= 0:
                     return await self._format_verdict(
                         {"action": "BUY", "reason": f"🎯 Gate 0 - Range Sniper (Support Bounce): {current_price:.2f} bounced off Low {range_info['low']:.2f}", "confidence": 0.85},
-                        symbol
+                        symbol,
+                        ind_results
                     )
 
                 # حالة 2: السعر يلامس المقاومة (قمة الرينج) ويرتد للأسفل (Sniper Sweep Down)
@@ -153,15 +169,33 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                 if distance_from_high <= sniper_tolerance and distance_from_high >= 0:
                      return await self._format_verdict(
                         {"action": "SELL", "reason": f"🎯 Gate 0 - Range Sniper (Resistance Reject): {current_price:.2f} rejected by High {range_info['high']:.2f}", "confidence": 0.85},
-                        symbol
+                        symbol,
+                        ind_results
                     )
 
-            # 1. Gate Level 1: Range Veto (Absolute Block for Trend Trades)
+            # 1. Gate Level 1: Selective Range Veto (Smart Breakout Protection)
             if is_range:
-                return await self._format_verdict(
-                    {"action": "HOLD", "reason": f"Sovereign Veto: Range detected ({m_state}). Breakouts are blocked.", "is_sideways": True},
-                    symbol
-                )
+                # 🛡️ SOVEREIGN CHECK: هل هناك كسر هيكلي قوي يتحدى التذبذب؟
+                # نبحث في المخزن عن أحداث الكسر الهيكلي (BOS/MSS)
+                bull_breaks = warehouse.get_events(symbol, "structure_break_bull", limit=5)
+                bear_breaks = warehouse.get_events(symbol, "structure_break_bear", limit=5)
+                recent_events = bull_breaks + bear_breaks
+                
+                has_high_conviction_break = False
+                for ev in recent_events:
+                    # في الفلاش باك، مجرد وجود الحدث من Uranus يعتبر تأكيداً كافياً
+                    # (يمكن إضافة فحص للثقة إذا كانت متوفرة في الميتاداتا)
+                    has_high_conviction_break = True
+                    break
+
+                if not has_high_conviction_break:
+                    return await self._format_verdict(
+                        {"action": "HOLD", "reason": f"Sovereign Veto: Range detected ({m_state}). Breakouts blocked unless High Conviction BOS.", "is_sideways": True},
+                        symbol,
+                        ind_results
+                    )
+                else:
+                    self.logger.info(f"🔓 [Selective Veto] Range detected but Structural Break found. Passing to Level 2/3.")
 
             # 2. Gate Level 2: Reversal Memory (High Conviction)
             if context.trend == "BULLISH" and not has_fatigue and self.judicial_bias == "BULLISH":
@@ -172,6 +206,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                         "confidence": 1.0,
                     },
                     symbol,
+                    ind_results
                 )
 
             # 3. Gate Level 3: Momentum Breakout (Zone Escape)
@@ -187,6 +222,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                                 "confidence": 0.95,
                             },
                             symbol,
+                            ind_results
                         )
                 elif context.trend == "BEARISH" and not has_fatigue and self.judicial_bias != "BULLISH" and is_breaking_low:
                      distance_pct = (range_info["low"] - current_price) / range_info["low"]
@@ -198,6 +234,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                                  "confidence": 0.95,
                              },
                              symbol,
+                             ind_results
                          )
 
             # 4. Gate Level 4: Pure Continuation (Structural Anchor)
@@ -216,6 +253,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                         return await self._format_verdict(
                             {"action": "BUY", "reason": f"Pure Continuation: {m_state} confirmed with structural anchor.", "confidence": context.confidence},
                             symbol,
+                            ind_results
                         )
 
                 elif context.trend == "BEARISH" and not has_fatigue and self.judicial_bias != "BULLISH" and m_state == "ZIGZAG_BEAR":
@@ -226,6 +264,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                          return await self._format_verdict(
                              {"action": "SELL", "reason": f"Pure Bearish Continuation: {m_state} confirmed with structural anchor.", "confidence": context.confidence},
                              symbol,
+                             ind_results
                          )
                 
                 # Biased rejection
@@ -256,6 +295,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                             "is_exit": True,
                         },
                         symbol,
+                        ind_results
                     )
 
             if current_side == "SHORT":
@@ -279,6 +319,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                             "is_exit": True,
                         },
                         symbol,
+                        ind_results
                     )
 
         return await self._format_verdict(
@@ -287,6 +328,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
                 "reason": f"Pure Scanning... (Bias: {self.judicial_bias})",
             },
             symbol,
+            ind_results
         )
 
     def _get_dynamic_range(self, swings: List[Any]) -> Optional[Dict]:
@@ -372,7 +414,7 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
         avg_vol = df["volume"].rolling(20).mean().iloc[-1]
         return bool(df["volume"].iloc[-1] > (avg_vol * multiplier))
 
-    async def _format_verdict(self, details: Dict, symbol: str = None) -> Dict:
+    async def _format_verdict(self, details: Dict, symbol: str = None, ind_results: Dict = None) -> Dict:
         raw = {
             "direction": details.get("action", "WAIT"),
             "confidence": details.get("confidence", 0),
@@ -380,4 +422,4 @@ class Strategy_Judge_Sovereign_V6_gates(BaseAgent):
             "is_exit": details.get("is_exit", False),
             "is_sideways": details.get("is_sideways", False),
         }
-        return await self.can_i_vote(raw, symbol)
+        return await self.can_i_vote(raw, symbol, ind_results)

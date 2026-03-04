@@ -182,94 +182,31 @@ class BaseAgent(ABC):
     # ==========================================
     # ⚖️ SOVEREIGN CONSENSUS & TREND LOGIC
     # ==========================================
-    def get_swing_analysis(self) -> Dict[str, Any]:
+    def get_swing_analysis(self, ind_results: Dict = None) -> Dict[str, Any]:
         """
-        🌊 تحليل سيادي للاتجاه باستخدام SwingMACD_v14_Sovereign مع ذاكرة مؤقتة (Caching).
+        🌊 تحليل سيادي للاتجاه باستخدام البيانات المجهزة مسبقاً (ind_results) لتفادي عنق الزجاجة.
         """
-         # Lazy Import to avoid circular dependency issues during initialization if any
-        try:
-            # Fix import path if needed (logic from previous Strategy fixes)
-            swingmacd_dir_14 = os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'libraries/indicators/swingmacd/14'))
-            if swingmacd_dir_14 not in sys.path:
-                sys.path.append(swingmacd_dir_14)
-            from swingmacd_v14_sovereign import SwingMACD_v14_Sovereign
-        except ImportError:
-            self.logger.error("Failed to import SwingMACD_v14_Sovereign")
-            return {
-                "market_intent": "UNKNOWN",
-                "trend": "UNKNOWN",
-                "bars_since_change": 0
-            }
-
-        df = self.get_df()
-        if len(df) < 50:
-            return {
-                "market_intent": "INITIALIZING",
-                "trend": "UNKNOWN",
-                "bars_since_change": 0
-            }
-
-        current_ts = self.ohlcv_data['timestamp'][0]
-        if hasattr(self, '_swing_cache') and self._swing_cache.get('ts') == current_ts:
-            return self._swing_cache['result']
-
-        engine = SwingMACD_v14_Sovereign()
-        # v14 returns a DataFrame
-        try:
-            results_df = engine.calculate(df)
-        except Exception as e:
-            self.logger.error(f"Engine Calculation Error: {e}")
-            return {"market_intent": "ERROR", "trend": "ERROR", "bars_since_change": 0}
-
-        if results_df.empty:
-            res = {
-                "market_intent": "UNKNOWN",
-                "trend": "UNKNOWN",
-                "bars_since_change": 0
-            }
-            self._swing_cache = {'ts': current_ts, 'result': res}
-            return res
-
-        last = results_df.iloc[-1]
-        
-        # --- DERIVE v10-Like State from v14 Data ---
-        
-        # 1. Trend (MACD > Signal)
-        macd = last.get('macd', 0)
-        signal = last.get('signal', 0)
-        trend = "BULLISH" if macd > signal else "BEARISH"
-        
-        # 2. Market Intent (from Pattern)
-        pattern = last.get('ew_pattern', 'UNKNOWN')
-        market_intent = "RANGE"
-        if pattern == "IMPULSE":
-            market_intent = "TRENDING" # or IMPULSE
-        elif pattern == "CORRECTIVE":
-            market_intent = "CORRECTION"
+        # [Zero-Math Override]: إذا كانت المؤشرات جاهزة، نأخذ القرار منها فوراً
+        if ind_results and "market_context" in ind_results:
+            ctx = ind_results["market_context"]
             
-        # 3. Bars Since Change (Iterate backwards)
-        # We count how many bars the trend has been consistent
-        bars_since_change = 0
-        # Iterate backwards from second to last item
-        # limit lookback to 100 to stay fast
-        for i in range(len(results_df) - 2, max(-1, len(results_df) - 100), -1):
-            row = results_df.iloc[i]
-            prev_trend = "BULLISH" if row['macd'] > row['signal'] else "BEARISH"
-            if prev_trend == trend:
-                bars_since_change += 1
-            else:
-                break
-
-        res = {
-            "market_intent": market_intent,
-            "trend": trend,
-            "bars_since_change": bars_since_change
+            trend = ctx.trend if hasattr(ctx, 'trend') else "UNKNOWN"
+            intent = "TRENDING" if "IMPULSE" in getattr(ctx, 'state', '') else "RANGE"
+            
+            return {
+                "market_intent": intent,
+                "trend": trend,
+                "bars_since_change": getattr(ctx, 'bars_since_change', 0)
+            }
+            
+        # Fallback (Slow path) - Should rarely be explicitly called now from Judges
+        return {
+            "market_intent": "UNKNOWN",
+            "trend": "UNKNOWN",
+            "bars_since_change": 0
         }
 
-        self._swing_cache = {'ts': current_ts, 'result': res}
-        return res
-
-    async def can_i_vote(self, decision: Dict[str, Any], symbol: str) -> Dict[str, Any]:
+    async def can_i_vote(self, decision: Dict[str, Any], symbol: str, ind_results: Dict = None) -> Dict[str, Any]:
         """
         🛡️ الفلتر السيادي الإلزامي: يمنع الانتحار البرمجي وعكس الاتجاه.
         تم تحريره لاستعادة "الجوهر الهجومي" (22% PnL Core).
@@ -277,7 +214,7 @@ class BaseAgent(ABC):
         if decision.get('direction') == "WAIT":
             return decision
 
-        analysis = self.get_swing_analysis()
+        analysis = self.get_swing_analysis(ind_results)
         market_intent = analysis["market_intent"]
         trend = analysis["trend"]
         
