@@ -35,6 +35,9 @@ class EventType(Enum):
     
     # Manual Trigger
     MANUAL_TRIGGER = "manual_trigger"
+    
+    # Truth Mining Events
+    TRUTH_GATE = "truth_gate"
 
 @dataclass
 class CourtEvent:

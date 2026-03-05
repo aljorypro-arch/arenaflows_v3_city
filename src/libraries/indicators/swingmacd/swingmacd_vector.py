@@ -126,8 +126,16 @@ class SwingMACD_Vector:
                 df_res.loc[low_swings, 'price_at_swing'] = df_res.loc[low_swings, 'low']
                 df_res.loc[low_swings, 'hist_at_swing'] = df_res.loc[low_swings, 'histogram']
 
-        # Convert to records
-        results = df_res.reset_index().to_dict('records')
+        # Convert to records safely
+        if 'timestamp' in df_res.columns:
+            df_export = df_res.reset_index(drop=True)
+        else:
+            df_export = df_res.reset_index()
+            if 'index' in df_export.columns:
+                df_export = df_export.rename(columns={'index': 'timestamp'})
+            elif 'Date' in df_export.columns:
+                df_export = df_export.rename(columns={'Date': 'timestamp'})
+        results = df_export.to_dict('records')
         
         # Attach Market Context to the LAST item
         if results:

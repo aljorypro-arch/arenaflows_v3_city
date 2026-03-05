@@ -510,7 +510,14 @@ class SwingMACD_Sovereign_V4:
                 df.at[s.timestamp, 'swing_structure'] = s.structure
             except: pass
         
-        df_export = df.reset_index().rename(columns={'index': 'timestamp', 'Date': 'timestamp'})
+        if 'timestamp' in df.columns:
+            df_export = df.reset_index(drop=True)
+        else:
+            df_export = df.reset_index()
+            if 'index' in df_export.columns:
+                df_export = df_export.rename(columns={'index': 'timestamp'})
+            elif 'Date' in df_export.columns:
+                df_export = df_export.rename(columns={'Date': 'timestamp'})
         results = df_export.to_dict('records')
         
         final_output = {

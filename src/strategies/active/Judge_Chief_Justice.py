@@ -6,6 +6,7 @@ from src.tools.debugger.debugger_core import get_debugger
 # -- الموظفون والمحققون المعتمدون --
 from src.strategies.active.Judge_Sovereign_V4_Supreme_V6_gates import Strategy_Judge_Sovereign_V6_gates
 from src.strategies.active.Judge_Sovereign_V7_Trend_Fighter import Strategy_Judge_Sovereign_V7_Trend_Fighter
+from src.strategies.active.Judge_Sovereign_Truth_Mining import Strategy_Judge_Truth_Mining
 
 class Strategy_Chief_Justice(BaseAgent):
     """
@@ -21,13 +22,15 @@ class Strategy_Chief_Justice(BaseAgent):
         # 1. تعيين المحققين في قاعة المحكمة
         self.investigator_v6_range = Strategy_Judge_Sovereign_V6_gates(bus=bus)
         self.investigator_v7_trend = Strategy_Judge_Sovereign_V7_Trend_Fighter(bus=bus)
+        self.investigator_truth = Strategy_Judge_Truth_Mining(bus=bus)
         self.debugger = get_debugger()
 
     async def setup(self):
         # 2. تجهیز أدواتهم وملفاتهم (Indicators)
         await self.investigator_v6_range.setup()
         await self.investigator_v7_trend.setup()
-        self.logger.info("🏛️ Chief Justice Court is now IN SESSION. Investigators: V6 & V7.")
+        await self.investigator_truth.setup()
+        self.logger.info("🏛️ Chief Justice Court is now IN SESSION. Investigators: V6, V7 & TRUTH.")
 
     async def get_verdict(self, symbol: str = None, my_pos: Dict = None, **kwargs) -> Dict:
         """
@@ -36,15 +39,18 @@ class Strategy_Chief_Justice(BaseAgent):
         # 1. سماع مرافعة المحققين
         verdict_v6 = await self.investigator_v6_range.get_verdict(symbol=symbol, my_pos=my_pos, **kwargs)
         verdict_v7 = await self.investigator_v7_trend.get_verdict(symbol=symbol, my_pos=my_pos, **kwargs)
+        verdict_truth = await self.investigator_truth.get_verdict(symbol=symbol, my_pos=my_pos, **kwargs)
         
         # 2. استخراج مطالبهم (BUY, SELL, WAIT)
         action_v6 = verdict_v6.get("direction", "WAIT")
         action_v7 = verdict_v7.get("direction", "WAIT")
+        action_truth = verdict_truth.get("direction", "WAIT")
         
         valid_actions = ["BUY", "SELL", "EXIT"]
         
         v6_active = action_v6 in valid_actions
         v7_active = action_v7 in valid_actions
+        truth_active = action_truth in valid_actions
 
         # الحكم الافتراضي: رُفعت الجلسة (عدم اختصاص المحققين)
         final_verdict = {
@@ -54,6 +60,12 @@ class Strategy_Chief_Justice(BaseAgent):
             "is_sideways": True, 
             "is_exit": False
         }
+
+        # الأولوية 0: الحقيقة الاستنتاجية (Truth Mining - The Ultimate Oracle)
+        if truth_active:
+            final_verdict = verdict_truth
+            final_verdict["comment"] = f"🌌 [TRUTH MINER] {final_verdict.get('comment', '')}"
+            return await self._format_verdict(final_verdict, symbol)
 
         # الأولوية 1: صراخ الطوارئ (الخروج الإجباري - EXIT)
         if action_v6 == "EXIT" or action_v7 == "EXIT":

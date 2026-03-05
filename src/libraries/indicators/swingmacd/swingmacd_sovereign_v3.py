@@ -449,9 +449,15 @@ class SwingMACD_Sovereign_V3:
                 # Fallback if timestamp not found (rare)
                 pass
         
-        # Reset Index to preserve Timestamp in to_dict('records')
-        df_export = df.reset_index().rename(columns={'index': 'timestamp', 'Date': 'timestamp'})
-        # Ensure 'timestamp' column exists (sometimes reset_index names it 'index' or the name of index)
+        # Export to records safely without duplicating 'timestamp'
+        if 'timestamp' in df.columns:
+            df_export = df.reset_index(drop=True)
+        else:
+            df_export = df.reset_index()
+            if 'index' in df_export.columns:
+                df_export = df_export.rename(columns={'index': 'timestamp'})
+            elif 'Date' in df_export.columns:
+                df_export = df_export.rename(columns={'Date': 'timestamp'})
         
         results = df_export.to_dict('records')
         

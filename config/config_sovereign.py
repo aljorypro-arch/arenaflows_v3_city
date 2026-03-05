@@ -24,3 +24,21 @@ TARGET_SYMBOL = "BTCUSDT"
 # إعدادات المخاطر (Risk Settings)
 LEVERAGE = 10         # الرافعة المالية (1x تعني تداول بدون رافعة)
 RISK_PER_TRADE = 0.01  # نسبة المخاطرة في كل صفقة (1% من الحساب)
+
+# ==============================================================================
+# 🔍 🛡️ SOVEREIGN DEPENDENCY TRACKER (المستوردون المعتمدون)
+# مسارات الملفات التي تستدعي هذه الإعدادات حالياً:
+# 1. D:\SovereignCanvas\arenaflows_v2_city\src\simulator\exchange.py
+# 2. D:\SovereignCanvas\arenaflows_v2_city\src\simulator\exchange_ORG.py
+# 3. D:\SovereignCanvas\arenaflows_v2_city\src\simulator\exchange.py.bac
+# 4. D:\SovereignCanvas\arenaflows_v2_city\scripts\live_launcher.py
+# 5. D:\SovereignCanvas\arenaflows_v2_city\scripts\verify_keys.py
+# 6. D:\SovereignCanvas\arenaflows_v2_city\scripts\reign_sovereign_v3.py
+# 7. D:\SovereignCanvas\arenaflows_v2_city\scripts\reign_sovereign_v3_event.py
+# 8. D:\SovereignCanvas\arenaflows_v2_city\scripts\reign_sovereign_v3_event_V2.py
+# 9. D:\SovereignCanvas\arenaflows_v2_city\scripts\reign_sovereign_v4_transparency_event.py
+# 10. D:\SovereignCanvas\arenaflows_v2_city\tests\test_binance_executor_v3.py
+# 11. D:\SovereignCanvas\arenaflows_v2_city\scripts\maintenance\auto_restructure.py
+# 
+# * توجد إشارات في أدوات الخرائط والتقارير في `docs/relicts/TREEMAP` و `file_unused`.
+# ==============================================================================

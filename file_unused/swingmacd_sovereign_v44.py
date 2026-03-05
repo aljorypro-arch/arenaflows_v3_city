@@ -346,9 +346,18 @@ class SwingMACD_Sovereign_V4:
             alerts=alerts,
         )
 
+        if 'timestamp' in df.columns:
+            df_export = df.reset_index(drop=True)
+        else:
+            df_export = df.reset_index()
+            if 'index' in df_export.columns:
+                df_export = df_export.rename(columns={'index': 'timestamp'})
+            elif 'Date' in df_export.columns:
+                df_export = df_export.rename(columns={'Date': 'timestamp'})
+        
         return {
             "market_context": context,
             "swings": structured,
-            "candles": df.reset_index().to_dict("records"),
+            "candles": df_export.to_dict("records"),
         }
 
