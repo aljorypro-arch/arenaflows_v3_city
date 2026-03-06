@@ -6,8 +6,8 @@ import time
 
 def fetch_and_merge():
     # 1. Load existing data
-    base_file = r"D:\SovereignCanvas\arenaflows_v2_city\data\data_6h_T15m.csv"
-    output_file = r"D:\SovereignCanvas\arenaflows_v2_city\data\data_6h_T15m_NOW.csv"
+    base_file = r"d:renaflows_v3_city\data\data_6h_T15m.csv"
+    output_file = r"d:renaflows_v3_city\data\data_6h_T15m_NOW.csv"
     
     print(f"📂 Reading base file: {base_file}")
     df_old = pd.read_csv(base_file) # سيستخدم الترويسة تلقائياً

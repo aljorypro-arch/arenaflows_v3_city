@@ -2,7 +2,7 @@ import os
 import shutil
 
 # 1. Final Root Cleanup
-root = "d:/SovereignCanvas/arenaflows_v2_city"
+root = "d:/arenaflows_v3_city"
 relicts = os.path.join(root, "relicts")
 os.makedirs(relicts, exist_ok=True)
 
@@ -14,7 +14,7 @@ for f in os.listdir(root):
         print(f"✅ Moved {f} to relicts.")
 
 # 2. Create Agents Archive Index
-agents_arch = "d:/SovereignCanvas/arenaflows_v2_city/src/agents/archive"
+agents_arch = "d:/arenaflows_v3_city/src/agents/archive"
 index_content = """# 📚 Agents Archive Index
 
 This directory contains agents and strategies that are either deprecated, compiled artifacts, or historical versions not currently active in the core V3 system.

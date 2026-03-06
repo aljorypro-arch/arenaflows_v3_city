@@ -17,7 +17,7 @@ async def run_1month_mission():
     
     # 1. إعداد المسارات
     parquet_path = r"D:\SovereignCanvas\arenaflows\data\parquet_db\BTCUSDT_1m_FULL.parquet"
-    log_path = r"D:\SovereignCanvas\arenaflows_v2_city\court_legacy_mission.json"
+    log_path = r"d:renaflows_v3_city\court_legacy_mission.json"
     
     # 2. إيقاظ المنظومة السيادية
     exchange = SovereignExchange("SovereignEx", bus, initial_balance=3000.0)

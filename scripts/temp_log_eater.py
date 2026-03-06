@@ -2,7 +2,7 @@
 import re
 import sys
 
-log_file = r"D:/SovereignCanvas/arenaflows_v2_city/logs/reign_v3_event.log"
+log_file = r"d:/arenaflows_v3_city/logs/reign_v3_event.log"
 prices = []
 
 print(f"Opening log: {log_file}")

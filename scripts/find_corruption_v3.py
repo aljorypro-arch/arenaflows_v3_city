@@ -3,7 +3,7 @@ import sqlite3
 import os
 
 files = ["sovereign_court.db", "council_court.db", "court_temp.db"]
-base_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_live"
+base_path = r"d:renaflows_v3_city\data\court_live"
 
 for f in files:
     path = os.path.join(base_path, f)

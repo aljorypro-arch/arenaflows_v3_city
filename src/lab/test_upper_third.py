@@ -4,7 +4,7 @@ import sys
 import os
 
 # Add the project root to sys.path
-sys.path.append(r'd:\SovereignCanvas\arenaflows_v2_city\src\libraries\indicators\swingmacd')
+sys.path.append(r'd:renaflows_v3_city\src\libraries\indicators\swingmacd')
 
 from swingmacd_sovereign import SwingMACD_Sovereign
 

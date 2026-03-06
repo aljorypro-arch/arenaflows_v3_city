@@ -30,7 +30,7 @@ import logging
 # Configuration
 # ============================================================================
 
-PROJECT_ROOT = Path(r"D:\SovereignCanvas\arenaflows_v2_city")
+PROJECT_ROOT = Path(r"d:renaflows_v3_city")
 BACKUP_TAG = "v2.0-pre-restructure"
 BRANCH_NAME = "feature/restructure-2026-02"
 

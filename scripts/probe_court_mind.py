@@ -4,7 +4,7 @@ import pd
 import os
 
 files = ["sovereign_court.db", "council_court.db"]
-base_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_live"
+base_path = r"d:renaflows_v3_city\data\court_live"
 
 def analyze_exit_triggers():
     print("⚖️ [BRAIN PROBE] Searching for exit triggers and reversal logic...")

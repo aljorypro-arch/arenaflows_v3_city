@@ -6,7 +6,7 @@
 import sqlite3
 import os
 
-DB_PATH = r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db"
+DB_PATH = r"d:renaflows_v3_city\data\court_live\sovereign_court.db"
 
 def update_database():
     """تحديث قاعدة البيانات بإضافة الأعمدة الجديدة."""

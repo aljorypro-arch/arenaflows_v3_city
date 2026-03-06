@@ -9,7 +9,7 @@ import json
 import os
 from datetime import datetime
 
-LOG_PATH = r"D:\SovereignCanvas\arenaflows_v2_city\logs\cognition_trace.log"
+LOG_PATH = r"d:renaflows_v3_city\logs\cognition_trace.log"
 
 def probe():
     if not os.path.exists(LOG_PATH):

@@ -64,8 +64,8 @@ class ConanAgent(BaseAgent):
         from datetime import datetime, timedelta
         
         dbs = [
-            r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db",
-            r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\council_court.db"
+            r"d:renaflows_v3_city\data\court_live\sovereign_court.db",
+            r"d:renaflows_v3_city\data\court_live\council_court.db"
         ]
         
         while True:
@@ -102,7 +102,7 @@ class ConanAgent(BaseAgent):
         
         from datetime import datetime, timedelta
         
-        parquet_file = r"D:\SovereignCanvas\arenaflows_v2_city\data\parquet_db\BTCUSDT_1m.parquet"
+        parquet_file = r"d:renaflows_v3_city\data\parquet_db\BTCUSDT_1m.parquet"
         if not os.path.exists(parquet_file):
             self.logger.warning("📝 ملف البيانات التاريخية غير موجود، سيتم البدء بتحميله لأول مرة...")
             await self._run_downloader(days=30)
@@ -160,7 +160,7 @@ class ConanAgent(BaseAgent):
     async def _run_downloader(self, days=7):
         """تشغيل سكربت التحميل كعملية فرعية (متوافق مع Windows)."""
         import sys
-        script_path = r"D:\SovereignCanvas\arenaflows_v2_city\scripts\download_historical_data.py"
+        script_path = r"d:renaflows_v3_city\scripts\download_historical_data.py"
         
         # استخدام sys.executable بدلاً من "python" للتأكد من استخدام نفس البيئة
         # واستخدام create_subprocess_exec بدلاً من shell لدعم Windows

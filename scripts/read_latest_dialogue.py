@@ -2,7 +2,7 @@
 import sqlite3
 import os
 
-db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db"
+db_path = r"d:renaflows_v3_city\data\court_live\sovereign_court.db"
 
 def read_latest():
     if not os.path.exists(db_path):

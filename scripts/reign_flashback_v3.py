@@ -106,7 +106,7 @@ log_format = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 logger = logging.getLogger("FlashbackV3")
 
 async def main():
-    # ضيف هنا حذف المسار D:\SovereignCanvas\arenaflows_v2_city\logs\flashback_v3.log
+    # ضيف هنا حذف المسار d:renaflows_v3_city\logs\flashback_v3.log
     if os.path.exists("logs/flashback_v3.log"):
         # إغلاق أي معالجات قديمة إن وجدت (للاحتياط)
         logging.shutdown()

@@ -1,6 +1,6 @@
 import os
 
-filepath = r'D:\SovereignCanvas\arenaflows_v2_city\data\challenges\1\BTCUSDT_15m_DOWNTREND_canvas_20260301_220355.html'
+filepath = r'd:renaflows_v3_city\data\challenges\1\BTCUSDT_15m_DOWNTREND_canvas_20260301_220355.html'
 
 try:
     with open(filepath, 'r', encoding='utf-8') as f:

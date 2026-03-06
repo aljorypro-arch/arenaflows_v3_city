@@ -4,7 +4,7 @@ import os
 import asyncio
 
 # إضافة مسار المشروع الجذري
-sys.path.append("d:/SovereignCanvas/arenaflows_v2_city")
+sys.path.append("d:/arenaflows_v3_city")
 
 from src.court.judicial_vault import JudicialVault
 from src.core.ai_bridge import AIBridge

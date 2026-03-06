@@ -155,7 +155,7 @@ async def start_battle_v3():
     dump_file = os.path.join(os.path.dirname(__file__), "battle_data_dump.json")
     
     # Check if we can reuse previous dump to save time? User said fresh V3, let's fetch fresh.
-    # Actually, API limits might be annoying. If `d:\SovereignCanvas\arenaflows_v2_city\src\lab\forge\battleV2\battle_data_dump.json` exists, maybe copy it?
+    # Actually, API limits might be annoying. If `d:renaflows_v3_city\src\lab\forge\battleV2\battle_data_dump.json` exists, maybe copy it?
     # But user wants "NO DEPENDENCIES". Fetching fresh is cleaner.
     
     raw_klines = await fetch_recent_data("BTCUSDT", "5m", days)

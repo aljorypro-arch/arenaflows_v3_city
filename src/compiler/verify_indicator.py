@@ -25,7 +25,7 @@ async def verify_indicator():
         transpiler = ArenascriptTranspilerV8()
         # Ensure resolver knows the base path to find 'src/indicators'
         # The default resolver uses os.getcwd() which is src/compiler.
-        # We need to point it to D:\SovereignCanvas\arenaflows_v2_city
+        # We need to point it to d:renaflows_v3_city
         transpiler.import_resolver = ImportResolver(base_path=base_path) 
         # But wait, our 'strategies' folder is in src/strategies? 
         # The resolver looks in base_path/strategies.

@@ -135,7 +135,7 @@ arenaflows_v2_city/
 
 ### التشغيل الأساسي:
 ```bash
-cd D:\SovereignCanvas\arenaflows_v2_city
+cd d:renaflows_v3_city
 python scripts/reign_sovereign_v3.py
 ```
 

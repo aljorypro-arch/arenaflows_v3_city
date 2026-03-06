@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from binance.client import Client
 
 def prepare_data():
-    project_root = "D:/SovereignCanvas/arenaflows_v2_city"
+    project_root = "d:/arenaflows_v3_city"
     output_path = os.path.join(project_root, "data/data_6h_T15m.csv")
     
     print("⏳ Connecting to Binance to fetch warmup data...")

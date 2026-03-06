@@ -8,8 +8,8 @@ from src.compiler.transpiler import ArenascriptTranspiler
 
 def transpile_all():
     transpiler = ArenascriptTranspiler()
-    src_dir = r"d:\SovereignCanvas\arenaflows_v2_city\src\strategies\codeArena"
-    out_dir = r"d:\SovereignCanvas\arenaflows_v2_city\src\strategies"
+    src_dir = r"d:renaflows_v3_city\src\strategies\codeArena"
+    out_dir = r"d:renaflows_v3_city\src\strategies"
     
     if not os.path.exists(out_dir):
         os.makedirs(out_dir)

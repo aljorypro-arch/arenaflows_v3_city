@@ -1,7 +1,7 @@
 import sqlite3
 import os
 
-db_path = r'D:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db'
+db_path = r'd:renaflows_v3_city\data\court_live\sovereign_court.db'
 conn = sqlite3.connect(db_path)
 cursor = conn.cursor()
 

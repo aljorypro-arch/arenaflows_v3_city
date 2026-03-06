@@ -2,7 +2,7 @@ import sqlite3
 import re
 from collections import Counter
 
-db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court\judicial_memory.db"
+db_path = r"d:renaflows_v3_city\data\court\judicial_memory.db"
 
 def analyze_hunters():
     conn = sqlite3.connect(db_path)

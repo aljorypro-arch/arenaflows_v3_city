@@ -111,7 +111,7 @@ async def test_event_system_real_data():
     """)
     
     # 1. تحميل بيانات حقيقية
-    flashback_db = r"D:\SovereignCanvas\arenaflows_v2_city\data\court_flashback\flashback_v5.db"
+    flashback_db = r"d:renaflows_v3_city\data\court_flashback\flashback_v5.db"
     
     df = load_flashback_candles(flashback_db, limit=500)
     

@@ -2,7 +2,7 @@
 import sqlite3
 import os
 
-db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_live\council_court.db"
+db_path = r"d:renaflows_v3_city\data\court_live\council_court.db"
 
 def inspect_db():
     if not os.path.exists(db_path):

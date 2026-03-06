@@ -4,8 +4,8 @@ import pandas as pd
 import os
 from datetime import datetime
 
-db_path = r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db"
-parquet_path = r"D:\SovereignCanvas\arenaflows_v2_city\data\parquet_db\BTCUSDT_15m.parquet"
+db_path = r"d:renaflows_v3_city\data\court_live\sovereign_court.db"
+parquet_path = r"d:renaflows_v3_city\data\parquet_db\BTCUSDT_15m.parquet"
 
 def check_sync():
     print(f"\n{'='*60}")

@@ -15,7 +15,7 @@ class SovereignAuditorV2:
     Analyzes the Judicial Database and generates tactical reports.
     """
 
-    def __init__(self, db_path=r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db"):
+    def __init__(self, db_path=r"d:renaflows_v3_city\data\court_live\sovereign_court.db"):
         self.db_path = db_path
 
     def run_audit(self):
@@ -98,7 +98,7 @@ class SovereignAuditorV2:
             report += "   Analysis: Selective trading detected. Quality is being prioritized over quantity.\n"
 
         # Save report
-        report_path = r"D:\SovereignCanvas\arenaflows_v2_city\docs\REPORTS\SOVEREIGN_AUDIT_V2.md"
+        report_path = r"d:renaflows_v3_city\docs\REPORTS\SOVEREIGN_AUDIT_V2.md"
         os.makedirs(os.path.dirname(report_path), exist_ok=True)
         with open(report_path, "w", encoding="utf-8") as f:
             f.write(report)

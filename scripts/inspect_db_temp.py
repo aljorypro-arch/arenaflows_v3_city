@@ -2,7 +2,7 @@ import sqlite3
 import pandas as pd
 import os
 
-db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_flashback\audit_bull_run_canvas.db"
+db_path = r"d:renaflows_v3_city\data\court_flashback\audit_bull_run_canvas.db"
 
 if not os.path.exists(db_path):
     print(f"Error: Database not found at {db_path}")

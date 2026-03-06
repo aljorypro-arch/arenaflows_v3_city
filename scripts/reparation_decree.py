@@ -7,7 +7,7 @@ from datetime import datetime
 import httpx
 import sys
 
-db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db"
+db_path = r"d:renaflows_v3_city\data\court_live\sovereign_court.db"
 
 async def fetch_price_from_binance(symbol: str, timestamp_str: str):
     """جلب السعر التاريخي من بينانس لشمعة واحدة."""

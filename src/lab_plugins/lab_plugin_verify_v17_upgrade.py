@@ -28,7 +28,7 @@ def run_forensic(context: dict) -> dict:
 async def verify_upgrade():
     print("🏛️ Starting Sovereign V17 Verification Trial...")
     
-    db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_live\council_court.db"
+    db_path = r"d:renaflows_v3_city\data\court_live\council_court.db"
     recorder = JudicialRecorderDB(db_path=db_path)
     
     judges = [
@@ -48,7 +48,7 @@ async def verify_upgrade():
         print(f"❌ Session failed: {e}")
 
 def check_nulls():
-    db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_live\council_court.db"
+    db_path = r"d:renaflows_v3_city\data\court_live\council_court.db"
     
     print("\n🔍 Checking for NULLs in latest record...")
     conn = sqlite3.connect(db_path)

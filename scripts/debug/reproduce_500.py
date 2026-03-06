@@ -5,7 +5,7 @@ import pandas as pd
 import numpy as np
 
 # Setup paths
-ROOT_DIR = r'd:\SovereignCanvas\arenaflows_v2_city'
+ROOT_DIR = r'd:renaflows_v3_city'
 lib_path = os.path.join(ROOT_DIR, 'src/libraries/indicators/swingmacd')
 if lib_path not in sys.path:
     sys.path.append(lib_path)

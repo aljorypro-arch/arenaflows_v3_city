@@ -1,6 +1,6 @@
 import sqlite3
 
-db_path = r"D:\SovereignCanvas\arenaflows_v2_city\data\court_flashback\flashback_v5.db"
+db_path = r"d:renaflows_v3_city\data\court_flashback\flashback_v5.db"
 
 conn = sqlite3.connect(db_path)
 cursor = conn.cursor()

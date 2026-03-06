@@ -1,7 +1,7 @@
 import os
 import re
 
-strategies_path = r"d:\SovereignCanvas\arenaflows_v2_city\src\strategies"
+strategies_path = r"d:renaflows_v3_city\src\strategies"
 class_names = {}
 
 for filename in os.listdir(strategies_path):

@@ -4,7 +4,7 @@ import sys
 import os
 
 # FORCE PROJECT ROOT TO BE IN PATH
-PROJECT_ROOT = "D:/SovereignCanvas/arenaflows_v2_city"
+PROJECT_ROOT = "d:/arenaflows_v3_city"
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 print(f"✅ Added Project Root: {PROJECT_ROOT}")

@@ -5,7 +5,7 @@ from typing import Dict
 def run_forensic(context: dict) -> dict:
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))
     
-    db_path = context.get('db_path', r"d:\SovereignCanvas\arenaflows_v2_city\data\court_live\council_court.db")
+    db_path = context.get('db_path', r"d:renaflows_v3_city\data\court_live\council_court.db")
     
     def verify_database_existence(db_path):
         if not os.path.exists(db_path):

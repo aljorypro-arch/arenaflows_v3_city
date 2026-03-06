@@ -261,11 +261,11 @@ def main():
     databases_to_migrate = []
     
     # 1. قاعدة البيانات الحية
-    live_db = r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db"
+    live_db = r"d:renaflows_v3_city\data\court_live\sovereign_court.db"
     databases_to_migrate.append(("Live Database", live_db))
     
     # 2. قواعد بيانات Flashback
-    flashback_dir = r"D:\SovereignCanvas\arenaflows_v2_city\data\court_flashback"
+    flashback_dir = r"d:renaflows_v3_city\data\court_flashback"
     if os.path.exists(flashback_dir):
         for file in os.listdir(flashback_dir):
             if file.endswith(".db"):

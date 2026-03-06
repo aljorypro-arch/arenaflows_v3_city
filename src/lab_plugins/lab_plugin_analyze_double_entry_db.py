@@ -10,7 +10,7 @@ def run_forensic(context: dict) -> dict:
     if project_root not in sys.path:
         sys.path.append(project_root)
     
-    db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_flashback\audit_bull_run_canvas.db"
+    db_path = r"d:renaflows_v3_city\data\court_flashback\audit_bull_run_canvas.db"
     
     conn = sqlite3.connect(db_path)
     

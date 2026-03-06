@@ -1,4 +1,4 @@
-powershell -Command "Get-Content D:\SovereignCanvas\arenaflows_v2_city\text.txt -Encoding Unicode | Out-File -FilePath D:\SovereignCanvas\arenaflows_v2_city\text_utf8.txt -Encoding utf8"
+powershell -Command "Get-Content d:renaflows_v3_city\text.txt -Encoding Unicode | Out-File -FilePath d:renaflows_v3_city\text_utf8.txt -Encoding utf8"
 
 
 

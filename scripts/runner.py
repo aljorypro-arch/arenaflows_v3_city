@@ -25,7 +25,7 @@ class SovereignRunner:
         python_code = self.transpiler.transpile(strategy_name, script_code)
         
         # 2. حفظ الملف المترجم كوكيل مؤقت
-        agent_file = f"D:/SovereignCanvas/arenaflows_v2_city/src/agents/strategy_{strategy_name.lower()}.py"
+        agent_file = f"d:/arenaflows_v3_city/src/agents/strategy_{strategy_name.lower()}.py"
         with open(agent_file, "w", encoding="utf-8") as f:
             f.write(python_code)
         
@@ -42,7 +42,7 @@ async def main():
     runner = SovereignRunner(bus)
     
     # 1. ترجمة الاستراتيجية في الموقع
-    await runner.deploy_strategy("D:/SovereignCanvas/arenaflows_v2_city/src/strategies/SovereignLight.arena")
+    await runner.deploy_strategy("d:/arenaflows_v3_city/src/strategies/SovereignLight.arena")
     
     # 2. تشغيل المكونات الأساسية (الجيش)
     hunter = MarketHunter("Hunter", bus)

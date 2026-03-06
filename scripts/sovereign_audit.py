@@ -4,13 +4,13 @@ from datetime import datetime
 
 def conduct_sovereign_audit():
     # 1. الممرات (Paths)
-    indicators_path = r"d:\SovereignCanvas\arenaflows_v2_city\src\web\pro-repo\public\live_launcher\indicators.jsonl"
-    true_data_path = r"d:\SovereignCanvas\arenaflows_v2_city\src\web\pro-repo\public\live_launcher\true_data.jsonl"
+    indicators_path = r"d:renaflows_v3_city\src\web\pro-repo\public\live_launcher\indicators.jsonl"
+    true_data_path = r"d:renaflows_v3_city\src\web\pro-repo\public\live_launcher\true_data.jsonl"
     
     # 2. جلب البيانات الحقيقية (بناءً على المعطيات الموجودة في النظام كوني لا أملك صلة خارجية بالإنترنت حالياً)
     # سأقوم باستخراجها من ملفات البيانات الضخمة المتاحة في المشروع للتدقيق
     # ملاحظة: سأستخدم ملف BTCUSDT_15m التاريخي كمصدر للحقيقة (True Source)
-    true_source_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\historical\BTCUSDT_15m.jsonl" 
+    true_source_path = r"d:renaflows_v3_city\data\historical\BTCUSDT_15m.jsonl" 
     # في حال فشل الوصول للمسار أعلاه، سأبحث عن أقرب ملف بيانات 15 دقيقة
     
     start_time = datetime.fromisoformat("2026-03-04T15:45:00")
@@ -20,8 +20,8 @@ def conduct_sovereign_audit():
 
     # محاولة إيجاد المصدر الحقيقي للبيانات في المجلدات المتاحة
     potential_sources = [
-        r"d:\SovereignCanvas\arenaflows_v2_city\src\web\pro-repo\public\live_launcher\BTCUSDT_15m_indicators.jsonl", # الملف الأصلي قبل التحويل
-        r"d:\SovereignCanvas\arenaflows_v2_city\data\BTCUSDT_15m.jsonl"
+        r"d:renaflows_v3_city\src\web\pro-repo\public\live_launcher\BTCUSDT_15m_indicators.jsonl", # الملف الأصلي قبل التحويل
+        r"d:renaflows_v3_city\data\BTCUSDT_15m.jsonl"
     ]
     
     source_to_use = None

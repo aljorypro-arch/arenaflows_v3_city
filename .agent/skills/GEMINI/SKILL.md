@@ -165,7 +165,7 @@ CORE is READ_ONLY forever
 
 🟥 LAYER 12 — ROOT ZONE PROTECTION
 RULE-110 — Root Read-Only
-IF target_path == "D:\\SovereignCanvas\\arenaflows_v2_city\\" (Root Directory)
+IF target_path == "d:\\arenaflows_v3_city\\" (Root Directory)
 AND file.name NOT IN [
     ".gitignore",
     "requirements.txt",

@@ -3,7 +3,7 @@ import json
 import pandas as pd
 from datetime import datetime
 
-log_path = r'D:\SovereignCanvas\arenaflows_v2_city\logs\flashback_trades_5m.log'
+log_path = r'd:renaflows_v3_city\logs\flashback_trades_5m.log'
 trades = []
 with open(log_path, 'r', encoding='utf-8') as f:
     current_trade = None

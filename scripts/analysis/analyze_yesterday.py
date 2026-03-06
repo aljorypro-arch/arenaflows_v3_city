@@ -3,7 +3,7 @@ import pandas as pd
 from datetime import datetime, timedelta
 
 # Connect to database
-conn = sqlite3.connect('D:/SovereignCanvas/arenaflows_v2_city/data/court_live/sovereign_court.db')
+conn = sqlite3.connect('d:/arenaflows_v3_city/data/court_live/sovereign_court.db')
 
 # Get yesterday's date
 yesterday = (datetime.now() - timedelta(days=1)).strftime('%Y-%m-%d')

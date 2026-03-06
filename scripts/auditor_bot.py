@@ -4,7 +4,7 @@ import csv
 import time
 from datetime import datetime
 
-scripts_dir = r"D:\SovereignCanvas\arenaflows_v2_city\scripts"
+scripts_dir = r"d:renaflows_v3_city\scripts"
 csv_path = os.path.join(scripts_dir, "scripts_inventory.csv")
 out_md = os.path.join(scripts_dir, "book_script.md")
 

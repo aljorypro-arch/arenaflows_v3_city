@@ -9,5 +9,5 @@ taskkill /F /IM node.exe 2>nul
 echo.
 
 call conda activate nodeenv
-cd /d D:\SovereignCanvas\arenaflows_v2_city\src\web\pro-repo
+cd /d d:renaflows_v3_city\src\web\pro-repo
 npm run dev

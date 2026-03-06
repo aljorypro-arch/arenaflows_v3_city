@@ -4,7 +4,7 @@ import pandas as pd
 from datetime import datetime
 
 # المسارات
-DEBUG_DIR = r"D:\SovereignCanvas\arenaflows_v2_city\scripts\debug"
+DEBUG_DIR = r"d:renaflows_v3_city\scripts\debug"
 OUTPUT_HTML = os.path.join(DEBUG_DIR, "debug_analysis_report.html")
 OUTPUT_CSV = os.path.join(DEBUG_DIR, "debug_analysis_data.csv")
 

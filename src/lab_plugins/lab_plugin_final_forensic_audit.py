@@ -9,7 +9,7 @@ from datetime import datetime
 def run_forensic(context: dict) -> dict:
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))
     
-    db_path = context.get('db_path', r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db")
+    db_path = context.get('db_path', r"d:renaflows_v3_city\data\court_live\sovereign_court.db")
     
     if not os.path.exists(db_path):
         return {"error": f"❌ قاعدة البيانات غير موجودة في: {db_path}"}

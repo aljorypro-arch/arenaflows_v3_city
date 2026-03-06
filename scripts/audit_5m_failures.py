@@ -3,8 +3,8 @@ import json
 import pandas as pd
 from datetime import datetime
 
-trades_log = r'D:\SovereignCanvas\arenaflows_v2_city\logs\flashback_trades_5m.log'
-cog_log = r'D:\SovereignCanvas\arenaflows_v2_city\logs\flashback_cognition_5m.log'
+trades_log = r'd:renaflows_v3_city\logs\flashback_trades_5m.log'
+cog_log = r'd:renaflows_v3_city\logs\flashback_cognition_5m.log'
 
 # 1. Load Cognition map
 cog_map = {}

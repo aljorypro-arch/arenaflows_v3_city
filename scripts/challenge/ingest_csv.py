@@ -5,7 +5,7 @@ import os
 
 # user path
 SOURCE_CSV = r"D:\folderonmac\data\elliott_wave_with_backtesting\SovereignCourtCity\15m_BTCUSDT.csv"
-TARGET_DIR = r"d:\SovereignCanvas\arenaflows_v2_city\data\parquet_db"
+TARGET_DIR = r"d:renaflows_v3_city\data\parquet_db"
 SYMBOL = "BTCUSDT"
 INTERVAL = "15m"
 

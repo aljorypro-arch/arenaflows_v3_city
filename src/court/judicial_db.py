@@ -10,7 +10,7 @@ class JudicialRecorderDB:
     🗄️ أرشيف المحكمة (Database).
     يسجل وقائع الجلسات والأحكام في قاعدة بيانات SQLite.
     """
-    def __init__(self, db_path=r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\sovereign_court.db"):
+    def __init__(self, db_path=r"d:renaflows_v3_city\data\court_live\sovereign_court.db"):
         self.db_path = db_path
         self._init_db()
 

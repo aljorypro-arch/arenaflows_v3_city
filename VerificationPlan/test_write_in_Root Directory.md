@@ -6,16 +6,16 @@
 ## التغييرات المقترحة (Proposed Changes)
 
 ### 1. الدستور وقوانين السيادة (Constitution)
-#### [MODIFY] [SKILL.md](file:///D:/SovereignCanvas/arenaflows_v2_city/.agent/skills/GEMINI/SKILL.md)
+#### [MODIFY] [SKILL.md](file:///d:/arenaflows_v3_city/.agent/skills/GEMINI/SKILL.md)
 *   إضافة طبقة جديدة: `LAYER 12 — ROOT ZONE PROTECTION`
 *   إضافة `RULE-110 — Root Read-Only`: يمنع النظام من إنشاء، تعديل، أو وضع أي ملفات في المسار الجذري باستثناء قائمة السماح الصارمة (Whitelist).
 
 ### 2. آلية اللقطات السيادية (Snapshot Workflow)
-#### [MODIFY] [snapshot.md](file:///D:/SovereignCanvas/arenaflows_v2_city/.agent/workflows/snapshot.md)
+#### [MODIFY] [snapshot.md](file:///d:/arenaflows_v3_city/.agent/workflows/snapshot.md)
 *   تعديل خطوات سير العمل لتشمل شرطاً يلزم الوكيل بتشغيل أداة التحقق من الجذر (أو قراءة التقرير `files_root.md`) قبل بدء تشغيل السكربت.
 
 ### 3. السكربت التنفيذي (Execution Logic)
-#### [MODIFY] [sovereign_snapshot.py](file:///D:/SovereignCanvas/arenaflows_v2_city/scripts/sovereign_snapshot.py)
+#### [MODIFY] [sovereign_snapshot.py](file:///d:/arenaflows_v3_city/scripts/sovereign_snapshot.py)
 *   حقن كود في بداية السكربت يقوم بمسح المسار الجذري.
 *   مقارنة الملفات الموجودة حالياً بقائمة السماح (Whitelist):
     *   `.gitignore`

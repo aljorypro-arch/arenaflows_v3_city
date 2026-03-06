@@ -2,7 +2,7 @@ import sqlite3
 import pandas as pd
 from datetime import datetime
 
-db_path = r"D:\SovereignCanvas\arenaflows_v2_city\data\court_live\court_temp.db"
+db_path = r"d:renaflows_v3_city\data\court_live\court_temp.db"
 
 def quick_audit():
     try:

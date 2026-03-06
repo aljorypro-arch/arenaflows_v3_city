@@ -1,6 +1,6 @@
 import os, shutil
 
-docs_dir = r'D:\SovereignCanvas\arenaflows_v2_city\docs'
+docs_dir = r'd:renaflows_v3_city\docs'
 relicts_dir = os.path.join(docs_dir, 'relicts')
 os.makedirs(relicts_dir, exist_ok=True)
 

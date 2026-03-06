@@ -3,12 +3,12 @@ import sys
 import os
 
 # Add src to path to import DataVault
-sys.path.append(r'd:\SovereignCanvas\arenaflows_v2_city\src')
+sys.path.append(r'd:renaflows_v3_city\src')
 from data.data_vault import DataVault
 
 def main():
-    original_file = r'd:\SovereignCanvas\arenaflows_v2_city\data\flashback_data_15m.csv'
-    output_file = r'd:\SovereignCanvas\arenaflows_v2_city\data\flashback_data_15m_2000_candles.csv'
+    original_file = r'd:renaflows_v3_city\data\flashback_data_15m.csv'
+    output_file = r'd:renaflows_v3_city\data\flashback_data_15m_2000_candles.csv'
     
     # Load original data
     df_original = pd.read_csv(original_file)
@@ -16,7 +16,7 @@ def main():
     print(f"Original start time: {start_time_str}")
     print(f"Original shape: {df_original.shape}")
     
-    vault = DataVault(data_dir=r'd:\SovereignCanvas\arenaflows_v2_city\data\parquet_db')
+    vault = DataVault(data_dir=r'd:renaflows_v3_city\data\parquet_db')
     
     # Fetch 1000 previous candles
     df_new = vault.fetch_previous_candles(

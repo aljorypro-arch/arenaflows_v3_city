@@ -11,7 +11,7 @@ def run_forensic(context: dict) -> dict:
     else:
         mode = context['mode']
     
-    db_path = r"d:\SovereignCanvas\arenaflows_v2_city\data\court_live\council_court.db"
+    db_path = r"d:renaflows_v3_city\data\court_live\council_court.db"
 
     def extract_dialogue():
         if not os.path.exists(db_path):

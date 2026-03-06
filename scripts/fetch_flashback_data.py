@@ -48,7 +48,7 @@ def fetch_binance_data(symbol="BTCUSDT", interval="15m", start_str="2026-02-15 1
     # Use exact columns required by Flashback
     final_df = df[['time', 'open', 'high', 'low', 'close', 'volume', 'timestamp']]
     
-    output_path = r"D:\SovereignCanvas\arenaflows_v2_city\data\flashback_data_today_15m.csv"
+    output_path = r"d:renaflows_v3_city\data\flashback_data_today_15m.csv"
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     final_df.to_csv(output_path, index=False)
     print(f"✅ Data saved to: {output_path}")

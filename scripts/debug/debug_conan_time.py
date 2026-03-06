@@ -2,7 +2,7 @@ import pandas as pd
 import os
 from datetime import datetime, timedelta
 
-parquet_file = r"D:\SovereignCanvas\arenaflows_v2_city\data\parquet_db\BTCUSDT_1m.parquet"
+parquet_file = r"d:renaflows_v3_city\data\parquet_db\BTCUSDT_1m.parquet"
 
 print(f"🔍 Checking file: {parquet_file}")
 if not os.path.exists(parquet_file):

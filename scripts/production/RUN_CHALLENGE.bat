@@ -1,5 +1,5 @@
 @echo off
-cd /d "D:\SovereignCanvas\arenaflows_v2_city"
+cd /d "d:renaflows_v3_city"
 echo ===================================================
 echo       ⚔️ SOVEREIGN CHALLENGE LAUNCHER ⚔️
 echo ===================================================
